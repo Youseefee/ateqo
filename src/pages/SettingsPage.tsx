@@ -193,6 +193,21 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
     onNotify(`تم تفعيل الإشعار المنبثق (${intervalLabel})`);
   };
 
+  const handleEnableCloudOverlay = async () => {
+    const res = await requestCloudOverlayPermission();
+    if (res.status === "already_granted") {
+      setOverlayGranted(true);
+      onNotify("صلاحية السحابة فوق التطبيقات مفعّلة بالفعل ✓");
+    } else if (res.status === "opened") {
+      onNotify("فعّل «السماح بالظهور فوق التطبيقات الأخرى» لـ عتيقو وارجع تاني");
+    } else {
+      onNotify(
+        res.message ||
+          "محتاج تثبّت أحدث نسخة APK أو تفعّل «الظهور فوق التطبيقات الأخرى» من إعدادات الموبايل"
+      );
+    }
+  };
+
   const handleTestReminder = async () => {
     if (testingNotification) return;
     setTestingNotification(true);
@@ -204,8 +219,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
           return;
         }
         if (cloud.permissionRequired) {
-          onNotify("فعّل صلاحية «الظهور فوق التطبيقات الأخرى» عشان سحابة بوت العتيق تظهر برا التطبيق.");
-          await requestCloudOverlayPermission();
+          await handleEnableCloudOverlay();
           return;
         }
       }
@@ -594,8 +608,8 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               {!overlayGranted ? (
                 <button
                   type="button"
-                  onClick={() => void requestCloudOverlayPermission()}
-                  className="shrink-0 rounded-xl bg-accent px-3 py-1.5 text-[12px] font-bold text-white cursor-pointer"
+                  onClick={() => void handleEnableCloudOverlay()}
+                  className="shrink-0 rounded-xl bg-accent px-3 py-1.5 text-[12px] font-bold text-white cursor-pointer active:scale-95 ateqo-transition"
                 >
                   تفعيل
                 </button>

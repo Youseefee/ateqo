@@ -26,17 +26,48 @@ public class AteqoOverlayPlugin extends Plugin {
 
     @PluginMethod
     public void requestOverlayPermission(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(getContext())) {
-            Intent intent = new Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + getContext().getPackageName())
-            );
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(getContext())) {
+            JSObject ret = new JSObject();
+            ret.put("opened", false);
+            ret.put("alreadyGranted", true);
+            call.resolve(ret);
+            return;
         }
-        JSObject ret = new JSObject();
-        ret.put("opened", true);
-        call.resolve(ret);
+
+        final String pkg = getContext().getPackageName();
+        final Runnable launcher = () -> {
+            boolean opened = false;
+            Intent[] candidates = new Intent[] {
+                new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + pkg)),
+                new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))
+            };
+
+            for (Intent intent : candidates) {
+                try {
+                    if (getActivity() != null) {
+                        getActivity().startActivity(intent);
+                    } else {
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getContext().startActivity(intent);
+                    }
+                    opened = true;
+                    break;
+                } catch (Exception ignored) {
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("opened", opened);
+            ret.put("alreadyGranted", false);
+            call.resolve(ret);
+        };
+
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(launcher);
+        } else {
+            launcher.run();
+        }
     }
 
     @PluginMethod

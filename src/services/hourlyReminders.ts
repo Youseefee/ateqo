@@ -6,7 +6,7 @@ import {
 
 interface AteqoOverlayPluginInterface {
   canDrawOverlays(): Promise<{ granted: boolean }>;
-  requestOverlayPermission(): Promise<{ opened: boolean }>;
+  requestOverlayPermission(): Promise<{ opened: boolean; alreadyGranted?: boolean }>;
   showCloudReminderNow(options?: {
     title?: string;
     body?: string;
@@ -79,8 +79,12 @@ export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
 }
 
+export function isCloudOverlayPluginAvailable(): boolean {
+  return isNativeAndroid() && Capacitor.isPluginAvailable("AteqoOverlay");
+}
+
 export async function canDrawCloudOverlay(): Promise<boolean> {
-  if (!isNativeAndroid()) return false;
+  if (!isCloudOverlayPluginAvailable()) return false;
   try {
     const res = await AteqoOverlay.canDrawOverlays();
     return Boolean(res?.granted);
@@ -89,12 +93,41 @@ export async function canDrawCloudOverlay(): Promise<boolean> {
   }
 }
 
-export async function requestCloudOverlayPermission(): Promise<void> {
-  if (!isNativeAndroid()) return;
+export async function requestCloudOverlayPermission(): Promise<{
+  status: "opened" | "already_granted" | "needs_apk_update" | "error";
+  message?: string;
+}> {
+  if (!isNativeAndroid()) {
+    return { status: "error", message: "متاحة داخل تطبيق الأندرويد فقط" };
+  }
+  if (!Capacitor.isPluginAvailable("AteqoOverlay")) {
+    return {
+      status: "needs_apk_update",
+      message:
+        "محتاج تثبّت أحدث نسخة APK من GitHub Releases عشان صلاحية الظهور فوق التطبيقات تشتغل.",
+    };
+  }
   try {
-    await AteqoOverlay.requestOverlayPermission();
-  } catch {
-    // ignore on older APK builds without AteqoOverlay plugin
+    const res = await AteqoOverlay.requestOverlayPermission();
+    if (res?.alreadyGranted) {
+      return { status: "already_granted" };
+    }
+    if (res?.opened) {
+      return { status: "opened" };
+    }
+    return {
+      status: "error",
+      message:
+        "افتح إعدادات الموبايل ← التطبيقات ← عتيقو ← الظهور فوق التطبيقات الأخرى وفعّلها.",
+    };
+  } catch (err) {
+    return {
+      status: "error",
+      message:
+        err instanceof Error
+          ? err.message
+          : "تعذر فتح إعدادات الظهور فوق التطبيقات، فعّلها يدوياً من إعدادات الموبايل.",
+    };
   }
 }
 
