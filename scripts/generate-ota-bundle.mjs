@@ -51,11 +51,15 @@ fs.mkdirSync(OTA_DIR, { recursive: true });
 const zipPath = path.join(OTA_DIR, "bundle.zip");
 zip.writeZip(zipPath);
 
+const zipBuffer = fs.readFileSync(zipPath);
+const zipChecksum = crypto.createHash("sha256").update(zipBuffer).digest("hex");
+
 const versionManifest = {
   version: bundleVersion,
   url: "/ota/bundle.zip",
+  checksum: zipChecksum,
   builtAt: new Date().toISOString(),
-  sizeBytes: fs.statSync(zipPath).size,
+  sizeBytes: zipBuffer.length,
 };
 
 fs.writeFileSync(

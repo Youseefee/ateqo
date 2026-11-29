@@ -7,6 +7,7 @@ const APPLIED_VERSION_KEY = "ateqo.ota.appliedVersion.v1";
 export interface OtaVersionManifest {
   version: string;
   url: string;
+  checksum?: string;
   builtAt?: string;
   sizeBytes?: number;
 }
@@ -93,12 +94,14 @@ export async function checkAndDownloadOtaUpdate(options?: {
       bundle = await CapacitorUpdater.download({
         url: downloadUrl,
         version: manifest.version,
+        ...(manifest.checksum ? { checksum: manifest.checksum } : {}),
       });
     } catch {
       // Retry once with a cache-busting query param in case of a transient CDN/socket hiccup
       bundle = await CapacitorUpdater.download({
         url: `${downloadUrl}?v=${encodeURIComponent(manifest.version)}`,
         version: manifest.version,
+        ...(manifest.checksum ? { checksum: manifest.checksum } : {}),
       });
     }
 
