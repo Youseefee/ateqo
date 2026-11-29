@@ -22,7 +22,7 @@ const config: CapacitorConfig = {
       statsUrl: "",
     },
     SystemBars: {
-      insetsHandling: "css",
+      insetsHandling: "native",
     },
   },
 };

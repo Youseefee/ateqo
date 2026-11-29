@@ -223,12 +223,12 @@ export function HomePage({
         </svg>
 
         <div className="relative">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h1 className="text-sm font-medium text-[#FAF9F5]/85">
-              صافي الشهر (يتصفّر أول كل شهر) · {activeWorkspace ? activeWorkspace.name : "كل المساحات"}
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-[13px] sm:text-sm font-semibold text-[#FAF9F5]/90 truncate">
+              صافي الشهر · {activeWorkspace ? activeWorkspace.name : "كل المساحات"}
             </h1>
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold shrink-0 ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] sm:text-[12px] font-bold shrink-0 ${
                 isTrendUp
                   ? "bg-[#86EFAC]/20 text-[#86EFAC]"
                   : "bg-[#FCA5A5]/20 text-[#FCA5A5]"
@@ -240,7 +240,7 @@ export function HomePage({
           </div>
 
           <p
-            className={`mt-2 text-3xl sm:text-5xl font-extrabold ateqo-num tracking-tight leading-tight break-words ${
+            className={`mt-1.5 text-3xl sm:text-5xl font-extrabold ateqo-num tracking-tight leading-tight break-words ${
               summary.net < 0 ? "text-[#FCA5A5]" : "text-[#FAF9F5]"
             }`}
           >
@@ -248,9 +248,9 @@ export function HomePage({
           </p>
 
           {/* All-time archive cumulative badge */}
-          <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-[#FAF9F5]/75 tabular-nums flex-wrap">
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-[12px] text-[#FAF9F5]/75 tabular-nums flex-wrap">
             <span>
-              الأرشيف الكلي (التراكمي):{" "}
+              الأرشيف الكلي:{" "}
               <strong className="text-[#FAF9F5] font-extrabold ateqo-num">
                 {formatCurrency(allTimeSummary.net, { showSign: allTimeSummary.net !== 0 })}
               </strong>

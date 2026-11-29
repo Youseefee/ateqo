@@ -29,8 +29,15 @@
 
 :root {
   color-scheme: light;
-  --ateqo-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
-  --ateqo-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --ateqo-safe-top: 0px;
+  --ateqo-safe-bottom: 0px;
+}
+
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --ateqo-safe-top: env(safe-area-inset-top, 0px);
+    --ateqo-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 .dark {
@@ -137,11 +144,11 @@ body {
 }
 
 .safe-top {
-  padding-top: max(0.75rem, var(--ateqo-safe-top));
+  padding-top: max(0.5rem, var(--ateqo-safe-top));
 }
 
 .safe-bottom {
-  padding-bottom: max(0.75rem, var(--ateqo-safe-bottom));
+  padding-bottom: max(0.5rem, var(--ateqo-safe-bottom));
 }
 
 /* Interactive & mount keyframes (never used for idle infinite bobbing) */

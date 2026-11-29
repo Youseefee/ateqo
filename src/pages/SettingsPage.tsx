@@ -27,9 +27,13 @@ import { loadEgyptianDemoData } from "@/db/seed";
 import { useAteqoData } from "@/hooks/useAteqoData";
 import { checkApiHealth } from "@/services/aiClient";
 import {
+  canDrawCloudOverlay,
   type HourlyReminderConfig,
+  isNativeAndroid,
   isNativeApp,
   loadReminderConfig,
+  requestCloudOverlayPermission,
+  sendTestCloudOverlay,
   sendTestHeadsUpNotification,
   syncHourlyReminders,
 } from "@/services/hourlyReminders";
@@ -106,6 +110,17 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
     loadReminderConfig()
   );
   const [testingNotification, setTestingNotification] = useState(false);
+  const [overlayGranted, setOverlayGranted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    const refreshOverlay = () => {
+      void canDrawCloudOverlay().then(setOverlayGranted);
+    };
+    refreshOverlay();
+    document.addEventListener("visibilitychange", refreshOverlay);
+    return () => document.removeEventListener("visibilitychange", refreshOverlay);
+  }, []);
 
   // OTA Live Update state
   const [otaVersion, setOtaVersion] = useState<string>("");
@@ -182,6 +197,18 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
     if (testingNotification) return;
     setTestingNotification(true);
     try {
+      if (isNativeAndroid()) {
+        const cloud = await sendTestCloudOverlay(3000);
+        if (cloud.ok) {
+          onNotify("اخرج للشاشة الرئيسية دلوقتي — سحابة «بوت العتيق» هتظهرلك في نص الشاشة خلال 3 ثواني!");
+          return;
+        }
+        if (cloud.permissionRequired) {
+          onNotify("فعّل صلاحية «الظهور فوق التطبيقات الأخرى» عشان سحابة بوت العتيق تظهر برا التطبيق.");
+          await requestCloudOverlayPermission();
+          return;
+        }
+      }
       const res = await sendTestHeadsUpNotification();
       if (res.mode === "native") {
         onNotify("هيظهرلك إشعار منبثق خلال 3 ثواني! جرب تخرج للشاشة الرئيسية.");
@@ -552,6 +579,34 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             </div>
           )}
 
+          {isNativeAndroid() && (
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3.5 py-2.5 border border-border/70">
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-ink">
+                  سحابة «بوت العتيق» فوق التطبيقات (برا عتيقو)
+                </p>
+                <p className="text-[12px] text-ink-muted">
+                  {overlayGranted
+                    ? "مفعّلة ✓ — هتظهر في نص الشاشة حتى لو قافل التطبيق"
+                    : "فعّل الصلاحية عشان السحابة تظهر فوق أي تطبيق تاني"}
+                </p>
+              </div>
+              {!overlayGranted ? (
+                <button
+                  type="button"
+                  onClick={() => void requestCloudOverlayPermission()}
+                  className="shrink-0 rounded-xl bg-accent px-3 py-1.5 text-[12px] font-bold text-white cursor-pointer"
+                >
+                  تفعيل
+                </button>
+              ) : (
+                <span className="shrink-0 rounded-full bg-income-soft px-2.5 py-1 text-[11px] font-bold text-income">
+                  مفعّلة
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-end gap-2">
             {onPreviewMessengerReminder && (
               <button
@@ -560,7 +615,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                 className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-[13px] font-bold text-[#FAF9F5] hover:bg-brand-hover cursor-pointer"
               >
                 <BellRing className="h-4 w-4" />
-                <span>جرّب إشعار ماسنجر الآن</span>
+                <span>معاينة سحابة العتيق الآن</span>
               </button>
             )}
             <button
@@ -570,7 +625,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50 cursor-pointer"
             >
               <BellRing className="h-4 w-4" />
-              <span>{testingNotification ? "جاري الإرسال..." : "إشعار أندرويد بعد 3 ثواني"}</span>
+              <span>{testingNotification ? "جاري الإرسال..." : "جرّب السحابة برا التطبيق (3 ثواني)"}</span>
             </button>
           </div>
         </div>

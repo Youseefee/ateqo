@@ -22,6 +22,7 @@ import { ateqoRepo } from "@/db/repository";
 import { useAteqoData } from "@/hooks/useAteqoData";
 import {
   attachReminderActionListener,
+  consumeCloudOverlayRecordLaunch,
   createMessengerReminderPayload,
   dismissDeliveredReminderNotifications,
   findDeliveredReminderNotification,
@@ -243,6 +244,11 @@ export function App() {
     void syncHourlyReminders(cfg, { requestPermissionIfNeeded: true });
 
     const checkDeliveredNative = () => {
+      void consumeCloudOverlayRecordLaunch().then((openRecord) => {
+        if (openRecord) {
+          triggerMessengerPopup({ autoExpandRecord: true });
+        }
+      });
       void findDeliveredReminderNotification().then((delivered) => {
         if (delivered) {
           savePendingReminder(delivered);

@@ -1,8 +1,26 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import {
   LocalNotifications,
   type LocalNotificationSchema,
 } from "@capacitor/local-notifications";
+
+interface AteqoOverlayPluginInterface {
+  canDrawOverlays(): Promise<{ granted: boolean }>;
+  requestOverlayPermission(): Promise<{ opened: boolean }>;
+  showCloudReminderNow(options?: {
+    title?: string;
+    body?: string;
+    delayMs?: number;
+  }): Promise<{ ok: boolean; permissionRequired?: boolean }>;
+  scheduleCloudReminders(options: {
+    enabled: boolean;
+    intervalHours: number;
+    quietHoursEnabled: boolean;
+  }): Promise<{ ok: boolean }>;
+  consumeLaunchRecordFlag(): Promise<{ openRecord: boolean }>;
+}
+
+const AteqoOverlay = registerPlugin<AteqoOverlayPluginInterface>("AteqoOverlay");
 
 export const HOURLY_CHANNEL_ID = "ateqo_hourly_heads_up_v2";
 export const HOURLY_ACTION_TYPE_ID = "ATEQO_SPEND_CHECK_V2";
@@ -59,6 +77,55 @@ export function isNativeAndroid(): boolean {
 
 export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
+}
+
+export async function canDrawCloudOverlay(): Promise<boolean> {
+  if (!isNativeAndroid()) return false;
+  try {
+    const res = await AteqoOverlay.canDrawOverlays();
+    return Boolean(res?.granted);
+  } catch {
+    return false;
+  }
+}
+
+export async function requestCloudOverlayPermission(): Promise<void> {
+  if (!isNativeAndroid()) return;
+  try {
+    await AteqoOverlay.requestOverlayPermission();
+  } catch {
+    // ignore on older APK builds without AteqoOverlay plugin
+  }
+}
+
+export async function consumeCloudOverlayRecordLaunch(): Promise<boolean> {
+  if (!isNativeAndroid()) return false;
+  try {
+    const res = await AteqoOverlay.consumeLaunchRecordFlag();
+    return Boolean(res?.openRecord);
+  } catch {
+    return false;
+  }
+}
+
+export async function sendTestCloudOverlay(delayMs = 3000): Promise<{
+  ok: boolean;
+  permissionRequired?: boolean;
+  unsupported?: boolean;
+}> {
+  if (!isNativeAndroid()) {
+    return { ok: false, unsupported: true };
+  }
+  try {
+    const res = await AteqoOverlay.showCloudReminderNow({
+      title: "صرفت حاجة الساعة دي؟",
+      body: "بوت العتيق بيفكّرك — دوس آه وسجّلها بصوتك أو صوّر الفاتورة، أو دوس لأ لو مصرفتش.",
+      delayMs,
+    });
+    return res;
+  } catch {
+    return { ok: false, unsupported: true };
+  }
 }
 
 export function loadReminderConfig(): HourlyReminderConfig {
@@ -327,6 +394,16 @@ export async function syncHourlyReminders(
   }
 
   await cancelHourlyReminders();
+
+  if (isNativeAndroid()) {
+    await AteqoOverlay.scheduleCloudReminders({
+      enabled: config.enabled,
+      intervalHours: config.intervalHours,
+      quietHoursEnabled: config.quietHoursEnabled,
+    }).catch(() => {
+      // ignore on older APK builds
+    });
+  }
 
   if (!config.enabled) {
     return { ok: true, scheduledCount: 0 };

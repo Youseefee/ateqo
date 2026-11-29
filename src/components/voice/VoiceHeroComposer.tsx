@@ -337,7 +337,7 @@ export function VoiceHeroComposer({
           value={text}
           disabled={isParsing}
           onChange={(e) => setText(e.target.value)}
-          placeholder="اكتب، اتكلم، أو امسح فاتورة..."
+          placeholder="اكتب، اتكلم، أو صوّر فاتورة..."
           className="flex-1 min-w-0 bg-transparent text-[14px] sm:text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none px-1.5 py-2"
         />
 

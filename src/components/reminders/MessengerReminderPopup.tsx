@@ -256,11 +256,7 @@ export function MessengerReminderPopup({
     <div
       dir="rtl"
       onClick={triggerBackdropShake}
-      className="fixed inset-0 z-[60] flex items-start sm:items-center justify-center bg-[#0D1110]/55 backdrop-blur-xs px-3.5 sm:px-4"
-      style={{
-        paddingTop: "calc(var(--ateqo-safe-top) + 1rem)",
-        paddingBottom: "calc(var(--ateqo-safe-bottom) + 1rem)",
-      }}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0D1110]/60 backdrop-blur-sm px-4 py-6"
     >
       {/* Hidden Camera & Gallery inputs */}
       <input
@@ -279,60 +275,66 @@ export function MessengerReminderPopup({
         className="hidden"
       />
 
-      {/* Messenger-style Floating Heads-Up Bubble Card */}
+      {/* Centered Floating Cloud Card from "بوت العتيق" */}
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="ateqo-messenger-title"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md rounded-[28px] bg-surface border border-border-strong/80 shadow-[0_24px_64px_rgba(0,0,0,0.34)] overflow-hidden animate-ateqo-sheet-in ${
-          lockNotice ? "ring-2 ring-accent" : ""
-        }`}
+        className="relative w-full max-w-sm animate-ateqo-sheet-in"
       >
-        {/* Messenger Top Header Bar with Avatar + Online Dot */}
-        <div className="px-4 py-3.5 bg-gradient-to-l from-brand to-[#147A5E] text-[#FAF9F5] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/18 ring-2 ring-white/35 shadow-sm">
+        {/* Fluffy Cloud Puffs Top Silhouette */}
+        <div aria-hidden="true" className="pointer-events-none relative mx-auto -mb-6 flex items-end justify-center">
+          <span className="h-12 w-12 -ml-3 rounded-full bg-surface border border-border-strong/60 shadow-sm" />
+          <span className="h-16 w-16 z-10 rounded-full bg-surface border border-border-strong/60 shadow-md flex items-center justify-center">
+            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.35)]">
               <AteqoEmblemIcon size={24} className="w-6 h-6" />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-[#34D399] ring-2 ring-brand"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 id="ateqo-messenger-title" className="text-[15px] font-extrabold leading-tight truncate">
-                  عتيقو
-                </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/18 px-2 py-0.5 text-[10px] font-bold">
-                  <Lock className="w-2.5 h-2.5" />
-                  <span>تذكير ثابت</span>
-                </span>
-              </div>
-              <p className="text-[12px] text-white/85 truncate mt-0.5">
-                إشعار منبثق · الآن
-              </p>
-            </div>
-          </div>
-
-          {step === "record" && (
-            <button
-              type="button"
-              onClick={() => {
-                cancelRecording();
-                setShowReceiptSource(false);
-                setStep("ask");
-              }}
-              className="inline-flex items-center gap-1 rounded-full bg-white/18 hover:bg-white/28 px-3 py-1.5 text-[12px] font-bold text-white cursor-pointer shrink-0 ateqo-transition"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>رجوع</span>
-            </button>
-          )}
+              <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-[#34D399] ring-2 ring-surface" />
+            </span>
+          </span>
+          <span className="h-11 w-11 -mr-3 rounded-full bg-surface border border-border-strong/60 shadow-sm" />
         </div>
 
-        {/* Incoming Messenger Chat Bubble Body */}
-        <div className="p-4 space-y-4 bg-canvas">
+        <div
+          className={`relative z-20 rounded-[36px] bg-surface border border-border-strong/80 shadow-[0_28px_72px_rgba(0,0,0,0.38)] overflow-hidden ${
+            lockNotice ? "ring-2 ring-accent" : ""
+          }`}
+        >
+          {/* Bot Sender Header */}
+          <div className="px-5 pt-7 pb-3 bg-gradient-to-b from-brand-soft/75 to-surface border-b border-border/70 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 id="ateqo-messenger-title" className="text-[16px] font-extrabold text-ink leading-tight truncate">
+                  بوت العتيق
+                </h2>
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand/12 px-2 py-0.5 text-[10px] font-bold text-brand">
+                  <Lock className="w-2.5 h-2.5" />
+                  <span>رسالة ثابتة</span>
+                </span>
+              </div>
+              <p className="text-[12px] text-ink-muted truncate mt-0.5">
+                باعتلك رسالة دلوقتي · الآن
+              </p>
+            </div>
+
+            {step === "record" && (
+              <button
+                type="button"
+                onClick={() => {
+                  cancelRecording();
+                  setShowReceiptSource(false);
+                  setStep("ask");
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-surface-muted hover:bg-border/60 px-3 py-1.5 text-[12px] font-bold text-ink cursor-pointer shrink-0 ateqo-transition"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+                <span>رجوع</span>
+              </button>
+            )}
+          </div>
+
+          {/* Incoming Messenger Chat Bubble Body */}
+          <div className="p-4 space-y-4 bg-canvas">
           <div className="flex items-start gap-2.5">
             <div className="flex-1 rounded-2xl rounded-tr-sm bg-surface border border-border px-4 py-3 shadow-[0_2px_10px_rgba(26,25,22,0.05)] space-y-1">
               <p className="text-[16px] font-extrabold text-ink leading-snug">
@@ -516,6 +518,7 @@ export function MessengerReminderPopup({
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

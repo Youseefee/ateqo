@@ -111,7 +111,7 @@ export function BottomNav({
               isBotActive ? "font-bold text-brand" : "font-semibold text-ink-muted group-hover:text-brand"
             }`}
           >
-            مساعد عتيقو
+            العتيق
           </span>
         </button>
 
