@@ -88,10 +88,19 @@ export async function checkAndDownloadOtaUpdate(options?: {
       ? manifest.url
       : `${baseUrl}${manifest.url.startsWith("/") ? "" : "/"}${manifest.url}`;
 
-    const bundle = await CapacitorUpdater.download({
-      url: `${downloadUrl}?v=${encodeURIComponent(manifest.version)}`,
-      version: manifest.version,
-    });
+    let bundle: BundleInfo;
+    try {
+      bundle = await CapacitorUpdater.download({
+        url: downloadUrl,
+        version: manifest.version,
+      });
+    } catch {
+      // Retry once with a cache-busting query param in case of a transient CDN/socket hiccup
+      bundle = await CapacitorUpdater.download({
+        url: `${downloadUrl}?v=${encodeURIComponent(manifest.version)}`,
+        version: manifest.version,
+      });
+    }
 
     window.localStorage.setItem(APPLIED_VERSION_KEY, manifest.version);
 
