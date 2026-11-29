@@ -87,6 +87,21 @@ const SUPPORTED_AUDIO_MIME_TYPES = new Set([
   "audio/flac",
 ]);
 
+const SUPPORTED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+]);
+
+export function normalizeImageMimeType(rawMimeType: string): string {
+  const base = rawMimeType.split(";")[0]?.trim().toLowerCase() || "image/jpeg";
+  if (base === "image/jpg") return "image/jpeg";
+  if (SUPPORTED_IMAGE_MIME_TYPES.has(base)) return base;
+  return "image/jpeg";
+}
+
 /**
  * Strips codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm")
  * and normalizes to a Gemini-compatible audio MIME type.
@@ -329,6 +344,79 @@ export async function extractTransactionsFromAudio(
   }
 
   throw lastError instanceof Error ? lastError : new Error("Gemini audio extraction failed");
+}
+
+/**
+ * Extracts structured Egyptian Arabic transactions from a receipt / invoice / payment screenshot
+ * using Gemini multimodal vision (same GEMINI_API_KEY, zero extra OCR APIs needed).
+ */
+export async function extractTransactionsFromReceipt(
+  imageBuffer: Buffer,
+  rawMimeType: string,
+  context?: AIParseContextPayload
+): Promise<AIParseResponse> {
+  const client = createGeminiClient();
+  if (!client) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+
+  const clientNowISO = context?.clientNowISO || new Date().toISOString();
+  const mimeType = normalizeImageMimeType(rawMimeType);
+  const base64Image = imageBuffer.toString("base64");
+  const models = getCandidateModels();
+  let lastError: unknown;
+
+  const receiptPrompt = `اقرأ صورة الفاتورة أو الإيصال أو لقطة التحويل دي بدقة (عربي أو إنجليزي):
+1. استخرج اسم المحل أو المورد أو الخدمة، وأهم الأصناف، والتاريخ لو واضح (ولو مش واضح استخدم الوقت الحالي)، وطريقة الدفع (كاش / فيزا-بنك / انستاباي / فودافون كاش).
+2. احسب وتأكد من الإجمالي النهائي بعد الضريبة أو الخصم (Total / الإجمالي / الصافي / المدفوع).
+3. في معظم فواتير الشراء الواحدة (سوبر ماركت، مطعم، صيدلية، فاتورة بضاعة للمحل، فاتورة كهرباء/نت، بنزين) أرجع معاملة واحدة بالإجمالي النهائي واكتب اسم المحل وأهم الأصناف في note، واختار المساحة والتصنيف الصح تلقائياً (مثلاً: بضاعة/مورد/جملة -> shop و "بضاعة ومشتريات المحل"، سوبر ماركت/خضار -> family و "طلبات البيت والسوبر ماركت"، كافيه/مطعم -> personal و "أكل وشرب"، صيدلية -> "صحة وأدوية"، كهرباء/مياه/نت -> "فواتير وكهرباء ومياه").
+4. لو الصورة فيها تحويل انستاباي أو فودافون كاش لشخص أو سداد دين، حدد نوع المعاملة و walletHint و counterpartyName بدقة.
+5. اكتب ملخصاً طبيعياً ومقروءاً للفاتورة بالعامية المصرية في transcript (مثلاً: "فاتورة كارفور بإجمالي 420 جنيه - لبن وجبنة وخضار") عشان تظهر زي التسجيل الصوتي بالظبط، ورد قصير في assistantReply.
+6. لو الصورة مش واضحة أو مش فاتورة أو مفيهاش مبلغ مفهوم، أرجع drafts فاضية ووضح السبب في assistantReply.`;
+
+  for (const model of models) {
+    try {
+      const response = await client.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType,
+                  data: base64Image,
+                },
+              },
+              {
+                text: receiptPrompt,
+              },
+            ],
+          },
+        ],
+        config: {
+          systemInstruction: buildSystemInstruction(context),
+          responseMimeType: "application/json",
+          temperature: 0.1,
+          maxOutputTokens: 1400,
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MINIMAL,
+          },
+        },
+      });
+
+      return parseAndValidateGeminiJson(
+        response.text,
+        "فاتورة ممسوحة بالكاميرا",
+        clientNowISO,
+        model
+      );
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error("Gemini receipt extraction failed");
 }
 
 function buildChatSystemInstruction(snapshot: AIChatSnapshot): string {

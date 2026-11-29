@@ -222,6 +222,44 @@ export async function parseVoiceWithAI(
   return data;
 }
 
+/** Parse a receipt/invoice/payment screenshot image into transcript + structured transaction drafts. */
+export async function parseReceiptWithAI(
+  imageBlob: Blob,
+  context?: AIParseContextPayload,
+  options?: AIRequestOptions
+): Promise<AIParseResponse> {
+  const url = `${getApiBaseUrl()}/api/ai/receipt`;
+  const formData = new FormData();
+
+  const ext = imageBlob.type.includes("png")
+    ? "png"
+    : imageBlob.type.includes("webp")
+      ? "webp"
+      : "jpg";
+
+  formData.append("image", imageBlob, `receipt.${ext}`);
+
+  if (context) {
+    formData.append("context", JSON.stringify(context));
+  }
+
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method: "POST",
+      body: formData,
+    },
+    options?.timeoutMs ?? 45_000,
+    options?.signal
+  );
+
+  const data = await parseJsonOrThrow<AIParseResponse>(res);
+  if (!data || data.ok !== true || !Array.isArray(data.drafts)) {
+    throw new AIClientError("صيغة قراءة الفاتورة غير صالحة.", "INVALID_RESPONSE");
+  }
+  return data;
+}
+
 /** Conversational AI assistant ("مساعد عتيقو") grounded in the user's live financial snapshot. */
 export async function chatWithAI(
   message: string,

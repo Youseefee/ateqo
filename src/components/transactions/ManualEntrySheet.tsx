@@ -35,6 +35,7 @@ export interface ManualEntrySheetProps {
   counterparties: Counterparty[];
   activeWorkspaceId: string;
   defaultWalletId: string;
+  onSaved?: () => void;
   onNotify: (msg: string, undoAction?: () => Promise<void>) => void;
 }
 
@@ -102,6 +103,7 @@ export function ManualEntrySheet({
   counterparties,
   activeWorkspaceId,
   defaultWalletId,
+  onSaved,
   onNotify,
 }: ManualEntrySheetProps) {
   const isEditing = Boolean(editingTransaction);
@@ -379,6 +381,7 @@ export function ManualEntrySheet({
           occurredAt,
         });
 
+        onSaved?.();
         onClose();
         onNotify(`تم تعديل المعاملة (${formatCurrency(numericAmount)})`);
         return;
@@ -400,6 +403,7 @@ export function ManualEntrySheet({
           occurredAt,
           source: "manual",
         });
+        onSaved?.();
         onClose();
         onNotify(`تم تسجيل تحويل ${formatCurrency(numericAmount)}`, async () => {
           await ateqoRepo.deleteTransaction(tx.id);
@@ -427,6 +431,7 @@ export function ManualEntrySheet({
           occurredAt,
           source: "manual",
         });
+        onSaved?.();
         onClose();
         onNotify(
           debtDirection === "receivable"
@@ -459,6 +464,7 @@ export function ManualEntrySheet({
         occurredAt,
         source: "manual",
       });
+      onSaved?.();
       onClose();
       onNotify(
         tab === "income"
@@ -1001,6 +1007,7 @@ export function ManualEntrySheet({
                   : "حفظ المعاملة"}
             </span>
           </button>
+          <div className="safe-bottom" aria-hidden="true" />
         </form>
       </div>
     </div>

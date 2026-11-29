@@ -41,6 +41,7 @@ import { formatCurrency } from "@/utils/format";
 
 export interface SettingsPageProps {
   onNotify: (msg: string) => void;
+  onPreviewMessengerReminder?: () => void;
 }
 
 interface HealthState {
@@ -66,7 +67,7 @@ const KIND_LABELS: Record<CategoryKind, string> = {
   both: "الكل",
 };
 
-export function SettingsPage({ onNotify }: SettingsPageProps) {
+export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsPageProps) {
   const { workspaces, wallets, walletBalances, categories, settings } = useAteqoData();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -458,9 +459,9 @@ export function SettingsPage({ onNotify }: SettingsPageProps) {
                 <BellRing className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-[15px] font-bold text-ink">تذكير المصاريف المنبثق</h2>
+                <h2 className="text-[15px] font-bold text-ink">تذكير المصاريف المنبثق (ستايل ماسنجر)</h2>
                 <p className="mt-0.5 text-[13px] text-ink-muted">
-                  إشعار منبثق يظهر على الشاشة الرئيسية يفكّرك لو صرفت حاجة وتسجّلها فوراً
+                  إشعار ثابت بستايل ماسنجر مش بيروح غير لو دوست «آه» وسجّلت أو دوست «لأ، مصرفتش»
                 </p>
               </div>
             </div>
@@ -551,15 +552,25 @@ export function SettingsPage({ onNotify }: SettingsPageProps) {
             </div>
           )}
 
-          <div className="flex items-center justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {onPreviewMessengerReminder && (
+              <button
+                type="button"
+                onClick={onPreviewMessengerReminder}
+                className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-[13px] font-bold text-[#FAF9F5] hover:bg-brand-hover cursor-pointer"
+              >
+                <BellRing className="h-4 w-4" />
+                <span>جرّب إشعار ماسنجر الآن</span>
+              </button>
+            )}
             <button
               type="button"
               disabled={testingNotification}
               onClick={() => void handleTestReminder()}
-              className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50"
+              className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50 cursor-pointer"
             >
               <BellRing className="h-4 w-4" />
-              <span>{testingNotification ? "جاري الإرسال..." : "جرّب إشعار منبثق دلوقتي"}</span>
+              <span>{testingNotification ? "جاري الإرسال..." : "إشعار أندرويد بعد 3 ثواني"}</span>
             </button>
           </div>
         </div>

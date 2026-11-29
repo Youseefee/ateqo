@@ -4,9 +4,11 @@ import {
   type LocalNotificationSchema,
 } from "@capacitor/local-notifications";
 
-export const HOURLY_CHANNEL_ID = "ateqo_hourly_heads_up";
-export const HOURLY_ACTION_TYPE_ID = "ATEQO_SPEND_CHECK";
+export const HOURLY_CHANNEL_ID = "ateqo_hourly_heads_up_v2";
+export const HOURLY_ACTION_TYPE_ID = "ATEQO_SPEND_CHECK_V2";
 const REMINDER_STORAGE_KEY = "ateqo.hourlyReminderConfig.v1";
+const PENDING_REMINDER_KEY = "ateqo.pendingMessengerReminder.v1";
+const LAST_CHECKIN_AT_KEY = "ateqo.lastReminderCheckInAt.v1";
 const REMINDER_ID_BASE = 4100;
 const REMINDER_SLOT_COUNT = 24;
 const TEST_NOTIFICATION_ID = 4999;
@@ -15,6 +17,15 @@ export interface HourlyReminderConfig {
   enabled: boolean;
   intervalHours: 1 | 2 | 3;
   quietHoursEnabled: boolean; // skips 23:00 -> 07:59 when true
+}
+
+export interface PendingMessengerReminder {
+  active: boolean;
+  notificationId?: number;
+  title: string;
+  body: string;
+  triggeredAt: string;
+  autoExpandRecord?: boolean;
 }
 
 export const DEFAULT_REMINDER_CONFIG: HourlyReminderConfig = {
@@ -26,19 +37,19 @@ export const DEFAULT_REMINDER_CONFIG: HourlyReminderConfig = {
 const REMINDER_MESSAGES: Array<{ title: string; body: string }> = [
   {
     title: "صرفت حاجة الساعة دي؟",
-    body: "افتح عتيقو وسجّل مصاريفك بصوتك في ثانيتين قبل ما تنسى.",
+    body: "دوس آه وسجّلها بصوتك أو بصورة الفاتورة في ثانيتين، أو دوس لأ لو مصرفتش حاجة.",
   },
   {
     title: "تذكير عتيقو السريع",
-    body: "في أي مصروف، مبيعات، أو آجل جديد؟ قولي بالعامية وأنا أسجّله.",
+    body: "في أي مصروف، مبيعات، أو آجل جديد؟ دوس آه وسجّله، أو دوس لأ عشان يختفي.",
   },
   {
     title: "راجع جيبك والدرج دلوقتي",
-    body: "لو دفعت حاجة كاش أو انستاباي أو فودافون كاش، سجّلها في عتيقو.",
+    body: "دفعت حاجة كاش أو انستاباي أو فودافون كاش؟ دوس آه وسجّلها أو لأ لو مفيش.",
   },
   {
     title: "دفترك مظبوط الساعة دي؟",
-    body: "دوس وسجّل أي حركة جديدة عشان حساباتك تفضل دقيقة.",
+    body: "دوس آه وسجّل أي حركة جديدة عشان حساباتك تفضل دقيقة، أو لأ لو مصرفتش.",
   },
 ];
 
@@ -77,14 +88,140 @@ export function saveReminderConfig(config: HourlyReminderConfig): void {
   }
 }
 
+export function loadPendingReminder(): PendingMessengerReminder | null {
+  try {
+    const raw = window.localStorage.getItem(PENDING_REMINDER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingMessengerReminder>;
+    if (!parsed || !parsed.active) return null;
+    return {
+      active: true,
+      notificationId: typeof parsed.notificationId === "number" ? parsed.notificationId : undefined,
+      title: parsed.title || REMINDER_MESSAGES[0].title,
+      body: parsed.body || REMINDER_MESSAGES[0].body,
+      triggeredAt: parsed.triggeredAt || new Date().toISOString(),
+      autoExpandRecord: Boolean(parsed.autoExpandRecord),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingReminder(reminder: PendingMessengerReminder | null): void {
+  try {
+    if (!reminder || !reminder.active) {
+      window.localStorage.removeItem(PENDING_REMINDER_KEY);
+      window.localStorage.setItem(LAST_CHECKIN_AT_KEY, String(Date.now()));
+      return;
+    }
+    window.localStorage.setItem(PENDING_REMINDER_KEY, JSON.stringify(reminder));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function markReminderResolvedNow(): void {
+  savePendingReminder(null);
+}
+
+export function getLastCheckInTimestamp(): number {
+  try {
+    const raw = window.localStorage.getItem(LAST_CHECKIN_AT_KEY);
+    const num = Number(raw);
+    if (Number.isFinite(num) && num > 0) return num;
+  } catch {
+    // ignore
+  }
+  const now = Date.now();
+  try {
+    window.localStorage.setItem(LAST_CHECKIN_AT_KEY, String(now));
+  } catch {
+    // ignore
+  }
+  return now;
+}
+
+export function isDueForForegroundCheckIn(config: HourlyReminderConfig): boolean {
+  if (!config.enabled) return false;
+  const now = new Date();
+  const hour = now.getHours();
+  if (config.quietHoursEnabled && (hour >= 23 || hour < 8)) {
+    return false;
+  }
+  const elapsedMs = Date.now() - getLastCheckInTimestamp();
+  const thresholdMs = config.intervalHours * 60 * 60 * 1000;
+  return elapsedMs >= thresholdMs;
+}
+
+export function createMessengerReminderPayload(
+  overrides?: Partial<PendingMessengerReminder>
+): PendingMessengerReminder {
+  const pick = REMINDER_MESSAGES[Math.floor(Math.random() * REMINDER_MESSAGES.length)];
+  return {
+    active: true,
+    title: overrides?.title || pick.title,
+    body: overrides?.body || pick.body,
+    triggeredAt: overrides?.triggeredAt || new Date().toISOString(),
+    notificationId: overrides?.notificationId,
+    autoExpandRecord: Boolean(overrides?.autoExpandRecord),
+  };
+}
+
+function isAteqoReminderNotificationId(id: number): boolean {
+  return (
+    id === TEST_NOTIFICATION_ID ||
+    (id >= REMINDER_ID_BASE && id < REMINDER_ID_BASE + REMINDER_SLOT_COUNT)
+  );
+}
+
+export async function dismissDeliveredReminderNotifications(
+  specificId?: number
+): Promise<void> {
+  if (!isNativeApp()) return;
+  try {
+    if (typeof specificId === "number") {
+      await LocalNotifications.removeDeliveredNotificationsById({ ids: [specificId] });
+      return;
+    }
+    const delivered = await LocalNotifications.getDeliveredNotifications();
+    const ids = delivered.notifications
+      .map((n) => n.id)
+      .filter((id) => isAteqoReminderNotificationId(id));
+    if (ids.length > 0) {
+      await LocalNotifications.removeDeliveredNotificationsById({ ids });
+    }
+  } catch {
+    // ignore cleanup errors on unsupported platforms
+  }
+}
+
+export async function findDeliveredReminderNotification(): Promise<PendingMessengerReminder | null> {
+  if (!isNativeApp()) return null;
+  try {
+    const delivered = await LocalNotifications.getDeliveredNotifications();
+    const match = delivered.notifications.find((n) => isAteqoReminderNotificationId(n.id));
+    if (!match) return null;
+    return {
+      active: true,
+      notificationId: match.id,
+      title: match.title || REMINDER_MESSAGES[0].title,
+      body: match.body || REMINDER_MESSAGES[0].body,
+      triggeredAt: new Date().toISOString(),
+      autoExpandRecord: false,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function ensureHeadsUpChannelAndActions(): Promise<void> {
   if (!isNativeApp()) return;
 
   if (isNativeAndroid()) {
     await LocalNotifications.createChannel({
       id: HOURLY_CHANNEL_ID,
-      name: "تذكير المصاريف المنبثق",
-      description: "إشعارات منبثقة على الشاشة الرئيسية لتذكيرك بتسجيل مصاريفك",
+      name: "تذكير المصاريف المنبثق (ثابت)",
+      description: "إشعارات منبثقة بستايل ماسنجر تفضل ظاهرة لحد ما تسجّل أو تدوس لأ",
       importance: 5, // IMPORTANCE_MAX -> Heads-up pop-up banner + sound + vibration
       visibility: 1, // VISIBILITY_PUBLIC -> shows on lock screen too
       sound: "default",
@@ -100,13 +237,13 @@ async function ensureHeadsUpChannelAndActions(): Promise<void> {
         id: HOURLY_ACTION_TYPE_ID,
         actions: [
           {
-            id: "record_now",
-            title: "سجّل دلوقتي",
+            id: "record_yes",
+            title: "آه، سجّل دلوقتي",
             foreground: true,
           },
           {
-            id: "nothing_spent",
-            title: "مصرفتش حاجة",
+            id: "record_no",
+            title: "لأ، مصرفتش حاجة",
             foreground: false,
           },
         ],
@@ -215,12 +352,16 @@ export async function syncHourlyReminders(
       id: REMINDER_ID_BASE + index,
       title: msg.title,
       body: msg.body,
+      largeBody: msg.body,
+      summaryText: "عتيقو · تذكير ثابت",
       channelId: HOURLY_CHANNEL_ID,
       actionTypeId: HOURLY_ACTION_TYPE_ID,
       smallIcon: "ic_stat_ateqo",
       iconColor: "#16423C",
       sound: "default",
-      autoCancel: true,
+      ongoing: true, // Cannot be swiped away until user taps Yes/No
+      autoCancel: false,
+      foreground: true, // Raises Android priority to PRIORITY_HIGH for heads-up banner
       schedule: {
         at: slot,
         allowWhileIdle: true,
@@ -239,12 +380,12 @@ export async function sendTestHeadsUpNotification(): Promise<{
   ok: boolean;
   mode: "native" | "web" | "denied" | "unsupported";
 }> {
-  const granted = await requestReminderPermissions();
-  if (!granted) {
-    return { ok: false, mode: "denied" };
-  }
-
   if (isNativeApp()) {
+    const granted = await requestReminderPermissions();
+    if (!granted) {
+      return { ok: false, mode: "denied" };
+    }
+
     await ensureHeadsUpChannelAndActions();
     await LocalNotifications.cancel({
       notifications: [{ id: TEST_NOTIFICATION_ID }],
@@ -254,13 +395,18 @@ export async function sendTestHeadsUpNotification(): Promise<{
         {
           id: TEST_NOTIFICATION_ID,
           title: "صرفت حاجة الساعة دي؟",
-          body: "ده شكل إشعار عتيقو المنبثق اللي هيظهرلك على الشاشة الرئيسية كل ساعة.",
+          body: "الإشعار ده ثابت ومش هيروح غير لو دوست (آه، سجّل دلوقتي) أو (لأ، مصرفتش حاجة).",
+          largeBody:
+            "الإشعار ده ثابت زي ماسنجر ومش هيروح غير لو دوست (آه، سجّل دلوقتي) وسجّلت، أو دوست (لأ، مصرفتش حاجة).",
+          summaryText: "عتيقو · إشعار منبثق ثابت",
           channelId: HOURLY_CHANNEL_ID,
           actionTypeId: HOURLY_ACTION_TYPE_ID,
           smallIcon: "ic_stat_ateqo",
           iconColor: "#16423C",
           sound: "default",
-          autoCancel: true,
+          ongoing: true,
+          autoCancel: false,
+          foreground: true,
           schedule: {
             at: new Date(Date.now() + 3000),
             allowWhileIdle: true,
@@ -275,38 +421,80 @@ export async function sendTestHeadsUpNotification(): Promise<{
   }
 
   if (typeof window !== "undefined" && "Notification" in window) {
-    new Notification("صرفت حاجة الساعة دي؟", {
-      body: "ده تذكير عتيقو السريع. على تطبيق الأندرويد هيظهر كإشعار منبثق فوق الشاشة.",
-      icon: "/icon.svg",
-      dir: "rtl",
-      lang: "ar",
-    });
-    return { ok: true, mode: "web" };
+    const granted = await requestReminderPermissions();
+    if (granted) {
+      new Notification("صرفت حاجة الساعة دي؟", {
+        body: "إشعار عتيقو المنبثق الثابت — دوس آه وسجّل أو لأ لو مصرفتش.",
+        icon: "/icon.svg",
+        dir: "rtl",
+        lang: "ar",
+        requireInteraction: true,
+      });
+    }
+    return { ok: true, mode: granted ? "web" : "denied" };
   }
 
   return { ok: false, mode: "unsupported" };
 }
 
-export async function attachReminderActionListener(
-  onRecordNow: () => void
-): Promise<() => void> {
+export async function attachReminderActionListener(handlers: {
+  onShowPopup: (reminder: PendingMessengerReminder) => void;
+  onDeclined?: () => void;
+}): Promise<() => void> {
   if (!isNativeApp()) {
     return () => {};
   }
 
-  const handle = await LocalNotifications.addListener(
+  const receivedHandle = await LocalNotifications.addListener(
+    "localNotificationReceived",
+    (notification) => {
+      if (!isAteqoReminderNotificationId(notification.id)) return;
+      const payload: PendingMessengerReminder = {
+        active: true,
+        notificationId: notification.id,
+        title: notification.title || REMINDER_MESSAGES[0].title,
+        body: notification.body || REMINDER_MESSAGES[0].body,
+        triggeredAt: new Date().toISOString(),
+        autoExpandRecord: false,
+      };
+      savePendingReminder(payload);
+      handlers.onShowPopup(payload);
+    }
+  );
+
+  const actionHandle = await LocalNotifications.addListener(
     "localNotificationActionPerformed",
     (event) => {
-      if (event.actionId === "nothing_spent") {
+      const notifId = event.notification.id;
+      if (event.actionId === "record_no" || event.actionId === "nothing_spent") {
+        markReminderResolvedNow();
+        void dismissDeliveredReminderNotifications(notifId);
+        handlers.onDeclined?.();
         return;
       }
-      if (event.actionId === "record_now" || event.actionId === "tap") {
-        onRecordNow();
+
+      if (
+        event.actionId === "record_yes" ||
+        event.actionId === "record_now" ||
+        event.actionId === "tap"
+      ) {
+        const payload: PendingMessengerReminder = {
+          active: true,
+          notificationId: notifId,
+          title: event.notification.title || REMINDER_MESSAGES[0].title,
+          body: event.notification.body || REMINDER_MESSAGES[0].body,
+          triggeredAt: new Date().toISOString(),
+          autoExpandRecord:
+            event.actionId === "record_yes" || event.actionId === "record_now",
+        };
+        savePendingReminder(payload);
+        handlers.onShowPopup(payload);
       }
     }
   );
 
   return () => {
-    void handle.remove();
+    void receivedHandle.remove();
+    void actionHandle.remove();
   };
 }

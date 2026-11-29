@@ -61,7 +61,7 @@ export type TransactionType =
   | "debt_settlement_in"
   | "debt_settlement_out";
 
-export type EntrySource = "voice" | "text" | "manual" | "recurring" | "settlement";
+export type EntrySource = "voice" | "text" | "receipt" | "manual" | "recurring" | "settlement";
 
 export interface Transaction {
   id: string;

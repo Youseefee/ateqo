@@ -11,11 +11,13 @@ import {
   chatWithAteqoAI,
   createGeminiLiveEphemeralToken,
   extractTransactionsFromAudio,
+  extractTransactionsFromReceipt,
   extractTransactionsFromText,
   getGeminiStatus,
 } from "../lib/gemini.js";
 
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
+export const MAX_RECEIPT_BYTES = 12 * 1024 * 1024; // 12 MB
 
 export const aiRoutes = new Hono();
 
@@ -155,6 +157,98 @@ aiRoutes.post("/voice", async (c) => {
       transcript: "",
       assistantReply:
         "حصلت مشكلة مؤقتة في تحليل الصوت، جرب تاني بعد لحظة أو اكتب المعاملة نصياً.",
+      drafts: [],
+    };
+    return c.json(response);
+  }
+});
+
+aiRoutes.post("/receipt", async (c) => {
+  let formData: FormData;
+  try {
+    formData = await c.req.formData();
+  } catch {
+    return c.json(
+      { ok: false, error: "صيغة الطلب غير صالحة، لازم يكون multipart/form-data." },
+      400
+    );
+  }
+
+  const imageEntry = formData.get("image");
+  if (!imageEntry || typeof imageEntry === "string") {
+    return c.json(
+      { ok: false, error: "مفيش صورة فاتورة مرفقة في الطلب." },
+      400
+    );
+  }
+
+  if (imageEntry.size === 0) {
+    return c.json(
+      { ok: false, error: "صورة الفاتورة فاضية، جرب تصوّرها تاني." },
+      400
+    );
+  }
+
+  if (imageEntry.size > MAX_RECEIPT_BYTES) {
+    return c.json(
+      { ok: false, error: "حجم صورة الفاتورة كبير جداً (الحد الأقصى 12 ميجابايت)." },
+      413
+    );
+  }
+
+  const mimeType = imageEntry.type || "image/jpeg";
+  if (mimeType && !mimeType.startsWith("image/")) {
+    return c.json(
+      { ok: false, error: "الملف المرفق لازم يكون صورة فاتورة صالحة (JPG / PNG / WebP)." },
+      400
+    );
+  }
+
+  let context: AIParseContextPayload | undefined;
+  const rawContext = formData.get("context");
+  if (typeof rawContext === "string" && rawContext.trim()) {
+    try {
+      const parsedJson = JSON.parse(rawContext);
+      const parsedCtx = AIParseContextSchema.safeParse(parsedJson);
+      if (parsedCtx.success) {
+        context = parsedCtx.data;
+      }
+    } catch {
+      return c.json(
+        { ok: false, error: "بيانات السياق (context) مش JSON سليم." },
+        400
+      );
+    }
+  }
+
+  const aiStatus = getGeminiStatus();
+  if (!aiStatus.configured) {
+    const response: AIParseResponse = {
+      ok: true,
+      mode: "fallback",
+      model: aiStatus.model,
+      transcript: "",
+      assistantReply:
+        "قراءة الفواتير بالذكاء الاصطناعي مش متفعّلة حالياً لأن مفتاح Gemini API غير مضبوط.",
+      drafts: [],
+    };
+    return c.json(response);
+  }
+
+  try {
+    const arrayBuffer = await imageEntry.arrayBuffer();
+    const imageBuffer = Buffer.from(arrayBuffer);
+    const result = await extractTransactionsFromReceipt(imageBuffer, mimeType, context);
+    return c.json(result);
+  } catch (err) {
+    console.warn(`[ateqo-api] Gemini /receipt fallback triggered: ${sanitizeErrorMessage(err)}`);
+    const response: AIParseResponse = {
+      ok: true,
+      mode: "fallback",
+      model: aiStatus.model,
+      transcript: "",
+      assistantReply:
+        "حصلت مشكلة مؤقتة في قراءة الفاتورة، تأكد إن الصورة واضحة وجرب تاني.",
       drafts: [],
     };
     return c.json(response);
