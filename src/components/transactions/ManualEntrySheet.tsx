@@ -310,7 +310,11 @@ export function ManualEntrySheet({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const numericAmount = Number(amount);
+    const normalizedAmount = amount
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[٬,،\s]/g, "")
+      .trim();
+    const numericAmount = Number(normalizedAmount);
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("اكتب مبلغ صحيح أكبر من صفر.");
       return;
@@ -491,67 +495,74 @@ export function ManualEntrySheet({
         aria-modal="true"
         aria-label={isEditing ? "تعديل المعاملة" : "تسجيل معاملة يدوية"}
         onClick={(e) => e.stopPropagation()}
-        className="ateqo-sheet max-h-[calc(92dvh-var(--ateqo-safe-top))] w-full overflow-y-auto p-4 sm:p-5 sm:max-w-lg animate-ateqo-sheet-in"
+        className="ateqo-sheet flex max-h-[min(92dvh,calc(100dvh-var(--ateqo-safe-top)-0.5rem))] w-full max-w-full flex-col overflow-hidden sm:max-w-lg animate-ateqo-sheet-in"
       >
-        {/* Header */}
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-ink">
-            {isEditing ? "تعديل المعاملة" : "تسجيل معاملة جديدة"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-surface-muted text-ink-muted ateqo-transition hover:bg-border/70 hover:text-ink"
+        {/* Fixed Header */}
+        <div className="shrink-0 border-b border-border bg-surface px-4 pt-4 pb-3 sm:px-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-ink truncate">
+              {isEditing ? "تعديل المعاملة" : "تسجيل معاملة جديدة"}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="إغلاق"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-surface-muted text-ink-muted ateqo-transition hover:bg-border/70 hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Connected Segmented Control for Entry Type */}
+          <div
+            role="tablist"
+            aria-label="نوع المعاملة"
+            className="grid grid-cols-4 gap-1 rounded-xl bg-surface-muted p-1"
           >
-            <X className="h-4 w-4" />
-          </button>
+            {TABS.map(({ id, label }) => {
+              const active = tab === id;
+              const activeTextClass =
+                id === "expense"
+                  ? "text-expense"
+                  : id === "income"
+                    ? "text-income"
+                    : id === "transfer"
+                      ? "text-transfer"
+                      : "text-warning";
+
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(id);
+                    setError(null);
+                  }}
+                  className={`flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1 py-2 text-[12px] sm:text-[13px] font-semibold whitespace-nowrap ateqo-transition ${
+                    active
+                      ? `bg-surface shadow-[0_1px_4px_rgba(26,25,22,0.08)] ${activeTextClass}`
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {id === "expense" && <AnimExpenseIcon size={14} active={active} className="shrink-0" />}
+                  {id === "income" && <AnimIncomeIcon size={14} active={active} className="shrink-0" />}
+                  {id === "transfer" && <AnimTransferIcon size={14} active={active} className="shrink-0" />}
+                  {id === "debt" && <AnimDebtIcon size={14} active={active} className="shrink-0" />}
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Connected Segmented Control for Entry Type */}
-        <div
-          role="tablist"
-          aria-label="نوع المعاملة"
-          className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-surface-muted p-1"
+        <form
+          id="manual-entry-form"
+          noValidate
+          onSubmit={handleSubmit}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 space-y-4 bg-canvas"
         >
-          {TABS.map(({ id, label }) => {
-            const active = tab === id;
-            const activeTextClass =
-              id === "expense"
-                ? "text-expense"
-                : id === "income"
-                  ? "text-income"
-                  : id === "transfer"
-                    ? "text-transfer"
-                    : "text-warning";
-
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setTab(id);
-                  setError(null);
-                }}
-                className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg py-2 text-[13px] font-semibold ateqo-transition ${
-                  active
-                    ? `bg-surface shadow-[0_1px_4px_rgba(26,25,22,0.08)] ${activeTextClass}`
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                {id === "expense" && <AnimExpenseIcon size={15} active={active} />}
-                {id === "income" && <AnimIncomeIcon size={15} active={active} />}
-                {id === "transfer" && <AnimTransferIcon size={15} active={active} />}
-                {id === "debt" && <AnimDebtIcon size={15} active={active} />}
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Oversized Amount Input */}
           <div>
             <label
@@ -562,16 +573,13 @@ export function ManualEntrySheet({
             </label>
             <input
               id="manual-amount-input"
-              type="number"
+              type="text"
               inputMode="decimal"
-              step="any"
-              min="0"
               autoFocus
-              required
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
-              className="w-full rounded-2xl border border-border bg-surface-muted/70 px-4 py-4 text-center text-3xl font-extrabold text-ink ateqo-num placeholder:text-ink-subtle/60 ateqo-transition focus:border-brand focus:bg-surface focus:outline-none"
+              className="w-full min-w-0 rounded-2xl border border-border bg-surface-muted/70 px-4 py-3.5 text-center text-3xl font-extrabold text-ink ateqo-num placeholder:text-ink-subtle/60 ateqo-transition focus:border-brand focus:bg-surface focus:outline-none"
             />
           </div>
 
@@ -925,8 +933,8 @@ export function ManualEntrySheet({
           )}
 
           {/* Date (+ Due Date for debt) */}
-          <div className={tab === "debt" && !isEditing ? "grid grid-cols-2 gap-3" : ""}>
-            <div>
+          <div className={tab === "debt" && !isEditing ? "grid grid-cols-1 min-[360px]:grid-cols-2 gap-3" : ""}>
+            <div className="min-w-0">
               <label
                 htmlFor="manual-date-input"
                 className="mb-1.5 block text-[13px] font-semibold text-ink-muted"
@@ -938,12 +946,12 @@ export function ManualEntrySheet({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[15px] font-medium text-ink tabular-nums ateqo-transition focus:border-brand focus:outline-none"
+                className="w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2.5 text-[14px] sm:text-[15px] font-medium text-ink tabular-nums ateqo-transition focus:border-brand focus:outline-none"
               />
             </div>
 
             {tab === "debt" && !isEditing && (
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="manual-duedate-input"
                   className="mb-1.5 block text-[13px] font-semibold text-ink-muted"
@@ -955,7 +963,7 @@ export function ManualEntrySheet({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[15px] font-medium text-ink tabular-nums ateqo-transition focus:border-brand focus:outline-none"
+                  className="w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2.5 text-[14px] sm:text-[15px] font-medium text-ink tabular-nums ateqo-transition focus:border-brand focus:outline-none"
                 />
               </div>
             )}
@@ -992,11 +1000,15 @@ export function ManualEntrySheet({
               {error}
             </p>
           )}
+        </form>
 
+        {/* Always-Visible Sticky Footer CTA */}
+        <div className="shrink-0 border-t border-border bg-surface px-4 pt-3 sm:px-5 safe-bottom">
           <button
             type="submit"
+            form="manual-entry-form"
             disabled={saving}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.22)] ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
           >
             <AnimCheckIcon size={18} />
             <span>
@@ -1007,8 +1019,7 @@ export function ManualEntrySheet({
                   : "حفظ المعاملة"}
             </span>
           </button>
-          <div className="safe-bottom" aria-hidden="true" />
-        </form>
+        </div>
       </div>
     </div>
   );

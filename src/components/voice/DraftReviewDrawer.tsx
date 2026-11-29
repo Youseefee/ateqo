@@ -99,7 +99,15 @@ const DRAFT_TYPES: Array<{ value: TransactionType; label: string }> = [
 ];
 
 const FIELD_CLASS =
-  "w-full px-3 py-2.5 rounded-xl bg-surface-muted/65 border border-border text-sm font-semibold text-ink focus:bg-surface focus:border-brand focus:outline-none ateqo-transition";
+  "w-full min-w-0 px-2.5 sm:px-3 py-2.5 rounded-xl bg-surface-muted/65 border border-border text-[13px] sm:text-sm font-semibold text-ink focus:bg-surface focus:border-brand focus:outline-none ateqo-transition";
+
+function parseDraftAmount(raw: string): number {
+  const normalized = raw
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[٬,،\s]/g, "")
+    .trim();
+  return Number(normalized);
+}
 
 export function DraftReviewDrawer({
   open,
@@ -166,7 +174,7 @@ export function DraftReviewDrawer({
   const handleConfirm = async () => {
     const validDrafts: ParsedDraftTransaction[] = [];
     for (const item of items) {
-      const amt = Number(item.amount);
+      const amt = parseDraftAmount(item.amount);
       if (!Number.isFinite(amt) || amt <= 0) {
         setError("تأكد إن كل المعاملات فيها مبلغ أكبر من صفر، أو احذف المعاملة الفاضية.");
         return;
@@ -230,7 +238,7 @@ export function DraftReviewDrawer({
         aria-modal="true"
         aria-label="مراجعة المعاملات قبل الحفظ"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-xl ateqo-sheet flex flex-col max-h-[calc(92dvh-var(--ateqo-safe-top))] overflow-hidden"
+        className="w-full max-w-full sm:max-w-xl ateqo-sheet flex flex-col max-h-[min(92dvh,calc(100dvh-var(--ateqo-safe-top)-0.5rem))] overflow-hidden"
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3 shrink-0 bg-surface">
@@ -265,7 +273,7 @@ export function DraftReviewDrawer({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-canvas">
+        <div className="p-3.5 sm:p-5 overflow-y-auto overscroll-contain min-h-0 space-y-3.5 flex-1 bg-canvas">
           {/* Transcript preview */}
           {response.transcript && (
             <div className="px-4 py-3 rounded-2xl bg-brand-soft/75 space-y-1">
@@ -326,9 +334,9 @@ export function DraftReviewDrawer({
                   )}
 
                   {/* Type + Amount */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                  <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                    <div className="min-w-0">
+                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                         النوع
                       </label>
                       <select
@@ -348,15 +356,13 @@ export function DraftReviewDrawer({
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <div className="min-w-0">
+                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                         المبلغ (ج.م)
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         inputMode="decimal"
-                        step="any"
-                        min="0"
                         value={item.amount}
                         onChange={(e) =>
                           updateItem(item.tempId, { amount: e.target.value })
@@ -367,9 +373,9 @@ export function DraftReviewDrawer({
                   </div>
 
                   {/* Workspace + Wallet */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                  <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                    <div className="min-w-0">
+                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                         المساحة
                       </label>
                       <select
@@ -387,8 +393,8 @@ export function DraftReviewDrawer({
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <div className="min-w-0">
+                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                         {isTransfer ? "من محفظة" : "المحفظة"}
                       </label>
                       <select
@@ -456,9 +462,9 @@ export function DraftReviewDrawer({
                       </label>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                      <div className="min-w-0">
+                        <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                           التصنيف
                         </label>
                         <select
@@ -479,8 +485,8 @@ export function DraftReviewDrawer({
                         </select>
                       </div>
 
-                      <div>
-                        <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                      <div className="min-w-0">
+                        <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
                           التاريخ
                         </label>
                         <input
