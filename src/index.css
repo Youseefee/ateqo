@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@theme {
+  --font-sans: "Alexandria", system-ui, -apple-system, sans-serif;
+  --font-num: "Satoshi", "Alexandria", system-ui, sans-serif;
+  --color-canvas: #F6F4EF;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFECE5;
+  --color-border: #E6E1D6;
+  --color-border-strong: #D5CEC0;
+  --color-ink: #1A1916;
+  --color-ink-muted: #5E5A52;
+  --color-ink-subtle: #7A756B;
+  --color-brand: #16423C;
+  --color-brand-hover: #10332E;
+  --color-brand-soft: #E6F0EE;
+  --color-accent: #B87D28;
+  --color-accent-soft: #FBF3E4;
+  --color-income: #157A4B;
+  --color-income-soft: #E7F5EE;
+  --color-expense: #C23B48;
+  --color-expense-soft: #FDECEE;
+  --color-transfer: #1D648A;
+  --color-transfer-soft: #E9F3F8;
+  --color-warning: #B45309;
+  --color-warning-soft: #FEF3E6;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular-nums {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+.ateqo-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.ateqo-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(26, 25, 22, 0.04);
+}
+
+.ateqo-hero-card {
+  background-color: var(--color-brand);
+  color: #FAF9F5;
+  border-radius: 1.5rem;
+  box-shadow: 0 14px 34px rgba(22, 66, 60, 0.18);
+}
+
+.ateqo-sheet {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-radius: 1.5rem 1.5rem 0 0;
+  box-shadow: 0 20px 60px rgba(26, 25, 22, 0.16);
+}
+
+@media (min-width: 640px) {
+  .ateqo-sheet {
+    border: 1px solid var(--color-border);
+    border-radius: 1.5rem;
+  }
+}
+
+.ateqo-transition {
+  transition-property: transform, opacity, background-color, border-color, color, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Interactive & mount keyframes (never used for idle infinite bobbing) */
+@keyframes ateqo-icon-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ateqo-wave-pulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes ateqo-bar-rise {
+  0% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ateqo-check-draw {
+  0% {
+    stroke-dashoffset: 30;
+    opacity: 0.4;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ateqo-sparkle-twinkle {
+  0% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.18) rotate(14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ateqo-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ateqo-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-ateqo-icon-pop {
+  animation: ateqo-icon-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ateqo-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ateqo-wave-pulse 1100ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-ateqo-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ateqo-bar-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ateqo-check {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 0;
+  animation: ateqo-check-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ateqo-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ateqo-sparkle-twinkle 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ateqo-sheet-in {
+  animation: ateqo-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ateqo-fade-up {
+  animation: ateqo-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Warm subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #BDB5A6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

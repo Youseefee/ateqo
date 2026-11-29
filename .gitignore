@@ -1,0 +1,36 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-server/
+build/
+
+# Logs & caches
+*.log
+.vite/
+coverage/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Capacitor / Android build caches (keep android/ native project tracked for GitHub Actions)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.apk
+ios/
+
+.vercel
+.env*
