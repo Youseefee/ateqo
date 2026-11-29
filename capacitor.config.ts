@@ -17,6 +17,10 @@ const config: CapacitorConfig = {
       iconColor: "#16423C",
       sound: "default",
     },
+    CapacitorUpdater: {
+      autoUpdate: false,
+      statsUrl: "",
+    },
   },
 };
 

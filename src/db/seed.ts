@@ -33,12 +33,39 @@ export function ensureDatabaseSeeded(): Promise<void> {
         async () => {
           if (wsCount === 0) {
             await db.workspaces.bulkPut(DEFAULT_WORKSPACES);
+          } else {
+            // Non-destructive upgrade: ensure capital project flag on ws-shop and add ws-car if missing
+            const existingShop = await db.workspaces.get("ws-shop");
+            if (existingShop && existingShop.isCapitalProject === undefined) {
+              await db.workspaces.update("ws-shop", { isCapitalProject: true });
+            }
+            const existingCar = await db.workspaces.get("ws-car");
+            if (!existingCar) {
+              const carDef = DEFAULT_WORKSPACES.find((w) => w.id === "ws-car");
+              if (carDef) await db.workspaces.put(carDef);
+            }
           }
           if (walCount === 0) {
             await db.wallets.bulkPut(DEFAULT_WALLETS);
           }
           if (catCount === 0) {
             await db.categories.bulkPut(DEFAULT_CATEGORIES);
+          } else {
+            // Non-destructive upgrade: add any new expense-tree & income categories without overwriting user edits
+            const existingCats = new Set((await db.categories.toArray()).map((c) => c.id));
+            const missingCats = DEFAULT_CATEGORIES.filter((c) => !existingCats.has(c.id));
+            if (missingCats.length > 0) {
+              await db.categories.bulkPut(missingCats);
+            }
+            // Attach parentId on built-in child categories if missing
+            for (const def of DEFAULT_CATEGORIES) {
+              if (def.parentId && existingCats.has(def.id)) {
+                const cur = await db.categories.get(def.id);
+                if (cur && !cur.parentId) {
+                  await db.categories.update(def.id, { parentId: def.parentId });
+                }
+              }
+            }
           }
           if (!settings) {
             await db.settings.put(DEFAULT_SETTINGS);

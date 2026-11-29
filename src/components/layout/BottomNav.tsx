@@ -101,7 +101,7 @@ export function BottomNav({
             className={`w-13 h-13 -mt-6 rounded-full flex items-center justify-center ring-4 ring-canvas ateqo-transition ${
               isBotActive
                 ? "bg-gradient-to-br from-[#147A5E] to-[#1C9B77] text-white shadow-[0_8px_24px_rgba(20,122,94,0.42)] scale-[1.05]"
-                : "bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_8px_20px_rgba(22,66,60,0.30)] group-hover:scale-[1.04]"
+                : "bg-brand hover:bg-brand-hover text-[#FAF9F5] animate-ateqo-aura group-hover:scale-[1.04]"
             }`}
           >
             <AnimChatSparkIcon size={24} active={isBotActive} className="w-6 h-6" />

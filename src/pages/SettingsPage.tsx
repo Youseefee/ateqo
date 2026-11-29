@@ -28,10 +28,15 @@ import { useAteqoData } from "@/hooks/useAteqoData";
 import { checkApiHealth } from "@/services/aiClient";
 import {
   type HourlyReminderConfig,
+  isNativeApp,
   loadReminderConfig,
   sendTestHeadsUpNotification,
   syncHourlyReminders,
 } from "@/services/hourlyReminders";
+import {
+  checkAndDownloadOtaUpdate,
+  getCurrentOtaVersion,
+} from "@/services/otaUpdater";
 import { formatCurrency } from "@/utils/format";
 
 export interface SettingsPageProps {
@@ -100,6 +105,33 @@ export function SettingsPage({ onNotify }: SettingsPageProps) {
     loadReminderConfig()
   );
   const [testingNotification, setTestingNotification] = useState(false);
+
+  // OTA Live Update state
+  const [otaVersion, setOtaVersion] = useState<string>("");
+  const [checkingOta, setCheckingOta] = useState(false);
+
+  useEffect(() => {
+    void getCurrentOtaVersion().then(setOtaVersion);
+  }, []);
+
+  const handleCheckOtaNow = async () => {
+    if (checkingOta) return;
+    setCheckingOta(true);
+    try {
+      const res = await checkAndDownloadOtaUpdate({ applyImmediately: true });
+      if (res.status === "not_native") {
+        onNotify("التحديث التلقائي متاح داخل تطبيق الأندرويد (APK)");
+      } else if (res.status === "up_to_date") {
+        onNotify("أنت على أحدث نسخة من عتيقو بالفعل");
+      } else if (res.status === "updated") {
+        onNotify(`تم تحميل وتطبيق التحديث (${res.version})`);
+      } else {
+        onNotify(res.message);
+      }
+    } finally {
+      setCheckingOta(false);
+    }
+  };
 
   const checkHealth = useCallback(async () => {
     setHealth((prev) => ({ ...prev, loading: true }));
@@ -530,6 +562,33 @@ export function SettingsPage({ onNotify }: SettingsPageProps) {
               <span>{testingNotification ? "جاري الإرسال..." : "جرّب إشعار منبثق دلوقتي"}</span>
             </button>
           </div>
+        </div>
+
+        {/* OTA Auto-Update Row */}
+        <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <Download className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-[15px] font-bold text-ink">التحديث التلقائي للتطبيق</h2>
+              <p className="mt-0.5 text-[13px] text-ink-muted">
+                {isNativeApp()
+                  ? `التطبيق يفحص التحديثات أوتوماتيك بدون إعادة تثبيت APK · الإصدار: ${otaVersion || "builtin"}`
+                  : "عند التثبيت على أندرويد، تنزل التحديثات تلقائياً من السيرفر بدون تحميل APK جديد"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={checkingOta}
+            onClick={() => void handleCheckOtaNow()}
+            className="ateqo-transition inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2 text-[13px] font-semibold text-ink hover:border-brand hover:text-brand disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${checkingOta ? "animate-spin" : ""}`} />
+            <span>{checkingOta ? "جاري الفحص..." : "فحص التحديثات الآن"}</span>
+          </button>
         </div>
 
         {/* Default Wallet Selector Row */}

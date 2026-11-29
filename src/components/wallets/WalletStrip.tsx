@@ -83,8 +83,8 @@ export function WalletStrip({
                 </span>
               </div>
 
-              {/* Prominent Warm-White Balance Box */}
-              <div className="relative rounded-[15px] bg-[#FAF9F5] px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
+              {/* Prominent Balance Box */}
+              <div className="relative rounded-[15px] bg-surface px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.14)]">
                 <p
                   className={`text-xl font-extrabold ateqo-num tracking-tight truncate ${
                     isNegative ? "text-expense" : "text-ink"

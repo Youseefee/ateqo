@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, TrendingDown, TrendingUp } from "lucide-react";
 import type {
   AIParseContextPayload,
   AIParseResponse,
   EntrySource,
   Transaction,
 } from "@shared/types";
+import { NasehAmeenCard } from "@/components/advisor/NasehAmeenCard";
+import { CapitalProjectsStrip } from "@/components/capital/CapitalProjectsStrip";
 import { ExpenseCategoryCards } from "@/components/reports/ExpenseCategoryCards";
 import { TransactionRow } from "@/components/transactions/TransactionRow";
 import {
@@ -18,7 +20,7 @@ import { DraftReviewDrawer } from "@/components/voice/DraftReviewDrawer";
 import { OfflineQueueBanner } from "@/components/voice/OfflineQueueBanner";
 import { VoiceHeroComposer } from "@/components/voice/VoiceHeroComposer";
 import { WalletStrip } from "@/components/wallets/WalletStrip";
-import { toMonthKey } from "@/db/calculations";
+import { computeWorkspaceSummary, toMonthKey } from "@/db/calculations";
 import { ateqoRepo } from "@/db/repository";
 import { useAteqoData } from "@/hooks/useAteqoData";
 import { formatCurrency, formatTime } from "@/utils/format";
@@ -27,9 +29,11 @@ export interface HomePageProps {
   keyboardOpen: boolean;
   voiceTriggerId?: number;
   onOpenManualEntry: (defaultTab?: "expense" | "income" | "transfer" | "debt") => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onOpenTransfer: (fromWalletId?: string) => void;
   onOpenChat: () => void;
   onNavigateLedger: () => void;
+  onNavigateReports?: () => void;
   onNotify: (msg: string, undoAction?: () => Promise<void>) => void;
 }
 
@@ -43,34 +47,37 @@ interface ChatTurn {
   createdAt: string;
 }
 
-const EXAMPLE_PROMPTS = [
-  "صرفت ١٥٠ كهربا للمحل من الدرج",
-  "بعت بـ ٨٠٠ كاش والحاج سعيد خد بـ ٥٠٠ آجل",
-  "جبت خضار بـ ١٢٠ للبيت",
-  "حولت ١٠٠٠ من الدرج لفودافون كاش",
-];
-
 export function HomePage({
   keyboardOpen,
   voiceTriggerId,
   onOpenManualEntry,
+  onEditTransaction,
   onOpenTransfer,
+  onOpenChat,
   onNavigateLedger,
+  onNavigateReports,
   onNotify,
 }: HomePageProps) {
+  const data = useAteqoData({ period: "month" });
   const {
     workspaces,
     wallets,
     walletBalances,
     totalWalletsBalance,
     categories,
+    transactions,
     scopedTransactions,
     voiceQueue,
     settings,
     activeWorkspaceId,
     summary,
     debtOverview,
-  } = useAteqoData({ period: "month" });
+  } = data;
+
+  const allTimeSummary = useMemo(
+    () => computeWorkspaceSummary(transactions, activeWorkspaceId, "all"),
+    [transactions, activeWorkspaceId]
+  );
 
   const [chatTurns, setChatTurns] = useState<ChatTurn[]>([]);
   const [reviewState, setReviewState] = useState<{
@@ -78,10 +85,6 @@ export function HomePage({
     response: AIParseResponse | null;
     source: EntrySource;
   }>({ open: false, response: null, source: "voice" });
-  const [externalTrigger, setExternalTrigger] = useState<{
-    id: number;
-    text: string;
-  } | null>(null);
 
   const activeWorkspace = useMemo(
     () => workspaces.find((w) => w.id === activeWorkspaceId),
@@ -190,16 +193,14 @@ export function HomePage({
     [scopedTransactions]
   );
 
-  const handleExampleClick = (example: string) => {
-    setExternalTrigger({ id: Date.now(), text: example });
-  };
+  const isTrendUp = summary.net >= 0;
 
   return (
     <div className="space-y-6">
       {/* Hero Balance Card */}
       <section
         aria-label="ملخص الشهر"
-        className="relative overflow-hidden ateqo-hero-card p-5 sm:p-6"
+        className="ateqo-shimmer-card relative overflow-hidden ateqo-hero-card p-5 sm:p-6 animate-ateqo-card"
       >
         {/* Subtle organic radial & arc geometry */}
         <svg
@@ -220,12 +221,19 @@ export function HomePage({
         </svg>
 
         <div className="relative">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="text-sm font-medium text-[#FAF9F5]/80">
-              صافي الشهر · {activeWorkspace ? activeWorkspace.name : "كل المساحات"}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h1 className="text-sm font-medium text-[#FAF9F5]/85">
+              صافي الشهر (يتصفّر أول كل شهر) · {activeWorkspace ? activeWorkspace.name : "كل المساحات"}
             </h1>
-            <span className="text-[13px] font-medium text-[#FAF9F5]/70 tabular-nums shrink-0">
-              {summary.txCount} حركة
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold shrink-0 ${
+                isTrendUp
+                  ? "bg-[#86EFAC]/20 text-[#86EFAC]"
+                  : "bg-[#FCA5A5]/20 text-[#FCA5A5]"
+              }`}
+            >
+              {isTrendUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+              <span>{isTrendUp ? "طالع ↑" : "نازل ↓"}</span>
             </span>
           </div>
 
@@ -236,6 +244,17 @@ export function HomePage({
           >
             {formatCurrency(summary.net, { showSign: summary.net !== 0 })}
           </p>
+
+          {/* All-time archive cumulative badge */}
+          <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-[#FAF9F5]/75 tabular-nums flex-wrap">
+            <span>
+              الأرشيف الكلي (التراكمي):{" "}
+              <strong className="text-[#FAF9F5] font-extrabold ateqo-num">
+                {formatCurrency(allTimeSummary.net, { showSign: allTimeSummary.net !== 0 })}
+              </strong>
+            </span>
+            <span>{summary.txCount} حركة الشهر ده</span>
+          </div>
 
           {/* Flat 4-column metric strip */}
           <div className="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3.5">
@@ -282,7 +301,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Inline Quick Voice & Text Composer + Compact Prompt Suggestions */}
+      {/* Inline Quick Voice & Text Composer */}
       <section aria-label="التسجيل السريع بالصوت والكتابة" className="space-y-2.5">
         <VoiceHeroComposer
           keyboardOpen={keyboardOpen}
@@ -291,24 +310,8 @@ export function HomePage({
           onOpenManualEntry={() => onOpenManualEntry("expense")}
           onParseComplete={handleParseComplete}
           onNotify={onNotify}
-          externalTextTrigger={externalTrigger}
           externalVoiceTriggerId={voiceTriggerId}
         />
-
-        {chatTurns.length <= 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            {EXAMPLE_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => handleExampleClick(prompt)}
-                className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-[13px] font-medium bg-surface hover:bg-brand-soft/65 text-ink-muted hover:text-brand border border-border hover:border-brand/30 ateqo-transition active:scale-[0.98] cursor-pointer"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* Recent Voice/Text Activity Turns */}
         {chatTurns.length > 0 && (
@@ -355,6 +358,28 @@ export function HomePage({
         onNotify={onNotify}
       />
 
+      {/* Proactive Smart Advisor: ناصح أمين */}
+      <NasehAmeenCard
+        data={data}
+        onNotify={onNotify}
+        onAction={(act) => {
+          if (act === "add_expense") onOpenManualEntry("expense");
+          else if (act === "open_bot") onOpenChat();
+          else if (act === "open_ledger") onNavigateLedger();
+          else if (act === "open_reports") onNavigateReports?.();
+        }}
+      />
+
+      {/* Capital Sources & Projects (محل، عربية شغالة، + مشروع جديد) */}
+      <CapitalProjectsStrip
+        workspaces={workspaces}
+        transactions={transactions}
+        onSelectWorkspace={(wsId) => {
+          ateqoRepo.setActiveWorkspace(wsId).catch(() => {});
+        }}
+        onNotify={onNotify}
+      />
+
       {/* Wallets Strip */}
       <WalletStrip
         walletBalances={walletBalances}
@@ -371,6 +396,7 @@ export function HomePage({
         title="المصروفات حسب القسم"
         subtitle="الشهر ده"
         maxVisible={5}
+        onEditTransaction={onEditTransaction}
         onDeleteTransaction={handleDeleteTransaction}
       />
 
@@ -412,6 +438,7 @@ export function HomePage({
                 wallet={walletMap.get(tx.walletId)}
                 toWallet={tx.toWalletId ? walletMap.get(tx.toWalletId) : undefined}
                 category={tx.categoryId ? categoryMap.get(tx.categoryId) : undefined}
+                onEdit={onEditTransaction}
                 onDelete={handleDeleteTransaction}
                 showDate
               />

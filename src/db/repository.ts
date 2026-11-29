@@ -76,6 +76,10 @@ export interface AddTransactionInput {
   toWalletId?: string;
   categoryId?: string;
   categoryName?: string;
+  categoryPath?: string;
+  workerName?: string;
+  payrollKind?: Transaction["payrollKind"];
+  incomeSource?: Transaction["incomeSource"];
   counterpartyId?: string;
   counterpartyName?: string;
   debtId?: string;
@@ -134,8 +138,17 @@ export interface DraftCommitResult {
 
 export interface IAteqoRepository {
   // Workspaces
-  createWorkspace(input: { name: string; icon?: string; color?: string }): Promise<Workspace>;
-  updateWorkspace(id: string, patch: Partial<Pick<Workspace, "name" | "icon" | "color">>): Promise<void>;
+  createWorkspace(input: {
+    name: string;
+    icon?: string;
+    color?: string;
+    isCapitalProject?: boolean;
+    capitalAmount?: number;
+  }): Promise<Workspace>;
+  updateWorkspace(
+    id: string,
+    patch: Partial<Pick<Workspace, "name" | "icon" | "color" | "isCapitalProject" | "capitalAmount">>
+  ): Promise<void>;
   archiveWorkspace(id: string, archived?: boolean): Promise<void>;
 
   // Wallets
@@ -212,15 +225,25 @@ export interface IAteqoRepository {
 export class DexieAteqoRepository implements IAteqoRepository {
   constructor(private readonly database: AteqoDB = db) {}
 
-  async createWorkspace(input: { name: string; icon?: string; color?: string }): Promise<Workspace> {
+  async createWorkspace(input: {
+    name: string;
+    icon?: string;
+    color?: string;
+    isCapitalProject?: boolean;
+    capitalAmount?: number;
+  }): Promise<Workspace> {
     const now = new Date().toISOString();
     const ws: Workspace = {
       id: generateId("ws"),
       name: input.name.trim(),
       slug: `custom-${Date.now().toString(36)}`,
       icon: input.icon ?? "Briefcase",
-      color: input.color ?? "#A855F7",
+      color: input.color ?? "#5C4FB3",
       isDefault: false,
+      ...(input.isCapitalProject !== undefined ? { isCapitalProject: input.isCapitalProject } : {}),
+      ...(typeof input.capitalAmount === "number"
+        ? { capitalAmount: roundMoney(Math.max(0, input.capitalAmount)) }
+        : {}),
       archived: false,
       createdAt: now,
     };
@@ -230,9 +253,13 @@ export class DexieAteqoRepository implements IAteqoRepository {
 
   async updateWorkspace(
     id: string,
-    patch: Partial<Pick<Workspace, "name" | "icon" | "color">>
+    patch: Partial<Pick<Workspace, "name" | "icon" | "color" | "isCapitalProject" | "capitalAmount">>
   ): Promise<void> {
-    await this.database.workspaces.update(id, patch);
+    const sanitized = { ...patch };
+    if (typeof sanitized.capitalAmount === "number") {
+      sanitized.capitalAmount = roundMoney(Math.max(0, sanitized.capitalAmount));
+    }
+    await this.database.workspaces.update(id, sanitized);
   }
 
   async archiveWorkspace(id: string, archived = true): Promise<void> {
@@ -300,6 +327,10 @@ export class DexieAteqoRepository implements IAteqoRepository {
       toWalletId: input.toWalletId,
       categoryId: input.categoryId,
       categoryName: input.categoryName,
+      ...(input.categoryPath ? { categoryPath: input.categoryPath } : {}),
+      ...(input.workerName ? { workerName: input.workerName } : {}),
+      ...(input.payrollKind ? { payrollKind: input.payrollKind } : {}),
+      ...(input.incomeSource ? { incomeSource: input.incomeSource } : {}),
       counterpartyId: input.counterpartyId,
       counterpartyName: input.counterpartyName,
       debtId: input.debtId,
@@ -845,10 +876,23 @@ export class DexieAteqoRepository implements IAteqoRepository {
         };
 
         const nextDueDate = advanceDueDate(item.nextDueDate, item.cadence, item.dueDay);
+        const nextPaid =
+          typeof item.paidInstallments === "number"
+            ? item.paidInstallments + 1
+            : item.kind === "gameya"
+              ? 1
+              : undefined;
+        const completedGameya =
+          typeof item.totalInstallments === "number" &&
+          item.totalInstallments > 0 &&
+          typeof nextPaid === "number" &&
+          nextPaid >= item.totalInstallments;
         const updated: RecurringItem = {
           ...item,
           nextDueDate,
           lastPaidAt: now,
+          ...(nextPaid !== undefined ? { paidInstallments: nextPaid } : {}),
+          ...(completedGameya ? { isActive: false } : {}),
           updatedAt: now,
         };
 

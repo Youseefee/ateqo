@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { WifiOff } from "lucide-react";
+import { Moon, Sun, WifiOff } from "lucide-react";
 import type { Workspace } from "@shared/types";
 import {
   AnimChatSparkIcon,
@@ -8,6 +8,7 @@ import {
   AteqoEmblemIcon,
 } from "@/components/ui/AnimatedIcons";
 import { ateqoRepo } from "@/db/repository";
+import { useTheme } from "@/hooks/useTheme";
 import { checkApiHealth } from "@/services/aiClient";
 import type { AteqoTab } from "./BottomNav";
 
@@ -29,6 +30,7 @@ export function TopHeader({
   onOpenSettings,
 }: TopHeaderProps) {
   const [isOfflineFallback, setIsOfflineFallback] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     let active = true;
@@ -88,6 +90,16 @@ export function TopHeader({
             >
               <AnimChatSparkIcon size={16} className="w-4 h-4" />
               <span>اسأل عتيقو</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي"}
+              title={isDark ? "الوضع النهاري" : "الوضع الليلي (دارك مود)"}
+              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-accent hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
+            >
+              {isDark ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
 
             <button

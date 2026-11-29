@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import type { Transaction } from "@shared/types";
 import { AteqoChatDrawer } from "@/components/chat/AteqoChatDrawer";
 import { AppShell } from "@/components/layout/AppShell";
 import type { AteqoTab } from "@/components/layout/BottomNav";
@@ -17,6 +18,10 @@ import {
   loadReminderConfig,
   syncHourlyReminders,
 } from "@/services/hourlyReminders";
+import {
+  checkAndDownloadOtaUpdate,
+  notifyOtaAppReady,
+} from "@/services/otaUpdater";
 import HomePage from "@/pages/HomePage";
 import LedgerPage from "@/pages/LedgerPage";
 import PlanningPage from "@/pages/PlanningPage";
@@ -42,7 +47,8 @@ export function App() {
   const [manualEntry, setManualEntry] = useState<{
     open: boolean;
     defaultTab: ManualEntryTab;
-  }>({ open: false, defaultTab: "expense" });
+    editingTransaction?: Transaction | null;
+  }>({ open: false, defaultTab: "expense", editingTransaction: null });
 
   const [transferSheet, setTransferSheet] = useState<{
     open: boolean;
@@ -79,7 +85,19 @@ export function App() {
   }, []);
 
   const openManualEntry = useCallback((defaultTab: ManualEntryTab = "expense") => {
-    setManualEntry({ open: true, defaultTab });
+    setManualEntry({ open: true, defaultTab, editingTransaction: null });
+  }, []);
+
+  const openEditTransaction = useCallback((tx: Transaction) => {
+    const defaultTab: ManualEntryTab =
+      tx.type === "income" || tx.type === "debt_settlement_in"
+        ? "income"
+        : tx.type === "transfer"
+          ? "transfer"
+          : tx.type === "debt_receivable" || tx.type === "debt_payable"
+            ? "debt"
+            : "expense";
+    setManualEntry({ open: true, defaultTab, editingTransaction: tx });
   }, []);
 
   const openTransfer = useCallback((fromWalletId?: string) => {
@@ -87,10 +105,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    void notifyOtaAppReady();
+  }, []);
+
+  useEffect(() => {
     if (!ready || !isNativeApp()) return;
 
     const cfg = loadReminderConfig();
     void syncHourlyReminders(cfg, { requestPermissionIfNeeded: true });
+
+    const runOtaCheck = () => {
+      void checkAndDownloadOtaUpdate({ applyImmediately: false }).then((res) => {
+        if (res.status === "updated") {
+          notify("تم تحميل تحديث جديد لعتيقو، وهيتم تطبيقه تلقائياً في الفتحة الجاية");
+        }
+      });
+    };
+    runOtaCheck();
 
     let detach = () => {};
     void attachReminderActionListener(() => {
@@ -105,6 +136,7 @@ export function App() {
         void syncHourlyReminders(loadReminderConfig(), {
           requestPermissionIfNeeded: false,
         });
+        runOtaCheck();
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
@@ -113,7 +145,7 @@ export function App() {
       detach();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [ready]);
+  }, [ready, notify]);
 
   if (!ready) {
     return (
@@ -153,9 +185,11 @@ export function App() {
         <HomePage
           keyboardOpen={keyboardOpen}
           onOpenManualEntry={openManualEntry}
+          onEditTransaction={openEditTransaction}
           onOpenTransfer={openTransfer}
           onOpenChat={openAssistantTab}
           onNavigateLedger={() => setActiveTab("ledger")}
+          onNavigateReports={() => setActiveTab("reports")}
           onNotify={notify}
         />
       )}
@@ -163,6 +197,7 @@ export function App() {
       {activeTab === "ledger" && (
         <LedgerPage
           onOpenManualEntry={openManualEntry}
+          onEditTransaction={openEditTransaction}
           onNotify={notify}
         />
       )}
@@ -185,7 +220,10 @@ export function App() {
       <ManualEntrySheet
         open={manualEntry.open}
         defaultTab={manualEntry.defaultTab}
-        onClose={() => setManualEntry((prev) => ({ ...prev, open: false }))}
+        editingTransaction={manualEntry.editingTransaction}
+        onClose={() =>
+          setManualEntry((prev) => ({ ...prev, open: false, editingTransaction: null }))
+        }
         workspaces={workspaces}
         wallets={wallets}
         categories={categories}

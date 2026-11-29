@@ -83,8 +83,8 @@ export function CounterpartyCard({
       </svg>
 
       <div className="relative flex items-center gap-3.5">
-        {/* Prominent Warm-White Amount Box */}
-        <div className="shrink-0 min-w-[122px] sm:min-w-[144px] rounded-[16px] bg-[#FAF9F5] px-3.5 py-2.5 text-center shadow-[0_4px_14px_rgba(0,0,0,0.10)]">
+        {/* Prominent Amount Box */}
+        <div className="shrink-0 min-w-[122px] sm:min-w-[144px] rounded-[16px] bg-surface px-3.5 py-2.5 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
           <p
             style={{ color: theme.amountColor }}
             className="text-xl sm:text-2xl font-extrabold ateqo-num leading-tight"

@@ -9,6 +9,8 @@ export interface Workspace {
   icon: string;
   color: string;
   isDefault: boolean;
+  isCapitalProject?: boolean;
+  capitalAmount?: number;
   archived?: boolean;
   createdAt: string;
 }
@@ -42,9 +44,13 @@ export interface Category {
   icon: string;
   color: string;
   kind: CategoryKind;
-  workspaceScope: "all" | BuiltinWorkspaceSlug;
+  workspaceScope: "all" | BuiltinWorkspaceSlug | string;
+  parentId?: string;
   isDefault: boolean;
 }
+
+export type PayrollKind = "salary" | "advance" | "bonus" | "gift" | "deduction";
+export type IncomeSourceKind = "profit" | "debt_return" | "project";
 
 export type TransactionType =
   | "expense"
@@ -67,6 +73,10 @@ export interface Transaction {
   toWalletId?: string; // required when type === "transfer"
   categoryId?: string;
   categoryName?: string;
+  categoryPath?: string;
+  workerName?: string;
+  payrollKind?: PayrollKind;
+  incomeSource?: IncomeSourceKind;
   counterpartyId?: string;
   counterpartyName?: string;
   debtId?: string;
@@ -134,9 +144,12 @@ export interface Budget {
 
 export type RecurringCadence = "monthly" | "weekly" | "yearly";
 
+export type RecurringKind = "bill" | "gameya";
+
 export interface RecurringItem {
   id: string;
   title: string;
+  kind?: RecurringKind;
   type: "expense" | "income";
   amount: number;
   workspaceId: string;
@@ -146,6 +159,9 @@ export interface RecurringItem {
   dueDay: number; // 1..31
   nextDueDate: string; // YYYY-MM-DD
   lastPaidAt?: string;
+  totalInstallments?: number;
+  paidInstallments?: number;
+  payoutMonth?: string;
   isActive: boolean;
   notes?: string;
   createdAt: string;

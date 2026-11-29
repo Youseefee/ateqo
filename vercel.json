@@ -8,13 +8,29 @@
       "maxDuration": 60
     }
   },
+  "headers": [
+    {
+      "source": "/ota/version.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/ota/bundle.zip",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/|assets/|fonts/|manifest\\.json|icon\\.svg|sw\\.js).*)",
+      "source": "/((?!api/|assets/|fonts/|ota/|manifest\\.json|icon\\.svg|sw\\.js).*)",
       "destination": "/index.html"
     }
   ]

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Activity, ChevronLeft, FileText } from "lucide-react";
+import { Activity, ChevronLeft, FileDown, FileText, TrendingDown, TrendingUp } from "lucide-react";
 import type { DebtRecord } from "@shared/types";
 import { CounterpartyStatementSheet } from "@/components/debts/CounterpartyStatementSheet";
 import { SettleDebtSheet } from "@/components/debts/SettleDebtSheet";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/AnimatedIcons";
 import { toLocalDateISO, type SummaryPeriod } from "@/db/calculations";
 import { useAteqoData } from "@/hooks/useAteqoData";
+import { exportFinancialReportToPdf } from "@/utils/exportPdf";
 import { formatCurrency } from "@/utils/format";
 
 export interface ReportsPageProps {
@@ -41,8 +42,12 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
     debtOverview,
     workspaces,
     wallets,
+    walletBalances,
+    totalWalletsBalance,
     categories,
     scopedTransactions,
+    recurringStatuses,
+    activeWorkspaceId,
     settings,
   } = useAteqoData({
     period,
@@ -75,22 +80,68 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
     [debtOverview.byCounterparty, statementCounterpartyId]
   );
 
+  const activePeriodLabel = PERIODS.find((p) => p.value === period)?.label ?? "الشهر";
+  const activeWorkspaceLabel =
+    activeWorkspaceId === "all"
+      ? "كل المساحات"
+      : workspaces.find((w) => w.id === activeWorkspaceId)?.name ?? "الكل";
+  const isTrendUp = summary.net >= 0;
+
+  const handleExportPdf = () => {
+    exportFinancialReportToPdf({
+      periodLabel: activePeriodLabel,
+      workspaceLabel: activeWorkspaceLabel,
+      summary,
+      totalWalletsBalance,
+      walletBalances,
+      workspaces,
+      charts,
+      debtOverview,
+      recurringStatuses,
+      transactions: periodScopedTransactions,
+      wallets,
+    });
+    onNotify("تم تجهيز تقرير PDF — اختر Save as PDF لحفظه على جهازك");
+  };
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-6">
-      {/* Header + Connected Period Segmented Control */}
+      {/* Header + Connected Period Segmented Control + Export PDF */}
       <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">التقارير والتحليلات</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">التقارير والتحليلات</h1>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
+                isTrendUp
+                  ? "bg-income-soft text-income"
+                  : "bg-expense-soft text-expense"
+              }`}
+            >
+              {isTrendUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+              <span>{isTrendUp ? "طالع ↑" : "نازل ↓"}</span>
+            </span>
+          </div>
           <p className="mt-1 text-[13px] text-ink-muted">
             نظرة شاملة على التدفق المالي، المصاريف، وأرصدة العملاء والموردين
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="الفترة الزمنية"
-          className="grid grid-cols-4 rounded-xl border border-border/70 bg-surface-muted p-1"
-        >
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover px-3.5 py-2.5 text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>تصدير PDF</span>
+          </button>
+
+          <div
+            role="tablist"
+            aria-label="الفترة الزمنية"
+            className="grid grid-cols-4 rounded-xl border border-border/70 bg-surface-muted p-1 flex-1 sm:flex-initial"
+          >
           {PERIODS.map((p) => {
             const active = period === p.value;
             return (
@@ -110,6 +161,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
               </button>
             );
           })}
+          </div>
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import type { DebtRecord, Transaction } from "@shared/types";
 import { CounterpartyCard } from "@/components/debts/CounterpartyCard";
 import { CounterpartyStatementSheet } from "@/components/debts/CounterpartyStatementSheet";
 import { DebtSummaryStrip } from "@/components/debts/DebtSummaryStrip";
+import { GameyatSection } from "@/components/debts/GameyatSection";
 import { SettleDebtSheet } from "@/components/debts/SettleDebtSheet";
 import { TransactionRow } from "@/components/transactions/TransactionRow";
 import {
@@ -23,6 +24,7 @@ import { formatCurrency, formatRelativeDate } from "@/utils/format";
 
 export interface LedgerPageProps {
   onOpenManualEntry: (defaultTab?: "expense" | "income" | "transfer" | "debt") => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onNotify: (msg: string, undoAction?: () => Promise<void>) => void;
 }
 
@@ -69,7 +71,7 @@ function matchesPeriodFilter(occurredAt: string, period: SummaryPeriod): boolean
   return true;
 }
 
-export function LedgerPage({ onOpenManualEntry, onNotify }: LedgerPageProps) {
+export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: LedgerPageProps) {
   const [activeTab, setActiveTab] = useState<LedgerTab>("transactions");
   const [period, setPeriod] = useState<SummaryPeriod>("month");
   const [typeFilter, setTypeFilter] = useState<TxTypeFilter>("all");
@@ -88,6 +90,7 @@ export function LedgerPage({ onOpenManualEntry, onNotify }: LedgerPageProps) {
     wallets,
     categories,
     debtOverview,
+    recurringStatuses,
     settings,
   } = useAteqoData({ period });
 
@@ -360,6 +363,7 @@ export function LedgerPage({ onOpenManualEntry, onNotify }: LedgerPageProps) {
                           wallet={walMap.get(tx.walletId)}
                           toWallet={tx.toWalletId ? walMap.get(tx.toWalletId) : undefined}
                           category={tx.categoryId ? catMap.get(tx.categoryId) : undefined}
+                          onEdit={onEditTransaction}
                           onDelete={handleDeleteTransaction}
                           showDate={false}
                         />
@@ -375,8 +379,17 @@ export function LedgerPage({ onOpenManualEntry, onNotify }: LedgerPageProps) {
 
       {/* TAB 2: DEBTS & CREDIT */}
       {activeTab === "debts" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <DebtSummaryStrip overview={debtOverview} />
+
+          {/* الجمعيات + تذكير بكل ميعاد */}
+          <GameyatSection
+            recurringStatuses={recurringStatuses}
+            wallets={wallets}
+            workspaces={workspaces}
+            defaultWalletId={settings.defaultWalletId}
+            onNotify={onNotify}
+          />
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div

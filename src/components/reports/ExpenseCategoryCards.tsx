@@ -22,6 +22,7 @@ export interface ExpenseCategoryCardsProps {
   title?: string;
   subtitle?: string;
   maxVisible?: number;
+  onEditTransaction?: (tx: Transaction) => void;
   onDeleteTransaction?: (tx: Transaction) => void;
   onViewAll?: () => void;
 }
@@ -60,6 +61,7 @@ export function ExpenseCategoryCards({
   title = "المصروفات حسب القسم",
   subtitle,
   maxVisible,
+  onEditTransaction,
   onDeleteTransaction,
   onViewAll,
 }: ExpenseCategoryCardsProps) {
@@ -181,8 +183,8 @@ export function ExpenseCategoryCards({
                 </svg>
 
                 <div className="relative flex items-center gap-3.5">
-                  {/* Prominent Warm-White Amount Box (like the reference card) */}
-                  <div className="shrink-0 min-w-[122px] sm:min-w-[144px] rounded-[16px] bg-[#FAF9F5] px-3.5 py-2.5 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.10)]">
+                  {/* Prominent Amount Box (adapts seamlessly in Light & Dark mode) */}
+                  <div className="shrink-0 min-w-[122px] sm:min-w-[144px] rounded-[16px] bg-surface px-3.5 py-2.5 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
                     <p className="text-xl sm:text-2xl font-extrabold text-ink ateqo-num leading-tight">
                       {formatCurrency(group.amount)}
                     </p>
@@ -252,6 +254,7 @@ export function ExpenseCategoryCards({
                       wallet={walMap.get(tx.walletId)}
                       toWallet={tx.toWalletId ? walMap.get(tx.toWalletId) : undefined}
                       category={tx.categoryId ? catMap.get(tx.categoryId) : undefined}
+                      onEdit={onEditTransaction}
                       onDelete={onDeleteTransaction}
                       showDate
                     />
