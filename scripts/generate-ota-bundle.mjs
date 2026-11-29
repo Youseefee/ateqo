@@ -45,7 +45,7 @@ for (const rel of files) {
 }
 
 const shortHash = hash.digest("hex").slice(0, 8);
-const bundleVersion = `${baseVersion}-${shortHash}`;
+const bundleVersion = `${baseVersion}+${shortHash}`;
 
 fs.mkdirSync(OTA_DIR, { recursive: true });
 const zipPath = path.join(OTA_DIR, "bundle.zip");
