@@ -42,7 +42,7 @@ export function WalletStrip({
         </button>
       </div>
 
-      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 snap-x snap-mandatory">
         {walletBalances.map(({ wallet, balance }, idx) => {
           const isNegative = balance < 0;
           const [from, to] = WALLET_GRADIENTS[idx % WALLET_GRADIENTS.length];
@@ -54,7 +54,7 @@ export function WalletStrip({
               style={{
                 background: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
               }}
-              className="group relative overflow-hidden min-w-[178px] flex-shrink-0 text-right p-3 rounded-[22px] shadow-[0_8px_20px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5"
+              className="group relative overflow-hidden min-w-[168px] sm:min-w-[178px] flex-shrink-0 snap-start text-right p-3 rounded-[22px] shadow-[0_8px_20px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5"
             >
               {/* Subtle geometric watermark */}
               <svg

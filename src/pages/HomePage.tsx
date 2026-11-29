@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { ChevronLeft, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronLeft, ReceiptText, TrendingDown, TrendingUp } from "lucide-react";
 import type {
   AIParseContextPayload,
   AIParseResponse,
@@ -42,6 +42,7 @@ interface ChatTurn {
   transcript: string;
   reply: string;
   mode: "gemini" | "fallback";
+  source: EntrySource;
   draftsCount: number;
   autoSaved: boolean;
   createdAt: string;
@@ -128,6 +129,7 @@ export function HomePage({
         transcript: response.transcript,
         reply: response.assistantReply,
         mode: response.mode,
+        source,
         draftsCount: response.drafts.length,
         autoSaved: canAutoSave,
         createdAt: new Date().toISOString(),
@@ -196,11 +198,11 @@ export function HomePage({
   const isTrendUp = summary.net >= 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Hero Balance Card */}
       <section
         aria-label="ملخص الشهر"
-        className="ateqo-shimmer-card relative overflow-hidden ateqo-hero-card p-5 sm:p-6 animate-ateqo-card"
+        className="ateqo-shimmer-card relative overflow-hidden ateqo-hero-card p-4 sm:p-6 animate-ateqo-card"
       >
         {/* Subtle organic radial & arc geometry */}
         <svg
@@ -238,7 +240,7 @@ export function HomePage({
           </div>
 
           <p
-            className={`mt-2 text-4xl sm:text-5xl font-extrabold ateqo-num tracking-tight ${
+            className={`mt-2 text-3xl sm:text-5xl font-extrabold ateqo-num tracking-tight leading-tight break-words ${
               summary.net < 0 ? "text-[#FCA5A5]" : "text-[#FAF9F5]"
             }`}
           >
@@ -257,43 +259,43 @@ export function HomePage({
           </div>
 
           {/* Flat 4-column metric strip */}
-          <div className="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3.5">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#FAF9F5]/75">
+          <div className="mt-4 pt-3.5 border-t border-white/12 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
                 <AnimIncomeIcon size={15} className="text-[#86EFAC] shrink-0" />
                 <span>إيرادات</span>
               </div>
-              <p className="text-lg sm:text-xl font-extrabold ateqo-num text-[#FAF9F5]">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
                 {formatCurrency(summary.totalIncome)}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#FAF9F5]/75">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
                 <AnimExpenseIcon size={15} className="text-[#FCA5A5] shrink-0" />
                 <span>مصروفات</span>
               </div>
-              <p className="text-lg sm:text-xl font-extrabold ateqo-num text-[#FAF9F5]">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
                 {formatCurrency(summary.totalExpense)}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#FAF9F5]/75">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
                 <AnimDebtIcon size={15} className="text-[#FCD34D] shrink-0" />
                 <span>ليك بره</span>
               </div>
-              <p className="text-lg sm:text-xl font-extrabold ateqo-num text-[#FAF9F5]">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
                 {formatCurrency(debtOverview.totalReceivable)}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#FAF9F5]/75">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
                 <AnimDebtIcon size={15} className="text-[#FDBA74] shrink-0" />
                 <span>عليك لغيرك</span>
               </div>
-              <p className="text-lg sm:text-xl font-extrabold ateqo-num text-[#FAF9F5]">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
                 {formatCurrency(debtOverview.totalPayable)}
               </p>
             </div>
@@ -320,7 +322,11 @@ export function HomePage({
               <div key={turn.id} className="px-4 py-3.5 space-y-1.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
-                    <AnimMicIcon size={15} className="text-brand shrink-0" />
+                    {turn.source === "receipt" ? (
+                      <ReceiptText className="w-4 h-4 text-accent shrink-0" />
+                    ) : (
+                      <AnimMicIcon size={15} className="text-brand shrink-0" />
+                    )}
                     <p className="text-sm font-semibold text-ink truncate">
                       {turn.transcript}
                     </p>

@@ -151,7 +151,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPeriod(p.value)}
-                className={`ateqo-transition rounded-lg px-3.5 py-2 text-[13px] ${
+                className={`ateqo-transition rounded-lg px-2 sm:px-3.5 py-2 text-[12px] sm:text-[13px] whitespace-nowrap ${
                   active
                     ? "bg-surface font-bold text-ink shadow-[0_1px_3px_rgba(26,25,22,0.08)]"
                     : "font-medium text-ink-muted hover:text-ink"

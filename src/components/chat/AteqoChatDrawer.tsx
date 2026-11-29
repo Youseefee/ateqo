@@ -821,8 +821,8 @@ export function AteqoChatDrawer({
       onClick={embedded ? undefined : (e) => e.stopPropagation()}
       className={
         embedded
-          ? "w-full h-[calc(100dvh-13.5rem)] min-h-[480px] rounded-3xl bg-surface border border-border shadow-[0_6px_28px_rgba(26,25,22,0.06)] flex flex-col overflow-hidden"
-          : "w-full sm:max-w-xl h-[92dvh] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
+          ? "w-full h-[calc(100dvh-13.25rem-var(--ateqo-safe-top)-var(--ateqo-safe-bottom))] min-h-[360px] rounded-3xl bg-surface border border-border shadow-[0_6px_28px_rgba(26,25,22,0.06)] flex flex-col overflow-hidden"
+          : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
       }
     >
       {/* Header */}

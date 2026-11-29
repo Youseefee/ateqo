@@ -80,7 +80,7 @@ export function AppShell({
         onOpenSettings={() => onSelectTab("settings")}
       />
 
-      <main className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-28 animate-ateqo-fade-up">
+      <main className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-4 sm:pt-5 pb-[calc(6.75rem+var(--ateqo-safe-bottom))] animate-ateqo-fade-up">
         {children}
       </main>
 

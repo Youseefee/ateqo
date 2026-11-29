@@ -71,7 +71,7 @@ export function BottomNav({
           className="w-[21px] h-[21px]"
         />
         <span
-          className={`text-[12px] sm:text-[13px] leading-none ${
+          className={`text-[11px] sm:text-[12px] leading-none whitespace-nowrap ${
             isActive ? "font-bold text-brand" : "font-medium"
           }`}
         >
@@ -98,16 +98,16 @@ export function BottomNav({
           className="group relative flex flex-col items-center justify-center gap-1 pb-1 cursor-pointer active:scale-95"
         >
           <span
-            className={`w-13 h-13 -mt-6 rounded-full flex items-center justify-center ring-4 ring-canvas ateqo-transition ${
+            className={`w-[52px] h-[52px] -mt-5 rounded-full flex items-center justify-center ring-4 ring-canvas ateqo-transition ${
               isBotActive
                 ? "bg-gradient-to-br from-[#147A5E] to-[#1C9B77] text-white shadow-[0_8px_24px_rgba(20,122,94,0.42)] scale-[1.05]"
                 : "bg-brand hover:bg-brand-hover text-[#FAF9F5] animate-ateqo-aura group-hover:scale-[1.04]"
             }`}
           >
-            <AnimChatSparkIcon size={24} active={isBotActive} className="w-6 h-6" />
+            <AnimChatSparkIcon size={23} active={isBotActive} className="w-[23px] h-[23px]" />
           </span>
           <span
-            className={`text-[12px] sm:text-[13px] leading-none ${
+            className={`text-[11px] sm:text-[12px] leading-none whitespace-nowrap ${
               isBotActive ? "font-bold text-brand" : "font-semibold text-ink-muted group-hover:text-brand"
             }`}
           >

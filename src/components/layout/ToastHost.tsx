@@ -33,9 +33,12 @@ export function ToastHost({ toasts, onDismiss, elevated = false }: ToastHostProp
   return (
     <div
       aria-live="polite"
-      className={`fixed inset-x-0 z-50 pointer-events-none px-4 transition-[bottom,opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        elevated ? "bottom-24" : "bottom-6"
-      }`}
+      style={{
+        bottom: elevated
+          ? "calc(5.75rem + var(--ateqo-safe-bottom))"
+          : "calc(1.25rem + var(--ateqo-safe-bottom))",
+      }}
+      className="fixed inset-x-0 z-50 pointer-events-none px-3.5 sm:px-4 transition-[bottom,opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
     >
       <div className="max-w-md mx-auto flex flex-col gap-2">
         {toasts.map((toast) => {

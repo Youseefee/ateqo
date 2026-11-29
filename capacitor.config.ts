@@ -21,6 +21,9 @@ const config: CapacitorConfig = {
       autoUpdate: false,
       statsUrl: "",
     },
+    SystemBars: {
+      insetsHandling: "css",
+    },
   },
 };
 

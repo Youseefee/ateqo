@@ -167,7 +167,13 @@ export function useAteqoData(options: UseAteqoDataOptions = {}): AteqoDataBundle
   const voiceQueue = useVoiceQueue();
   const settings = useAppSettings();
 
-  const activeWorkspaceId = options.workspaceOverride ?? settings.activeWorkspaceId ?? "all";
+  const rawWorkspaceId = options.workspaceOverride ?? settings.activeWorkspaceId ?? "all";
+  const activeWorkspaceId =
+    rawWorkspaceId === "all" ||
+    workspaces.length === 0 ||
+    workspaces.some((w) => w.id === rawWorkspaceId)
+      ? rawWorkspaceId
+      : "all";
   const period = options.period ?? "month";
   const month = options.month ?? toMonthKey();
 

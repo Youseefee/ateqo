@@ -165,7 +165,7 @@ export function CapitalProjectsStrip({
       )}
 
       {/* Horizontal / Grid Project Cards */}
-      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+      <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 snap-x snap-mandatory">
         {projects.map((project, idx) => {
           const theme = PROJECT_THEMES[idx % PROJECT_THEMES.length];
           const monthStats = computeWorkspaceSummary(transactions, project.id, "month");
@@ -178,7 +178,7 @@ export function CapitalProjectsStrip({
               style={{
                 background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
               }}
-              className="relative overflow-hidden min-w-[210px] flex-1 rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] space-y-2.5 animate-ateqo-card"
+              className="relative overflow-hidden min-w-[200px] sm:min-w-[210px] flex-1 snap-start rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] space-y-2.5 animate-ateqo-card"
             >
               <svg
                 aria-hidden="true"

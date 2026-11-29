@@ -491,7 +491,7 @@ export function ManualEntrySheet({
         aria-modal="true"
         aria-label={isEditing ? "تعديل المعاملة" : "تسجيل معاملة يدوية"}
         onClick={(e) => e.stopPropagation()}
-        className="ateqo-sheet max-h-[92dvh] w-full overflow-y-auto p-5 sm:max-w-lg animate-ateqo-sheet-in"
+        className="ateqo-sheet max-h-[calc(92dvh-var(--ateqo-safe-top))] w-full overflow-y-auto p-4 sm:p-5 sm:max-w-lg animate-ateqo-sheet-in"
       >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">

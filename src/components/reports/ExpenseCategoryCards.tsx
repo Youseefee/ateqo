@@ -182,10 +182,10 @@ export function ExpenseCategoryCards({
                   />
                 </svg>
 
-                <div className="relative flex items-center gap-3.5">
+                <div className="relative flex items-center gap-2.5 sm:gap-3.5">
                   {/* Prominent Amount Box (adapts seamlessly in Light & Dark mode) */}
-                  <div className="shrink-0 min-w-[122px] sm:min-w-[144px] rounded-[16px] bg-surface px-3.5 py-2.5 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
-                    <p className="text-xl sm:text-2xl font-extrabold text-ink ateqo-num leading-tight">
+                  <div className="shrink-0 min-w-[104px] sm:min-w-[140px] rounded-[15px] bg-surface px-2.5 sm:px-3.5 py-2 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
+                    <p className="text-lg sm:text-2xl font-extrabold text-ink ateqo-num leading-tight">
                       {formatCurrency(group.amount)}
                     </p>
                     <span
@@ -193,7 +193,7 @@ export function ExpenseCategoryCards({
                         backgroundColor: theme.badgeBg,
                         color: theme.accentText,
                       }}
-                      className="mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-extrabold ateqo-num"
+                      className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold ateqo-num whitespace-nowrap"
                     >
                       {pctRounded}% من الصرف
                     </span>

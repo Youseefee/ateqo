@@ -7,7 +7,7 @@ import {
   resolveRelativeDate,
 } from "../lib/fallbackParser";
 import { chatFallback } from "../lib/fallbackChat";
-import { stripAudioMimeCodec } from "../lib/gemini";
+import { normalizeImageMimeType, stripAudioMimeCodec } from "../lib/gemini";
 import type {
   AIChatResponse,
   AIChatSnapshot,
@@ -495,5 +495,62 @@ describe("chatFallback — Egyptian Arabic chatbot assistant", () => {
         limitAmount: 10000,
       },
     ]);
+  });
+});
+
+describe("Receipt scanning endpoint (/api/ai/receipt)", () => {
+  const originalKey = process.env.GEMINI_API_KEY;
+
+  beforeEach(() => {
+    delete process.env.GEMINI_API_KEY;
+  });
+
+  afterEach(() => {
+    if (originalKey !== undefined) {
+      process.env.GEMINI_API_KEY = originalKey;
+    } else {
+      delete process.env.GEMINI_API_KEY;
+    }
+  });
+
+  it("normalizes receipt image MIME types", () => {
+    expect(normalizeImageMimeType("image/jpg")).toBe("image/jpeg");
+    expect(normalizeImageMimeType("image/png; charset=binary")).toBe("image/png");
+    expect(normalizeImageMimeType("image/webp")).toBe("image/webp");
+    expect(normalizeImageMimeType("application/octet-stream")).toBe("image/jpeg");
+  });
+
+  it("returns 400 when no receipt image is attached", async () => {
+    const form = new FormData();
+    const res = await app.request("/api/ai/receipt", {
+      method: "POST",
+      body: form,
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 400 when non-image file is uploaded", async () => {
+    const form = new FormData();
+    form.append("image", new Blob(["hello"], { type: "text/plain" }), "note.txt");
+    const res = await app.request("/api/ai/receipt", {
+      method: "POST",
+      body: form,
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("returns graceful fallback response when GEMINI_API_KEY is not configured", async () => {
+    const form = new FormData();
+    form.append("image", new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" }), "receipt.jpg");
+    form.append("context", JSON.stringify(SAMPLE_CONTEXT));
+    const res = await app.request("/api/ai/receipt", {
+      method: "POST",
+      body: form,
+    });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as AIParseResponse;
+    expect(json.ok).toBe(true);
+    expect(json.mode).toBe("fallback");
+    expect(json.drafts).toEqual([]);
   });
 });

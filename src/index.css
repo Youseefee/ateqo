@@ -29,6 +29,8 @@
 
 :root {
   color-scheme: light;
+  --ateqo-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --ateqo-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 }
 
 .dark {
@@ -134,8 +136,12 @@ body {
   display: none;
 }
 
+.safe-top {
+  padding-top: max(0.75rem, var(--ateqo-safe-top));
+}
+
 .safe-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.75rem, var(--ateqo-safe-bottom));
 }
 
 /* Interactive & mount keyframes (never used for idle infinite bobbing) */

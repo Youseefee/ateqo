@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Moon, Sun, WifiOff } from "lucide-react";
 import type { Workspace } from "@shared/types";
 import {
@@ -31,6 +31,7 @@ export function TopHeader({
 }: TopHeaderProps) {
   const [isOfflineFallback, setIsOfflineFallback] = useState(false);
   const { isDark, toggleTheme } = useTheme();
+  const activeTabBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,6 +48,14 @@ export function TopHeader({
     };
   }, []);
 
+  useEffect(() => {
+    activeTabBtnRef.current?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeWorkspaceId]);
+
   const handleSelectWorkspace = (id: string) => {
     if (id === activeWorkspaceId) return;
     ateqoRepo.setActiveWorkspace(id).catch(() => {
@@ -57,25 +66,25 @@ export function TopHeader({
   const isSettingsActive = activeTab === "settings";
 
   return (
-    <header className="sticky top-0 z-30 bg-canvas/92 backdrop-blur-md border-b border-border/80">
-      <div className="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+    <header className="sticky top-0 z-30 bg-canvas/94 backdrop-blur-md border-b border-border/80 safe-top">
+      <div className="max-w-2xl mx-auto px-3.5 sm:px-4 pt-1 pb-2.5">
         {/* Compact Brand & Actions Row */}
-        <div className="flex items-center justify-between gap-3 mb-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 group">
-            <div className="w-9 h-9 rounded-xl bg-brand text-[#FAF9F5] flex items-center justify-center shadow-[0_4px_12px_rgba(22,66,60,0.18)] shrink-0">
-              <AteqoEmblemIcon size={20} className="w-5 h-5" />
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2 min-w-0 group">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand text-[#FAF9F5] flex items-center justify-center shadow-[0_4px_12px_rgba(22,66,60,0.18)] shrink-0">
+              <AteqoEmblemIcon size={19} className="w-[19px] h-[19px]" />
             </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[22px] font-bold tracking-tight text-ink leading-none">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-[19px] sm:text-[22px] font-bold tracking-tight text-ink leading-none truncate">
                 عتيقو
               </span>
               {isOfflineFallback && (
                 <span
                   title="الوضع المحلي (يعمل بدون اتصال)"
                   aria-label="الوضع المحلي يعمل بدون اتصال"
-                  className="inline-flex items-center justify-center text-ink-subtle"
+                  className="inline-flex items-center justify-center text-ink-subtle shrink-0"
                 >
-                  <WifiOff className="w-4 h-4" />
+                  <WifiOff className="w-3.5 h-3.5" />
                 </span>
               )}
             </div>
@@ -86,9 +95,9 @@ export function TopHeader({
               type="button"
               onClick={onOpenChat}
               aria-label="اسأل عتيقو"
-              className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold bg-brand-soft text-brand hover:bg-brand hover:text-white active:scale-[0.97] ateqo-transition cursor-pointer shrink-0"
+              className="group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13px] font-semibold bg-brand-soft text-brand hover:bg-brand hover:text-white active:scale-[0.97] ateqo-transition cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <AnimChatSparkIcon size={16} className="w-4 h-4" />
+              <AnimChatSparkIcon size={15} className="w-4 h-4 shrink-0" />
               <span>اسأل عتيقو</span>
             </button>
 
@@ -97,9 +106,9 @@ export function TopHeader({
               onClick={toggleTheme}
               aria-label={isDark ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي"}
               title={isDark ? "الوضع النهاري" : "الوضع الليلي (دارك مود)"}
-              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-accent hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-accent hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
             >
-              {isDark ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px]" />}
+              {isDark ? <Sun className="w-[17px] h-[17px] text-accent" /> : <Moon className="w-[17px] h-[17px]" />}
             </button>
 
             <button
@@ -107,9 +116,9 @@ export function TopHeader({
               onClick={onOpenManualEntry}
               aria-label="إضافة معاملة يدوية"
               title="تسجيل يدوي"
-              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-border text-ink hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
             >
-              <AnimPlusIcon size={18} className="w-[18px] h-[18px]" />
+              <AnimPlusIcon size={17} className="w-[17px] h-[17px]" />
             </button>
 
             <button
@@ -118,35 +127,36 @@ export function TopHeader({
               aria-label="الإعدادات"
               aria-current={isSettingsActive ? "page" : undefined}
               title="الإعدادات"
-              className={`group inline-flex items-center justify-center w-9 h-9 rounded-xl border active:scale-95 ateqo-transition cursor-pointer shrink-0 ${
+              className={`group inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border active:scale-95 ateqo-transition cursor-pointer shrink-0 ${
                 isSettingsActive
                   ? "bg-brand text-white border-brand shadow-[0_4px_12px_rgba(22,66,60,0.2)]"
                   : "bg-surface text-ink-muted border-border hover:text-ink hover:border-border-strong hover:bg-surface-muted"
               }`}
             >
               <AnimSettingsIcon
-                size={18}
+                size={17}
                 active={isSettingsActive}
-                className="w-[18px] h-[18px]"
+                className="w-[17px] h-[17px]"
               />
             </button>
           </div>
         </div>
 
-        {/* Connected Workspace Segmented Control */}
+        {/* Connected Workspace Segmented Control (scrollable, zero-clipping on narrow phones) */}
         <div
           role="tablist"
           aria-label="مساحات العمل"
-          className="flex items-center gap-0.5 p-1 rounded-xl bg-surface-muted overflow-x-auto no-scrollbar"
+          className="flex items-center gap-1 p-1 rounded-xl bg-surface-muted overflow-x-auto no-scrollbar scroll-smooth"
         >
           <button
+            ref={activeWorkspaceId === "all" ? activeTabBtnRef : undefined}
             type="button"
             role="tab"
             aria-selected={activeWorkspaceId === "all"}
             onClick={() => handleSelectWorkspace("all")}
-            className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
               activeWorkspaceId === "all"
-                ? "bg-surface text-ink font-semibold shadow-xs"
+                ? "bg-surface text-ink font-bold shadow-xs"
                 : "text-ink-muted font-medium hover:text-ink"
             }`}
           >
@@ -158,17 +168,23 @@ export function TopHeader({
             return (
               <button
                 key={ws.id}
+                ref={isActive ? activeTabBtnRef : undefined}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectWorkspace(ws.id)}
-                className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
                   isActive
-                    ? "bg-surface text-ink font-semibold shadow-xs"
+                    ? "bg-surface text-ink font-bold shadow-xs"
                     : "text-ink-muted font-medium hover:text-ink"
                 }`}
               >
-                {ws.name}
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: ws.color }}
+                />
+                <span>{ws.name}</span>
               </button>
             );
           })}

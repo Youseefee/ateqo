@@ -230,7 +230,7 @@ export function DraftReviewDrawer({
         aria-modal="true"
         aria-label="مراجعة المعاملات قبل الحفظ"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-xl ateqo-sheet flex flex-col max-h-[90dvh] overflow-hidden"
+        className="w-full sm:max-w-xl ateqo-sheet flex flex-col max-h-[calc(92dvh-var(--ateqo-safe-top))] overflow-hidden"
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3 shrink-0 bg-surface">
@@ -269,7 +269,9 @@ export function DraftReviewDrawer({
           {/* Transcript preview */}
           {response.transcript && (
             <div className="px-4 py-3 rounded-2xl bg-brand-soft/75 space-y-1">
-              <p className="text-[13px] font-semibold text-brand">النص المفهوم</p>
+              <p className="text-[13px] font-semibold text-brand">
+                {source === "receipt" ? "ملخص الفاتورة الممسوحة" : "النص المفهوم"}
+              </p>
               <p className="text-[15px] font-medium text-ink leading-relaxed">
                 &ldquo;{response.transcript}&rdquo;
               </p>
@@ -519,7 +521,7 @@ export function DraftReviewDrawer({
         </div>
 
         {/* Footer CTA */}
-        <div className="p-4 border-t border-border bg-surface shrink-0">
+        <div className="p-4 border-t border-border bg-surface shrink-0 safe-bottom">
           <button
             type="button"
             disabled={saving || items.length === 0}
