@@ -111,7 +111,7 @@ export function TransferSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1A1916]/45 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#1A1916]/45 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -119,19 +119,14 @@ export function TransferSheet({
         aria-modal="true"
         aria-label="تحويل بين المحافظ"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md ateqo-sheet p-5 max-h-[90dvh] overflow-y-auto"
+        className="w-full sm:max-w-md ateqo-sheet p-5 pb-[max(1.25rem,var(--ateqo-safe-bottom))] max-h-[88dvh] overflow-y-auto"
       >
         <div className="flex items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-transfer-soft text-transfer flex items-center justify-center shrink-0">
               <AnimTransferIcon size={20} />
             </div>
-            <div className="min-w-0">
-              <h2 className="text-lg font-bold text-ink truncate">تحويل بين المحافظ</h2>
-              <p className="text-[13px] text-ink-muted truncate">
-                انقل فلوسك بسهولة بين أي محفظتين
-              </p>
-            </div>
+            <h2 className="text-lg font-bold text-ink truncate">تحويل بين المحافظ</h2>
           </div>
           <button
             type="button"

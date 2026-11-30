@@ -46,17 +46,6 @@ export const DEFAULT_WORKSPACES: Workspace[] = [
     capitalAmount: 0,
     createdAt: SEED_TIME,
   },
-  {
-    id: "ws-car",
-    name: "عربية شغالة",
-    slug: "car",
-    icon: "Car",
-    color: "#1B668E",
-    isDefault: true,
-    isCapitalProject: true,
-    capitalAmount: 0,
-    createdAt: SEED_TIME,
-  },
 ];
 
 export const DEFAULT_WALLETS: Wallet[] = [

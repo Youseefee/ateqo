@@ -148,10 +148,9 @@ export function CashflowAreaChart({ data }: CashflowAreaChartProps) {
   if (data.length === 0) {
     return (
       <div className="ateqo-card p-5">
-        <h2 className="text-[15px] font-bold text-ink">حركة التدفق المالي اليومي</h2>
-        <div className="flex h-48 flex-col items-center justify-center text-center">
-          <p className="text-[15px] font-medium text-ink">مفيش حركة مالية في الفترة المختارة</p>
-          <p className="mt-1 text-[13px] text-ink-muted">هنا هتتابع الإيرادات والمصاريف يوم بيوم</p>
+        <h2 className="text-[15px] font-bold text-ink">التدفق المالي</h2>
+        <div className="flex h-40 flex-col items-center justify-center text-center">
+          <p className="text-[14px] font-medium text-ink-muted">مفيش حركات في الفترة دي</p>
         </div>
       </div>
     );
@@ -162,22 +161,17 @@ export function CashflowAreaChart({ data }: CashflowAreaChartProps) {
   return (
     <div className="ateqo-card p-5 space-y-5 animate-ateqo-card">
       {/* Header + View Switcher */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-base font-bold text-ink">حركة التدفق المالي (طالع ولا نازل؟)</h2>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
-                isUp ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
-              }`}
-            >
-              {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-              <span>{isUp ? "طالع ↑" : "نازل ↓"}</span>
-            </span>
-          </div>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
-            مقارنة واضحة للداخل والخارج على مدار الأيام
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
+          <h2 className="text-base font-bold text-ink">التدفق المالي</h2>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              isUp ? "bg-income-soft text-income" : "bg-expense-soft text-expense"
+            }`}
+          >
+            {isUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+            <span>{isUp ? "فائض" : "عجز"}</span>
+          </span>
         </div>
 
         {/* Mode Toggle: Bars vs Net Curve */}

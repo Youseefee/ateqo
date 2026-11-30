@@ -102,11 +102,11 @@ export function RecurringFormSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="ateqo-sheet max-h-[92vh] w-full max-w-md overflow-y-auto"
+        className="ateqo-sheet max-h-[88dvh] w-full max-w-md overflow-y-auto pb-[max(0.5rem,var(--ateqo-safe-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -114,14 +114,9 @@ export function RecurringFormSheet({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
               <AnimRepeatIcon size={20} active />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-ink">
-                {initialItem ? "تعديل التزام متكرر" : "التزام متكرر جديد"}
-              </h2>
-              <p className="text-[13px] text-ink-muted">
-                إيجار، كهرباء، أقساط أو اشتراكات شهرية
-              </p>
-            </div>
+            <h2 className="text-lg font-bold text-ink">
+              {initialItem ? "تعديل الالتزام" : "التزام جديد"}
+            </h2>
           </div>
           <button
             type="button"

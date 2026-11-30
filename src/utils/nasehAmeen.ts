@@ -14,9 +14,39 @@ export interface NasehAmeenTip {
   ctaAction: "add_expense" | "open_bot" | "open_ledger" | "open_reports";
 }
 
+function getTopMonthExpenseCategory(
+  data: AteqoDataBundle,
+  monthKey: string
+): { name: string; amount: number; percent: number } | null {
+  const catMap = new Map(data.categories.map((c) => [c.id, c.name]));
+  const totals = new Map<string, { name: string; amount: number }>();
+  let total = 0;
+
+  for (const tx of data.transactions) {
+    if (tx.type !== "expense" || !tx.occurredAt.startsWith(monthKey)) continue;
+    const amt = Number(tx.amount) || 0;
+    if (amt <= 0) continue;
+    total += amt;
+    const key = tx.categoryId || tx.categoryName || "other";
+    const name = (tx.categoryId && catMap.get(tx.categoryId)) || tx.categoryName || "أخرى";
+    const prev = totals.get(key);
+    if (prev) prev.amount += amt;
+    else totals.set(key, { name, amount: amt });
+  }
+
+  if (total <= 0) return null;
+  let top: { name: string; amount: number } | null = null;
+  for (const item of totals.values()) {
+    if (!top || item.amount > top.amount) top = item;
+  }
+  if (!top) return null;
+  return { name: top.name, amount: top.amount, percent: Math.round((top.amount / total) * 100) };
+}
+
 export function buildNasehAmeenTips(data: AteqoDataBundle, now: Date = new Date()): NasehAmeenTip[] {
   const tips: NasehAmeenTip[] = [];
   const todayISO = toLocalDateISO(now);
+  const monthKey = todayISO.slice(0, 7);
 
   // 1. Overdue or Due-Soon Gameyat & Recurring Bills
   const urgentRecurring = data.recurringStatuses.filter(
@@ -33,16 +63,16 @@ export function buildNasehAmeenTips(data: AteqoDataBundle, now: Date = new Date(
 
     tips.push({
       id: `rec-${r.item.id}`,
-      badge: isGameya ? "تذكير جمعية" : "ميعاد قريب",
-      title: `${r.item.title} — ${whenText}`,
-      message: `يا مدير، ${r.item.title} بمبلغ ${formatCurrency(r.item.amount)} ${whenText}. راجع المحفظة وجهّز المبلغ عشان حساباتك تفضل مضبوطة.`,
+      badge: isGameya ? "جمعية" : "التزام",
+      title: `${r.item.title} (${formatCurrency(r.item.amount)})`,
+      message: whenText,
       tone: r.status === "overdue" ? "urgent" : "warning",
-      ctaLabel: isGameya ? "افتح الجمعيات" : "راجع السجل",
+      ctaLabel: isGameya ? "الجمعيات" : "السجل",
       ctaAction: "open_ledger",
     });
   }
 
-  // 2. Periodic Expense Check-in ("صرفت حاجة؟")
+  // 2. Expense Check-in
   const latestTx = data.transactions[0];
   const hoursSinceLastTx = latestTx
     ? (now.getTime() - new Date(latestTx.occurredAt).getTime()) / (1000 * 60 * 60)
@@ -54,12 +84,11 @@ export function buildNasehAmeenTips(data: AteqoDataBundle, now: Date = new Date(
   if (!hasTodayTx || hoursSinceLastTx >= 4) {
     tips.push({
       id: "checkin-today",
-      badge: "ناصح أمين بيفكرك",
-      title: "صرفت حاجة النهارده ولسه مسجلتهاش؟",
-      message:
-        "المصروف الصغير اللي بيتنسي هو اللي بيضيع الحساب آخر الشهر. قول لعتيقو بالصوت أو سجلها في ثواني دلوقتي.",
+      badge: "تذكير",
+      title: "صرفت حاجة النهارده؟",
+      message: "سجّلها دلوقتي عشان حسابك يفضل مظبوط",
       tone: "checkin",
-      ctaLabel: "سجّل مصروف دلوقتي",
+      ctaLabel: "سجّل",
       ctaAction: "add_expense",
     });
   }
@@ -73,44 +102,43 @@ export function buildNasehAmeenTips(data: AteqoDataBundle, now: Date = new Date(
     const pct = Math.round(b.ratio * 100);
     tips.push({
       id: `budget-${b.budget.id}`,
-      badge: "تنبيه ميزانية",
+      badge: "ميزانية",
       title:
         b.status === "exceeded"
-          ? `تجاوزت حد الميزانية (${pct}%)`
-          : `قرّبت من سقف الميزانية (${pct}%)`,
-      message: `صرفت ${formatCurrency(b.spent)} من حد ${formatCurrency(b.limit)}. حاول تهدّي الصرف في البند ده لباقي الشهر.`,
+          ? `عدّيت الميزانية (${pct}%)`
+          : `وصلت ${pct}% من الميزانية`,
+      message: `${formatCurrency(b.spent)} من ${formatCurrency(b.limit)}`,
       tone: b.status === "exceeded" ? "urgent" : "warning",
-      ctaLabel: "اسأل عتيقو عن الحل",
+      ctaLabel: "اسأل بوت عتيقو",
       ctaAction: "open_bot",
     });
   }
 
-  // 4. Monthly Direction ("طالع ولا نازل؟")
+  // 4. Monthly Direction
   const monthSummary = computeWorkspaceSummary(data.transactions, "all", "month", now);
   if (monthSummary.txCount > 0) {
-    const topCategory = data.charts.byCategory[0];
+    const topCategory = getTopMonthExpenseCategory(data, monthKey);
     if (monthSummary.net < 0) {
       tips.push({
         id: "trend-down",
-        badge: "تحليل الاتجاه: نازل ↓",
-        title: `المصاريف أعلى من الدخل بـ ${formatCurrency(Math.abs(monthSummary.net))}`,
+        badge: "عجز",
+        title: `المصاريف أعلى بـ ${formatCurrency(Math.abs(monthSummary.net))}`,
         message: topCategory
-          ? `أكبر بند سحب فلوس الشهر ده هو «${topCategory.name}» (${formatCurrency(topCategory.amount)} — ${Math.round(topCategory.percent)}%). راجع التقارير أو اطلب من عتيقو خطة توفير.`
-          : "المصروفات الشهر ده أعلى من الإيرادات. راجع بنود الصرف وخلي عينك على التدفق اليومي.",
+          ? `أعلى بند: ${topCategory.name} (${topCategory.percent}%)`
+          : "راجع بنود الصرف",
         tone: "warning",
-        ctaLabel: "شوف التقرير",
+        ctaLabel: "التقارير",
         ctaAction: "open_reports",
       });
     } else if (monthSummary.net > 0) {
       tips.push({
         id: "trend-up",
-        badge: "تحليل الاتجاه: طالع ↑",
-        title: `ممتاز! صافي الشهر موجب ${formatCurrency(monthSummary.net)}`,
-        message:
-          "أداءك الشهر ده طالع فوق! فكّر تخصّص جزء من الفائض لزيادة رأس المال أو سداد أي دين أو صدقة جارية.",
+        badge: "فائض",
+        title: `صافي الشهر +${formatCurrency(monthSummary.net)}`,
+        message: "ميزانك في الأمان الشهر ده",
         tone: "positive",
-        ctaLabel: "استشير عتيقو",
-        ctaAction: "open_bot",
+        ctaLabel: "التقارير",
+        ctaAction: "open_reports",
       });
     }
   }
@@ -120,36 +148,14 @@ export function buildNasehAmeenTips(data: AteqoDataBundle, now: Date = new Date(
     const topDebtor = data.debtOverview.byCounterparty.find((c) => c.receivableRemaining > 0);
     tips.push({
       id: "debts-followup",
-      badge: "متابعة الديون",
-      title: `ليك بره ${formatCurrency(data.debtOverview.totalReceivable)} · عليك ${formatCurrency(data.debtOverview.totalPayable)}`,
+      badge: "آجل",
+      title: `ليك ${formatCurrency(data.debtOverview.totalReceivable)} · عليك ${formatCurrency(data.debtOverview.totalPayable)}`,
       message: topDebtor
-        ? `أكبر مبلغ مستحق ليك عند «${topDebtor.counterparty.name}» (${formatCurrency(topDebtor.receivableRemaining)}). المتابعة المستمرة بتحمي رأس مالك.`
-        : "راجع دفتر الديون والآجل بانتظام عشان متفوتش أي تحصيل أو سداد لموزّع.",
+        ? `أكبر مبلغ عند ${topDebtor.counterparty.name} (${formatCurrency(topDebtor.receivableRemaining)})`
+        : "راجع دفتر الديون",
       tone: "advice",
-      ctaLabel: "دفتر الديون",
+      ctaLabel: "الديون",
       ctaAction: "open_ledger",
-    });
-  }
-
-  // 6. Sadaqah / Zakah Gentle Reminder
-  const hasCharityThisMonth = data.transactions.some(
-    (t) =>
-      t.type === "expense" &&
-      t.occurredAt.startsWith(todayISO.slice(0, 7)) &&
-      (t.categoryId === "cat-tree-sadaqah" ||
-        t.categoryId === "cat-tree-zakah" ||
-        /صدقة|صدقه|زكاة|زكاه/.test(`${t.categoryName ?? ""} ${t.note}`))
-  );
-  if (!hasCharityThisMonth) {
-    tips.push({
-      id: "charity-reminder",
-      badge: "تذكير البركة",
-      title: "ما نقص مالٌ من صدقة",
-      message:
-        "لسه مسجلتش بند صدقة أو زكاة الشهر ده. تقدر تخصص مبلغ بسيط وتسجله مباشرة تحت فرع صدقة أو زكاة في الشجرة.",
-      tone: "positive",
-      ctaLabel: "سجّل صدقة",
-      ctaAction: "add_expense",
     });
   }
 

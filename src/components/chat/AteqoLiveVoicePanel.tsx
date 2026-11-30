@@ -271,12 +271,12 @@ export function AteqoLiveVoicePanel({
   const supported = isGeminiLiveSupported();
 
   const statusLabel = (() => {
-    if (status === "connecting") return statusDetail || "جاري الاتصال بعتيقو...";
-    if (status === "thinking") return toolStatus || statusDetail || "عتيقو بيجيبلك البيانات...";
-    if (status === "speaking") return "عتيقو بيرد عليك صوتياً...";
-    if (status === "listening") return muted ? "المايك مكتوم" : "عتيقو بيسمعك دلوقتي...";
-    if (status === "error") return statusDetail || "حصلت مشكلة في الاتصال الصوتي";
-    return "اتكلم مع عتيقو مباشرة واسأله عن أي تقرير";
+    if (status === "connecting") return statusDetail || "جاري الاتصال...";
+    if (status === "thinking") return toolStatus || statusDetail || "جاري التحميل...";
+    if (status === "speaking") return "العتيق يتحدث...";
+    if (status === "listening") return muted ? "المايك مكتوم" : "بيسمعك دلوقتي...";
+    if (status === "error") return statusDetail || "حصلت مشكلة في الاتصال";
+    return "اتكلم مع العتيق مباشرة";
   })();
 
   return (

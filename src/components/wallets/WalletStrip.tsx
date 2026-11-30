@@ -9,12 +9,12 @@ export interface WalletStripProps {
 }
 
 const WALLET_GRADIENTS = [
-  ["#147A5E", "#1C9B77"], // Emerald Teal
-  ["#5C4FB3", "#7466CF"], // Editorial Indigo
-  ["#C98212", "#E09B24"], // Warm Ochre Gold
-  ["#1B668E", "#2680AE"], // Ocean Slate
-  ["#BD3C4B", "#D45261"], // Terracotta Rose
-  ["#B85928", "#D16F3B"], // Burnt Copper
+  ["#147A5E", "#1C9B77"],
+  ["#5C4FB3", "#7466CF"],
+  ["#C98212", "#E09B24"],
+  ["#1B668E", "#2680AE"],
+  ["#BD3C4B", "#D45261"],
+  ["#B85928", "#D16F3B"],
 ];
 
 export function WalletStrip({
@@ -54,7 +54,7 @@ export function WalletStrip({
               style={{
                 background: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
               }}
-              className="group relative overflow-hidden min-w-[168px] sm:min-w-[178px] flex-shrink-0 snap-start text-right p-3 rounded-[22px] shadow-[0_8px_20px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5"
+              className="group relative overflow-hidden min-w-[168px] sm:min-w-[178px] flex-shrink-0 snap-start text-right p-3 rounded-[22px] shadow-[0_8px_20px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5 animate-ateqo-card"
             >
               {/* Subtle geometric watermark */}
               <svg

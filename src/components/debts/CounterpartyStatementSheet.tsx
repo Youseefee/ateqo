@@ -132,14 +132,14 @@ export function CounterpartyStatementSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`كشف حساب ${counterparty.name}`}
-        className="ateqo-sheet flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden"
+        className="ateqo-sheet flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden pb-[max(0.5rem,var(--ateqo-safe-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

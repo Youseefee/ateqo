@@ -87,6 +87,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
+}
+
 .tabular-nums {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums lining-nums;
@@ -130,7 +137,7 @@ body {
 
 .ateqo-transition {
   transition-property: transform, opacity, background-color, border-color, color, box-shadow;
-  transition-duration: 200ms;
+  transition-duration: 180ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -271,70 +278,41 @@ body {
 }
 
 .animate-ateqo-sheet-in {
-  animation: ateqo-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ateqo-sheet-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-ateqo-fade-up {
-  animation: ateqo-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Smooth Ambient & Living Motion */
-@keyframes ateqo-float-slow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(14px, -18px, 0) scale(1.06);
-  }
-}
-
-@keyframes ateqo-float-reverse {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-16px, 14px, 0) scale(0.95);
-  }
+  animation: ateqo-fade-up 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ateqo-shimmer {
   0% {
-    transform: translateX(120%);
+    transform: translate3d(120%, 0, 0);
   }
   100% {
-    transform: translateX(-120%);
+    transform: translate3d(-120%, 0, 0);
   }
 }
 
 @keyframes ateqo-aura-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(20, 122, 94, 0.36), 0 8px 22px rgba(22, 66, 60, 0.3);
+    box-shadow: 0 0 0 0 rgba(20, 122, 94, 0.34), 0 8px 20px rgba(22, 66, 60, 0.28);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(20, 122, 94, 0), 0 12px 28px rgba(20, 122, 94, 0.38);
+    box-shadow: 0 0 0 7px rgba(20, 122, 94, 0), 0 11px 24px rgba(20, 122, 94, 0.36);
   }
 }
 
 @keyframes ateqo-card-enter {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translate3d(0, 10px, 0) scale(0.985);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
-}
-
-.animate-ateqo-float {
-  animation: ateqo-float-slow 11s ease-in-out infinite;
-}
-
-.animate-ateqo-float-reverse {
-  animation: ateqo-float-reverse 14s ease-in-out infinite;
 }
 
 .animate-ateqo-aura {
@@ -342,7 +320,8 @@ body {
 }
 
 .animate-ateqo-card {
-  animation: ateqo-card-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ateqo-card-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .ateqo-shimmer-card {
@@ -361,8 +340,14 @@ body {
     rgba(255, 255, 255, 0.14) 50%,
     transparent 65%
   );
-  transform: translateX(120%);
+  transform: translate3d(120%, 0, 0);
+  will-change: transform;
   animation: ateqo-shimmer 7.5s ease-in-out infinite;
+}
+
+.ateqo-list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
 }
 
 /* Warm subtle scrollbars */

@@ -11,6 +11,16 @@ export default defineConfig({
       "@shared": path.resolve(__dirname, "./shared"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-dexie": ["dexie", "dexie-react-hooks"],
+          "vendor-recharts": ["recharts"],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

@@ -187,7 +187,7 @@ export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
 <body>
   <div class="header">
     <div>
-      <h1>تقرير العتيق المالي — ${escapeHtml(periodLabel)}</h1>
+      <h1>تقرير عتيقو المالي — ${escapeHtml(periodLabel)}</h1>
       <p>النطاق: ${escapeHtml(workspaceLabel)} · تاريخ الإصدار: ${escapeHtml(generatedAt)}</p>
     </div>
     <div class="trend-badge">${escapeHtml(trendText)}</div>
@@ -346,7 +346,7 @@ export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
   }
 
   <div class="footer">
-    <span>تم التصدير بواسطة تطبيق العتيق (Ateqo) — المحاسب والمدير والناصح الأمين</span>
+    <span>تم التصدير بواسطة تطبيق عتيقو (Ateqo)</span>
     <span>عدد الحركات في الفترة: ${summary.txCount}</span>
   </div>
 </body>

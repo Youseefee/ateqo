@@ -124,12 +124,12 @@ export function ExpenseCategoryCards({
       : groups;
 
   return (
-    <section aria-label={title} className="space-y-3">
+    <section aria-label={title} className="space-y-2.5">
       {/* Section Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-lg font-bold text-ink truncate">{title}</h2>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[14px] font-extrabold bg-expense-soft text-expense ateqo-num shrink-0">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h2 className="text-base font-bold text-ink truncate">{title}</h2>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[13px] font-extrabold bg-expense-soft text-expense ateqo-num shrink-0">
             {formatCurrency(totalExpense)}
           </span>
         </div>
@@ -138,13 +138,13 @@ export function ExpenseCategoryCards({
           <button
             type="button"
             onClick={onViewAll}
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:text-brand-hover ateqo-transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand hover:text-brand-hover ateqo-transition cursor-pointer shrink-0"
           >
             <span>التقارير</span>
             <ChevronLeft className="w-4 h-4" />
           </button>
         ) : subtitle ? (
-          <span className="text-[13px] text-ink-muted shrink-0">{subtitle}</span>
+          <span className="text-[12px] text-ink-muted shrink-0">{subtitle}</span>
         ) : null}
       </div>
 
@@ -156,7 +156,7 @@ export function ExpenseCategoryCards({
           const pctRounded = Math.max(1, Math.round(group.percent));
 
           return (
-            <div key={group.categoryId} className="space-y-1.5">
+            <div key={group.categoryId} className="ateqo-list-item space-y-1.5">
               <button
                 type="button"
                 onClick={() => setExpandedId(isExpanded ? null : group.categoryId)}
@@ -164,7 +164,7 @@ export function ExpenseCategoryCards({
                 style={{
                   background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
                 }}
-                className="group relative w-full overflow-hidden rounded-[22px] p-2.5 sm:p-3 text-right shadow-[0_8px_22px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.16)] ateqo-transition active:scale-[0.99] cursor-pointer"
+                className="group relative w-full overflow-hidden rounded-[22px] p-2.5 sm:p-3 text-right shadow-[0_8px_22px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.16)] ateqo-transition active:scale-[0.99] cursor-pointer animate-ateqo-card"
               >
                 {/* Subtle translucent geometric arrow/circle watermark */}
                 <svg
@@ -183,7 +183,7 @@ export function ExpenseCategoryCards({
                 </svg>
 
                 <div className="relative flex items-center gap-2.5 sm:gap-3.5">
-                  {/* Prominent Amount Box (adapts seamlessly in Light & Dark mode) */}
+                  {/* Prominent Amount Box */}
                   <div className="shrink-0 min-w-[104px] sm:min-w-[140px] rounded-[15px] bg-surface px-2.5 sm:px-3.5 py-2 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
                     <p className="text-lg sm:text-2xl font-extrabold text-ink ateqo-num leading-tight">
                       {formatCurrency(group.amount)}
@@ -195,7 +195,7 @@ export function ExpenseCategoryCards({
                       }}
                       className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold ateqo-num whitespace-nowrap"
                     >
-                      {pctRounded}% من الصرف
+                      {pctRounded}%
                     </span>
                   </div>
 
@@ -208,12 +208,10 @@ export function ExpenseCategoryCards({
                       </h3>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] sm:text-[13px] font-medium text-white/90">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-[13px] font-medium text-white/90">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <ReceiptText className="w-3.5 h-3.5 text-white/80 shrink-0" />
-                        <span>
-                          {group.count} {group.count === 1 ? "حركة" : group.count === 2 ? "حركتان" : group.count <= 10 ? "حركات" : "حركة"}
-                        </span>
+                        <span>{group.count}</span>
                       </span>
 
                       {group.latestNote && (
@@ -243,7 +241,7 @@ export function ExpenseCategoryCards({
                 </div>
               </button>
 
-              {/* Inline Expanded Transactions for this Category */}
+              {/* Inline Expanded Transactions */}
               {isExpanded && (
                 <div className="space-y-2 pt-1 pr-2 border-r-2 border-border-strong animate-ateqo-fade-up">
                   {group.transactions.slice(0, 8).map((tx) => (
@@ -266,16 +264,14 @@ export function ExpenseCategoryCards({
         })}
       </div>
 
-      {/* Show More / Less Toggle when capped */}
+      {/* Show More / Less Toggle */}
       {maxVisible && groups.length > maxVisible && (
         <button
           type="button"
           onClick={() => setShowAll((prev) => !prev)}
-          className="w-full py-2.5 rounded-xl text-[13px] font-semibold bg-surface hover:bg-surface-muted text-ink-muted hover:text-ink border border-border ateqo-transition cursor-pointer"
+          className="w-full py-2 rounded-xl text-[12px] font-semibold bg-surface hover:bg-surface-muted text-ink-muted hover:text-ink border border-border ateqo-transition cursor-pointer"
         >
-          {showAll
-            ? "عرض أقل"
-            : `عرض كل الأقسام (${groups.length - maxVisible} أقسام أخرى)`}
+          {showAll ? "عرض أقل" : `عرض الكل (+${groups.length - maxVisible})`}
         </button>
       )}
     </section>

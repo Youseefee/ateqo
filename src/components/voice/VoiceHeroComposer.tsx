@@ -337,7 +337,7 @@ export function VoiceHeroComposer({
           value={text}
           disabled={isParsing}
           onChange={(e) => setText(e.target.value)}
-          placeholder="اكتب، اتكلم، أو صوّر فاتورة..."
+          placeholder="اكتب أو اتكلم..."
           className="flex-1 min-w-0 bg-transparent text-[14px] sm:text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none px-1.5 py-2"
         />
 
@@ -398,12 +398,7 @@ export function VoiceHeroComposer({
               <span className="w-7 h-7 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0">
                 <ReceiptText className="w-4 h-4" />
               </span>
-              <div className="min-w-0">
-                <p className="text-[13px] font-bold text-ink leading-tight">مسح فاتورة أو إيصال بالذكاء الاصطناعي</p>
-                <p className="text-[11px] text-ink-muted truncate">
-                  عتيقو هيحسب الإجمالي ويضيفها في خانتها زي التسجيل الصوتي
-                </p>
-              </div>
+              <p className="text-[13px] font-bold text-ink leading-tight truncate">مسح فاتورة</p>
             </div>
             <button
               type="button"
@@ -422,7 +417,7 @@ export function VoiceHeroComposer({
               className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-xs active:scale-[0.98] ateqo-transition cursor-pointer"
             >
               <Camera className="w-4 h-4 shrink-0" />
-              <span>تصوير بالكاميرا</span>
+              <span>الكاميرا</span>
             </button>
 
             <button
@@ -431,7 +426,7 @@ export function VoiceHeroComposer({
               className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-bold bg-surface-muted hover:bg-brand-soft text-ink hover:text-brand border border-border active:scale-[0.98] ateqo-transition cursor-pointer"
             >
               <ImagePlus className="w-4 h-4 shrink-0" />
-              <span>اختيار صورة</span>
+              <span>المعرض</span>
             </button>
           </div>
         </div>
@@ -455,9 +450,7 @@ export function VoiceHeroComposer({
           <div className="flex items-center gap-2 min-w-0">
             {receiptPreviewUrl && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
             <span className="truncate">
-              {parsingKind === "receipt"
-                ? "عتيقو بيقرأ الفاتورة وبيحسب الإجمالي والتصنيف..."
-                : "عتيقو بيفهم كلامك..."}
+              {parsingKind === "receipt" ? "جاري قراءة الفاتورة..." : "جاري التحليل..."}
             </span>
           </div>
         </div>

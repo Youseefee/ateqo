@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { AteqoDataProvider } from "./context/AteqoDataContext";
 import { applyThemeToDocument, getInitialTheme } from "./hooks/useTheme";
 import App from "./App";
 
@@ -16,6 +17,8 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <AteqoDataProvider>
+      <App />
+    </AteqoDataProvider>
   </StrictMode>
 );

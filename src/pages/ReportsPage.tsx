@@ -51,6 +51,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
     settings,
   } = useAteqoData({
     period,
+    includeCharts: true,
   });
 
   const periodScopedTransactions = useMemo(() => {
@@ -106,25 +107,20 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-6">
-      {/* Header + Connected Period Segmented Control + Export PDF */}
-      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold tracking-tight text-ink">التقارير والتحليلات</h1>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
-                isTrendUp
-                  ? "bg-income-soft text-income"
-                  : "bg-expense-soft text-expense"
-              }`}
-            >
-              {isTrendUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-              <span>{isTrendUp ? "طالع ↑" : "نازل ↓"}</span>
-            </span>
-          </div>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            نظرة شاملة على التدفق المالي، المصاريف، وأرصدة العملاء والموردين
-          </p>
+      {/* Header + Period Switcher + Export PDF */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">التقارير</h1>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
+              isTrendUp
+                ? "bg-income-soft text-income"
+                : "bg-expense-soft text-expense"
+            }`}
+          >
+            {isTrendUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+            <span>{isTrendUp ? "فائض" : "عجز"}</span>
+          </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -237,15 +233,10 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
       </div>
 
       {/* Counterparty Debt Balances Table */}
-      <div className="ateqo-card p-5">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-bold text-ink">أرصدة الأشخاص والعملاء (كشوف الحساب)</h2>
-            <p className="mt-0.5 text-[13px] text-ink-muted">
-              اضغط على أي شخص عشان تفتح كشف حسابه التفصيلي أو تسجّل سداد
-            </p>
-          </div>
-          <div className="flex items-center gap-3 text-[13px] tabular-nums">
+      <div className="ateqo-card p-4 sm:p-5">
+        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[15px] font-bold text-ink">كشوف الحساب</h2>
+          <div className="flex items-center gap-2.5 text-[13px] tabular-nums">
             <span className="font-bold text-income">
               ليك: {formatCurrency(debtOverview.totalReceivable)}
             </span>
@@ -259,10 +250,10 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
         </div>
 
         {debtOverview.byCounterparty.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-9 text-center">
-            <FileText className="h-8 w-8 text-ink-subtle" />
-            <p className="mt-2.5 text-[15px] font-medium text-ink-muted">
-              مفيش أرصدة ديون مسجلة حالياً
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <FileText className="h-7 w-7 text-ink-subtle" />
+            <p className="mt-2 text-[14px] font-medium text-ink-muted">
+              مفيش ديون مسجلة
             </p>
           </div>
         ) : (

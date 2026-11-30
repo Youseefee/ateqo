@@ -215,7 +215,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       if (isNativeAndroid()) {
         const cloud = await sendTestCloudOverlay(3000);
         if (cloud.ok) {
-          onNotify("اخرج للشاشة الرئيسية دلوقتي — سحابة «بوت العتيق» هتظهرلك في نص الشاشة خلال 3 ثواني!");
+          onNotify("اخرج للشاشة الرئيسية دلوقتي — سحابة «بوت عتيقو» هتظهرلك خلال 3 ثواني!");
           return;
         }
         if (cloud.permissionRequired) {
@@ -394,81 +394,72 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 pb-8">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-          <AnimSettingsIcon size={22} active />
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+          <AnimSettingsIcon size={20} active />
         </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">الإعدادات</h1>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
-            خصص مساحاتك، محافظك، طريقة التسجيل بالصوت، والنسخ الاحتياطي لبياناتك
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">الإعدادات</h1>
       </div>
 
-      {/* 1. Preferences & Voice AI (Grouped Section) */}
+      {/* 1. Preferences & Voice AI */}
       <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
         {/* AI Status Row */}
-        <div className="flex items-center justify-between gap-3 p-5">
+        <div className="flex items-center justify-between gap-3 p-4">
           <div className="flex min-w-0 items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                 health.reachable && health.configured
                   ? "bg-income-soft text-income"
                   : "bg-warning-soft text-warning"
               }`}
             >
-              <Cpu className="h-5 w-5" />
+              <Cpu className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-bold text-ink">حالة الذكاء الاصطناعي (الصوت)</h2>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
+              <h2 className="text-[14px] font-bold text-ink">الذكاء الاصطناعي</h2>
+              <p className="text-[12px] text-ink-muted truncate">
                 {health.loading
-                  ? "جاري فحص الاتصال..."
+                  ? "جاري الفحص..."
                   : health.reachable && health.configured
-                    ? `متصل بنجاح · النموذج: ${health.model}`
-                    : health.reachable
-                      ? `الخادم يعمل بوضع التحليل الاحتياطي (${health.model})`
-                      : "الخادم غير متاح حالياً، التحليل المحلي الاحتياطي جاهز"}
+                    ? health.model
+                    : "الوضع المحلي"}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`text-[13px] font-semibold ${
+              className={`text-[12px] font-semibold ${
                 health.reachable && health.configured ? "text-income" : "text-warning"
               }`}
             >
               {health.loading
-                ? "فحص..."
+                ? "..."
                 : health.reachable && health.configured
                   ? "متصل"
-                  : "وضع احتياطي"}
+                  : "محلي"}
             </span>
             <button
               type="button"
               onClick={checkHealth}
-              aria-label="تحديث الحالة"
-              className="ateqo-transition flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-canvas text-ink-muted hover:border-border-strong hover:text-ink"
+              aria-label="تحديث"
+              className="ateqo-transition flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-canvas text-ink-muted hover:border-border-strong hover:text-ink cursor-pointer"
             >
-              <RefreshCw className={`h-4 w-4 ${health.loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${health.loading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
 
         {/* Voice Auto-save Toggle Row */}
-        <div className="flex items-center justify-between gap-4 p-5">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Mic className="h-5 w-5" />
+        <div className="flex items-center justify-between gap-3 p-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <Mic className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h2 className="text-[15px] font-bold text-ink">طريقة حفظ التسجيل الصوتي</h2>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
-                {settings.autoSaveVoice
-                  ? "الحفظ التلقائي الفوري مع زرار تراجع سريع"
-                  : "عرض كارت مراجعة وتعديل قبل الحفظ (موصى به)"}
+            <div className="min-w-0">
+              <h2 className="text-[14px] font-bold text-ink">حفظ الصوت تلقائياً</h2>
+              <p className="text-[12px] text-ink-muted truncate">
+                {settings.autoSaveVoice ? "حفظ فوري مع تراجع" : "مراجعة قبل الحفظ"}
               </p>
             </div>
           </div>
@@ -480,12 +471,12 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             aria-label="تفعيل الحفظ التلقائي للصوت"
             onClick={handleToggleAutoSave}
             dir="ltr"
-            className={`ateqo-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${
+            className={`ateqo-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 cursor-pointer ${
               settings.autoSaveVoice ? "bg-brand" : "bg-border-strong"
             }`}
           >
             <span
-              className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 settings.autoSaveVoice ? "translate-x-5" : "translate-x-0"
               }`}
             />
@@ -493,16 +484,16 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
         </div>
 
         {/* Hourly Heads-Up Expense Reminder Row */}
-        <div className="space-y-4 p-5">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <BellRing className="h-5 w-5" />
+        <div className="space-y-3 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <BellRing className="h-4.5 w-4.5" />
               </div>
-              <div>
-                <h2 className="text-[15px] font-bold text-ink">تذكير المصاريف المنبثق (ستايل ماسنجر)</h2>
-                <p className="mt-0.5 text-[13px] text-ink-muted">
-                  إشعار ثابت بستايل ماسنجر مش بيروح غير لو دوست «آه» وسجّلت أو دوست «لأ، مصرفتش»
+              <div className="min-w-0">
+                <h2 className="text-[14px] font-bold text-ink">التذكير المنبثق</h2>
+                <p className="text-[12px] text-ink-muted truncate">
+                  سؤال دوري لتسجيل مصاريفك
                 </p>
               </div>
             </div>
@@ -514,12 +505,12 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               aria-label="تفعيل تذكير المصاريف المنبثق"
               onClick={() => void updateReminder({ enabled: !reminderConfig.enabled })}
               dir="ltr"
-              className={`ateqo-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${
+              className={`ateqo-transition relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 cursor-pointer ${
                 reminderConfig.enabled ? "bg-brand" : "bg-border-strong"
               }`}
             >
               <span
-                className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   reminderConfig.enabled ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -527,9 +518,9 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
           </div>
 
           {reminderConfig.enabled && (
-            <div className="space-y-3 pt-1">
+            <div className="space-y-2.5 pt-0.5">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-[13px] font-semibold text-ink-muted">تكرار التذكير</span>
+                <span className="text-[12px] font-semibold text-ink-muted">التكرار</span>
                 <div
                   role="radiogroup"
                   aria-label="تكرار التذكير"
@@ -550,7 +541,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                         role="radio"
                         aria-checked={active}
                         onClick={() => void updateReminder({ intervalHours: opt.hours })}
-                        className={`ateqo-transition whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-semibold ${
+                        className={`ateqo-transition whitespace-nowrap rounded-lg px-3 py-1.5 text-[12px] font-semibold cursor-pointer ${
                           active
                             ? "bg-surface text-ink shadow-[0_1px_4px_rgba(26,25,22,0.08)]"
                             : "text-ink-muted hover:text-ink"
@@ -563,10 +554,10 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3.5 py-2.5">
-                <div className="flex items-center gap-2 text-[13px] text-ink-muted">
-                  <Moon className="h-4 w-4 text-ink-subtle" />
-                  <span>وضع الهدوء ليلاً (11 مساءً إلى 8 صباحاً)</span>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+                <div className="flex items-center gap-2 text-[12px] text-ink-muted">
+                  <Moon className="h-3.5 w-3.5 text-ink-subtle" />
+                  <span>هدوء ليلاً (11م – 8ص)</span>
                 </div>
                 <button
                   type="button"
@@ -579,12 +570,12 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                     })
                   }
                   dir="ltr"
-                  className={`ateqo-transition relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 ${
+                  className={`ateqo-transition relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 cursor-pointer ${
                     reminderConfig.quietHoursEnabled ? "bg-brand" : "bg-border-strong"
                   }`}
                 >
                   <span
-                    className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       reminderConfig.quietHoursEnabled ? "translate-x-5" : "translate-x-0"
                     }`}
                   />
@@ -594,15 +585,11 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
           )}
 
           {isNativeAndroid() && (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3.5 py-2.5 border border-border/70">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2 border border-border/70">
               <div className="min-w-0">
-                <p className="text-[13px] font-bold text-ink">
-                  سحابة «بوت العتيق» فوق التطبيقات (برا عتيقو)
-                </p>
-                <p className="text-[12px] text-ink-muted">
-                  {overlayGranted
-                    ? "مفعّلة ✓ — هتظهر في نص الشاشة حتى لو قافل التطبيق"
-                    : "فعّل الصلاحية عشان السحابة تظهر فوق أي تطبيق تاني"}
+                <p className="text-[12px] font-bold text-ink">الظهور فوق التطبيقات</p>
+                <p className="text-[11px] text-ink-muted">
+                  {overlayGranted ? "مفعّلة ✓" : "مطلوب لتظهر برا التطبيق"}
                 </p>
               </div>
               {!overlayGranted ? (
@@ -626,36 +613,34 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               <button
                 type="button"
                 onClick={onPreviewMessengerReminder}
-                className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-[13px] font-bold text-[#FAF9F5] hover:bg-brand-hover cursor-pointer"
+                className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[12px] font-bold text-[#FAF9F5] hover:bg-brand-hover cursor-pointer"
               >
-                <BellRing className="h-4 w-4" />
-                <span>معاينة سحابة العتيق الآن</span>
+                <BellRing className="h-3.5 w-3.5" />
+                <span>معاينة</span>
               </button>
             )}
             <button
               type="button"
               disabled={testingNotification}
               onClick={() => void handleTestReminder()}
-              className="ateqo-transition inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50 cursor-pointer"
+              className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-3.5 py-2 text-[12px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50 cursor-pointer"
             >
-              <BellRing className="h-4 w-4" />
-              <span>{testingNotification ? "جاري الإرسال..." : "جرّب السحابة برا التطبيق (3 ثواني)"}</span>
+              <BellRing className="h-3.5 w-3.5" />
+              <span>{testingNotification ? "جاري..." : "تجربة الإشعار"}</span>
             </button>
           </div>
         </div>
 
         {/* OTA Auto-Update Row */}
-        <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Download className="h-5 w-5" />
+        <div className="flex items-center justify-between gap-3 p-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <Download className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h2 className="text-[15px] font-bold text-ink">التحديث التلقائي للتطبيق</h2>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
-                {isNativeApp()
-                  ? `التطبيق يفحص التحديثات أوتوماتيك بدون إعادة تثبيت APK · الإصدار: ${otaVersion || "builtin"}`
-                  : "عند التثبيت على أندرويد، تنزل التحديثات تلقائياً من السيرفر بدون تحميل APK جديد"}
+            <div className="min-w-0">
+              <h2 className="text-[14px] font-bold text-ink">تحديثات التطبيق</h2>
+              <p className="text-[12px] text-ink-muted truncate">
+                {isNativeApp() ? `الإصدار: ${otaVersion || "builtin"}` : "تحديث تلقائي على أندرويد"}
               </p>
             </div>
           </div>
@@ -664,17 +649,17 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             type="button"
             disabled={checkingOta}
             onClick={() => void handleCheckOtaNow()}
-            className="ateqo-transition inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2 text-[13px] font-semibold text-ink hover:border-brand hover:text-brand disabled:opacity-50"
+            className="ateqo-transition inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-[12px] font-semibold text-ink hover:border-brand hover:text-brand disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw className={`h-4 w-4 ${checkingOta ? "animate-spin" : ""}`} />
-            <span>{checkingOta ? "جاري الفحص..." : "فحص التحديثات الآن"}</span>
+            <RefreshCw className={`h-3.5 w-3.5 ${checkingOta ? "animate-spin" : ""}`} />
+            <span>{checkingOta ? "فحص..." : "فحص"}</span>
           </button>
         </div>
 
         {/* Default Wallet Selector Row */}
-        <div className="p-5">
-          <label className="mb-2.5 block text-[13px] font-semibold text-ink-muted">
-            المحفظة الافتراضية للمعاملات الجديدة
+        <div className="p-4">
+          <label className="mb-2 block text-[12px] font-semibold text-ink-muted">
+            المحفظة الافتراضية
           </label>
           <div
             role="radiogroup"
@@ -704,16 +689,13 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
         </div>
       </section>
 
-      {/* 2. Wallets Management (Grouped Section) */}
+      {/* 2. Wallets Management */}
       <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
-        <div className="flex items-center gap-3 p-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-transfer-soft text-transfer">
-            <AnimWalletIcon size={20} active />
+        <div className="flex items-center gap-3 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-transfer-soft text-transfer">
+            <AnimWalletIcon size={18} active />
           </div>
-          <div>
-            <h2 className="text-[15px] font-bold text-ink">إدارة المحافظ والأرصدة الافتتاحية</h2>
-            <p className="text-[13px] text-ink-muted">عدّل الرصيد الافتتاحي أو أضف محفظة جديدة</p>
-          </div>
+          <h2 className="text-[15px] font-bold text-ink">المحافظ</h2>
         </div>
 
         {walletBalances.map(({ wallet, balance }) => {
@@ -836,18 +818,13 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
         </form>
       </section>
 
-      {/* 3. Workspaces Management (Grouped Section) */}
+      {/* 3. Workspaces Management */}
       <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
-        <div className="flex items-center gap-3 p-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-            <Layers className="h-5 w-5" />
+        <div className="flex items-center gap-3 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <Layers className="h-4.5 w-4.5" />
           </div>
-          <div>
-            <h2 className="text-[15px] font-bold text-ink">إدارة المساحات</h2>
-            <p className="text-[13px] text-ink-muted">
-              افصل مصاريفك الشخصية عن العيلة والمحل أو أي مشروع
-            </p>
-          </div>
+          <h2 className="text-[15px] font-bold text-ink">المساحات</h2>
         </div>
 
         {workspaces.map((ws) => (
@@ -914,22 +891,17 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
         </form>
       </section>
 
-      {/* 4. Categories Management (Grouped Section) */}
+      {/* 4. Categories Management */}
       <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
-        <div className="flex items-center justify-between gap-3 p-5">
+        <div className="flex items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Tag className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <Tag className="h-4.5 w-4.5" />
             </div>
-            <div>
-              <h2 className="text-[15px] font-bold text-ink">التصنيفات</h2>
-              <p className="text-[13px] text-ink-muted">
-                تصنيفات الإيرادات والمصاريف المستخدمة في التنظيم والتقارير
-              </p>
-            </div>
+            <h2 className="text-[15px] font-bold text-ink">التصنيفات</h2>
           </div>
-          <span className="text-[13px] font-semibold text-ink-muted tabular-nums">
-            {categories.length} تصنيف
+          <span className="text-[12px] font-semibold text-ink-muted tabular-nums">
+            {categories.length}
           </span>
         </div>
 
@@ -1000,40 +972,35 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
         </form>
       </section>
 
-      {/* 5. Data & Backup (Grouped Section) */}
+      {/* 5. Data & Backup */}
       <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
-        <div className="flex items-center gap-3 p-5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-income-soft text-income">
-            <Database className="h-5 w-5" />
+        <div className="flex items-center gap-3 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-income-soft text-income">
+            <Database className="h-4.5 w-4.5" />
           </div>
-          <div>
-            <h2 className="text-[15px] font-bold text-ink">البيانات والنسخ الاحتياطي</h2>
-            <p className="text-[13px] text-ink-muted">
-              بياناتك محفوظة محلياً على جهازك، واحتفظ بنسخة احتياطية في أي وقت
-            </p>
-          </div>
+          <h2 className="text-[15px] font-bold text-ink">النسخ الاحتياطي والبيانات</h2>
         </div>
 
-        <div className="space-y-3 p-5">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="space-y-2.5 p-4">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={handleExportBackup}
-              className="ateqo-transition flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-3 text-[13px] font-bold text-ink hover:border-brand/40 hover:bg-brand-soft/60 hover:text-brand disabled:opacity-50"
+              className="ateqo-transition flex items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2.5 text-[13px] font-bold text-ink hover:border-brand/40 hover:bg-brand-soft/60 hover:text-brand disabled:opacity-50 cursor-pointer"
             >
               <Download className="h-4 w-4" />
-              <span>تصدير نسخة احتياطية (JSON)</span>
+              <span>تصدير</span>
             </button>
 
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={() => fileInputRef.current?.click()}
-              className="ateqo-transition flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-3 text-[13px] font-bold text-ink hover:border-accent/50 hover:bg-accent-soft/70 hover:text-accent disabled:opacity-50"
+              className="ateqo-transition flex items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2.5 text-[13px] font-bold text-ink hover:border-accent/50 hover:bg-accent-soft/70 hover:text-accent disabled:opacity-50 cursor-pointer"
             >
               <Upload className="h-4 w-4" />
-              <span>استيراد نسخة احتياطية (JSON)</span>
+              <span>استيراد</span>
             </button>
             <input
               ref={fileInputRef}
@@ -1048,30 +1015,30 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             type="button"
             disabled={busyAction !== null}
             onClick={handleLoadDemo}
-            className="ateqo-transition flex w-full items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-4 py-3 text-[13px] font-bold text-warning hover:bg-accent/15 disabled:opacity-50"
+            className="ateqo-transition flex w-full items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-4 py-2.5 text-[13px] font-bold text-warning hover:bg-accent/15 disabled:opacity-50 cursor-pointer"
           >
             <Sparkles className="h-4 w-4" />
             <span>
-              {busyAction === "demo" ? "جاري التحميل..." : "تحميل بيانات تجريبية مصرية"}
+              {busyAction === "demo" ? "جاري التحميل..." : "بيانات تجريبية"}
             </span>
           </button>
         </div>
 
         {/* Guarded Reset Row */}
-        <div className="p-5">
+        <div className="p-4">
           {!confirmReset ? (
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="ateqo-transition group flex w-full items-center justify-center gap-2 rounded-xl border border-expense/30 bg-expense-soft px-4 py-2.5 text-[13px] font-bold text-expense hover:bg-expense hover:text-white"
+              className="ateqo-transition group flex w-full items-center justify-center gap-2 rounded-xl border border-expense/30 bg-expense-soft px-4 py-2.5 text-[13px] font-bold text-expense hover:bg-expense hover:text-white cursor-pointer"
             >
               <AnimTrashIcon size={16} />
               <span>مسح كل البيانات</span>
             </button>
           ) : (
-            <div className="space-y-3 rounded-xl bg-expense-soft/75 p-4">
+            <div className="space-y-2.5 rounded-xl bg-expense-soft/75 p-3.5">
               <p className="text-[13px] font-bold text-expense">
-                متأكد إنك عايز تمسح كل المعاملات والديون والميزانيات نهائياً؟
+                تأكيد مسح كل البيانات نهائياً؟
               </p>
               <div className="flex items-center gap-2.5">
                 <button

@@ -71,10 +71,7 @@ export function OfflineQueueBanner({
         </div>
         <div className="min-w-0">
           <p className="text-sm font-bold text-ink">
-            عندك {queue.length} {queue.length === 1 ? "تسجيل صوتي" : "تسجيلات صوتية"} في انتظار الإرسال
-          </p>
-          <p className="text-[13px] text-ink-muted">
-            اتحفظوا محلياً وقت انقطاع النت وتقدر تبعتهم دلوقتي.
+            {queue.length} {queue.length === 1 ? "تسجيل معلق" : "تسجيلات معلقة"}
           </p>
         </div>
       </div>

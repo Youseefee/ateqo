@@ -23,24 +23,18 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
   if (data.length === 0 || total <= 0) {
     return (
       <div className="ateqo-card p-5">
-        <h2 className="text-[15px] font-bold text-ink">توزيع المصاريف حسب التصنيف</h2>
-        <div className="flex h-48 flex-col items-center justify-center text-center">
-          <p className="text-[15px] font-medium text-ink">مفيش مصاريف مسجلة في الفترة دي</p>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            أول ما تسجّل مصروف هيظهر هنا التوزيع تلقائياً
-          </p>
+        <h2 className="text-[15px] font-bold text-ink">المصاريف حسب التصنيف</h2>
+        <div className="flex h-40 flex-col items-center justify-center text-center">
+          <p className="text-[14px] font-medium text-ink-muted">مفيش مصاريف في الفترة دي</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ateqo-card p-5">
-      <div className="mb-4 flex items-baseline justify-between gap-3">
-        <div>
-          <h2 className="text-[15px] font-bold text-ink">توزيع المصاريف حسب التصنيف</h2>
-          <p className="mt-0.5 text-[13px] text-ink-muted">إجمالي المصاريف في الفترة المختارة</p>
-        </div>
+    <div className="ateqo-card p-4 sm:p-5">
+      <div className="mb-3.5 flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-bold text-ink">المصاريف حسب التصنيف</h2>
         <span className="shrink-0 whitespace-nowrap text-lg font-bold text-ink tabular-nums">
           {formatCurrency(total)}
         </span>

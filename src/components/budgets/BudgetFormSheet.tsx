@@ -68,11 +68,11 @@ export function BudgetFormSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="ateqo-sheet w-full max-w-md overflow-hidden"
+        className="ateqo-sheet w-full max-w-md overflow-hidden pb-[max(0.5rem,var(--ateqo-safe-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -80,14 +80,9 @@ export function BudgetFormSheet({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
               <AnimBudgetIcon size={20} active />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-ink">
-                {initialBudget ? "تعديل الميزانية" : "ميزانية شهرية جديدة"}
-              </h2>
-              <p className="text-[13px] text-ink-muted">
-                حدّد سقف مصاريفك عشان تنبّهك قبل ما تعدّيه
-              </p>
-            </div>
+            <h2 className="text-lg font-bold text-ink">
+              {initialBudget ? "تعديل الميزانية" : "ميزانية جديدة"}
+            </h2>
           </div>
           <button
             type="button"
@@ -143,7 +138,7 @@ export function BudgetFormSheet({
           {/* Category (optional) */}
           <div>
             <label className="mb-1.5 block text-[13px] font-semibold text-ink-muted">
-              التصنيف (اختياري، سيبه فاضي لميزانية المساحة كلها)
+              التصنيف (اختياري)
             </label>
             <select
               value={categoryId}

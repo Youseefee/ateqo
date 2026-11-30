@@ -85,12 +85,12 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 pb-6">
       {/* Header + Connected Segmented Control */}
-      <div className="flex flex-col gap-3.5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">الميزانية والالتزامات</h1>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            تحكم في سقف مصاريف {formatMonthLabel(currentMonth)} ومواعيد الفواتير والأقساط
-          </p>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">الميزانية</h1>
+          <span className="text-[12px] font-semibold text-ink-muted">
+            {formatMonthLabel(currentMonth)}
+          </span>
         </div>
 
         <div
@@ -103,7 +103,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
             role="tab"
             aria-selected={activeTab === "budgets"}
             onClick={() => setActiveTab("budgets")}
-            className={`ateqo-transition group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] tabular-nums ${
+            className={`ateqo-transition group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] tabular-nums cursor-pointer ${
               activeTab === "budgets"
                 ? "bg-surface font-bold text-ink shadow-[0_1px_3px_rgba(26,25,22,0.08)]"
                 : "font-medium text-ink-muted hover:text-ink"
@@ -121,7 +121,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
             role="tab"
             aria-selected={activeTab === "recurring"}
             onClick={() => setActiveTab("recurring")}
-            className={`ateqo-transition group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] tabular-nums ${
+            className={`ateqo-transition group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] tabular-nums cursor-pointer ${
               activeTab === "recurring"
                 ? "bg-surface font-bold text-ink shadow-[0_1px_3px_rgba(26,25,22,0.08)]"
                 : "font-medium text-ink-muted hover:text-ink"
@@ -132,7 +132,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
               active={activeTab === "recurring"}
               className={activeTab === "recurring" ? "text-brand" : "text-ink-muted"}
             />
-            <span>الالتزامات المتكررة ({recurringStatuses.length})</span>
+            <span>الالتزامات ({recurringStatuses.length})</span>
           </button>
         </div>
       </div>
@@ -198,26 +198,21 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
           </div>
 
           {budgetProgress.length === 0 ? (
-            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                <AnimBudgetIcon size={24} active />
+            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                <AnimBudgetIcon size={22} active />
               </div>
-              <h2 className="mt-3.5 text-[15px] font-bold text-ink">
-                لسه مفيش ميزانيات للشهر ده
-              </h2>
-              <p className="mt-1 max-w-xs text-[13px] text-ink-muted">
-                حدّد سقف شهري لمصاريف البيت أو القهوة أو المحل عشان عتيقو ينبّهك قبل ما تعدّيه
-              </p>
+              <h2 className="mt-3 text-[15px] font-bold text-ink">مفيش ميزانيات للشهر ده</h2>
               <button
                 type="button"
                 onClick={() => {
                   setEditingBudget(null);
                   setBudgetModalOpen(true);
                 }}
-                className="ateqo-transition group mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand hover:bg-brand hover:text-white"
+                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-white cursor-pointer"
               >
-                <AnimPlusIcon size={16} />
-                <span>إضافة أول ميزانية</span>
+                <AnimPlusIcon size={15} />
+                <span>إضافة ميزانية</span>
               </button>
             </div>
           ) : (
@@ -291,26 +286,21 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
           </div>
 
           {recurringStatuses.length === 0 ? (
-            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                <AnimRepeatIcon size={24} active />
+            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <AnimRepeatIcon size={22} active />
               </div>
-              <h2 className="mt-3.5 text-[15px] font-bold text-ink">
-                مفيش التزامات متكررة مسجلة
-              </h2>
-              <p className="mt-1 max-w-xs text-[13px] text-ink-muted">
-                أضف الإيجار، الكهرباء، النت أو الأقساط عشان تسجّل دفعتهم بضغطة واحدة كل شهر
-              </p>
+              <h2 className="mt-3 text-[15px] font-bold text-ink">مفيش التزامات متكررة</h2>
               <button
                 type="button"
                 onClick={() => {
                   setEditingRecurring(null);
                   setRecurringModalOpen(true);
                 }}
-                className="ateqo-transition group mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand hover:bg-brand hover:text-white"
+                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-white cursor-pointer"
               >
-                <AnimPlusIcon size={16} />
-                <span>إضافة أول التزام</span>
+                <AnimPlusIcon size={15} />
+                <span>إضافة التزام</span>
               </button>
             </div>
           ) : (

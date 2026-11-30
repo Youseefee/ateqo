@@ -64,13 +64,6 @@ export function AppShell({
       dir="rtl"
       className="relative min-h-dvh bg-canvas text-ink flex flex-col selection:bg-brand/15 selection:text-brand overflow-x-clip"
     >
-      {/* Subtle Ambient Floating Motion Backdrop */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand/10 dark:bg-brand/18 blur-3xl animate-ateqo-float" />
-        <div className="absolute top-1/3 -left-28 w-80 h-80 rounded-full bg-accent/10 dark:bg-accent/12 blur-3xl animate-ateqo-float-reverse" />
-        <div className="absolute bottom-20 right-1/4 w-64 h-64 rounded-full bg-transfer/8 dark:bg-transfer/12 blur-3xl animate-ateqo-float" />
-      </div>
-
       <TopHeader
         workspaces={workspaces}
         activeWorkspaceId={activeWorkspaceId}
@@ -80,7 +73,7 @@ export function AppShell({
         onOpenSettings={() => onSelectTab("settings")}
       />
 
-      <main className="relative z-10 flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-4 sm:pt-5 pb-[calc(6.75rem+var(--ateqo-safe-bottom))] animate-ateqo-fade-up">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-[calc(6.5rem+var(--ateqo-safe-bottom))]">
         {children}
       </main>
 

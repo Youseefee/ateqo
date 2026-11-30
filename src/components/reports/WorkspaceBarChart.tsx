@@ -20,26 +20,18 @@ export function WorkspaceBarChart({ data }: WorkspaceBarChartProps) {
   if (!hasAny) {
     return (
       <div className="ateqo-card p-5">
-        <h2 className="text-[15px] font-bold text-ink">مقارنة المساحات (إيراد مقابل مصروف)</h2>
-        <div className="flex h-48 flex-col items-center justify-center text-center">
-          <p className="text-[15px] font-medium text-ink">لا توجد حركات كافية للمقارنة</p>
-          <p className="mt-1 text-[13px] text-ink-muted">
-            سجّل معاملات في شخصي أو العيلة أو المحل
-          </p>
+        <h2 className="text-[15px] font-bold text-ink">مقارنة المساحات</h2>
+        <div className="flex h-40 flex-col items-center justify-center text-center">
+          <p className="text-[14px] font-medium text-ink-muted">مفيش بيانات للمقارنة</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="ateqo-card p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-bold text-ink">مقارنة المساحات</h2>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
-            الإيرادات مقابل المصاريف في كل مساحة
-          </p>
-        </div>
+    <div className="ateqo-card p-4 sm:p-5">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[15px] font-bold text-ink">مقارنة المساحات</h2>
         <div className="flex items-center gap-4 text-[13px] font-semibold">
           <span className="inline-flex items-center gap-1.5 text-income">
             <span className="h-2.5 w-2.5 rounded-full bg-income" />

@@ -487,7 +487,7 @@ export function ManualEntrySheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1A1916]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1A1916]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -501,7 +501,7 @@ export function ManualEntrySheet({
         <div className="shrink-0 border-b border-border bg-surface px-4 pt-4 pb-3 sm:px-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-ink truncate">
-              {isEditing ? "تعديل المعاملة" : "تسجيل معاملة جديدة"}
+              {isEditing ? "تعديل المعاملة" : "معاملة جديدة"}
             </h2>
             <button
               type="button"
@@ -589,7 +589,7 @@ export function ManualEntrySheet({
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink">
                   <FolderTree className="h-4 w-4 text-brand" />
-                  <span>اختر مكان الصرف في الشجرة</span>
+                  <span>التصنيف</span>
                 </span>
                 {computedTreePath && (
                   <span className="truncate max-w-[190px] rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand">
@@ -1003,7 +1003,7 @@ export function ManualEntrySheet({
         </form>
 
         {/* Always-Visible Sticky Footer CTA */}
-        <div className="shrink-0 border-t border-border bg-surface px-4 pt-3 sm:px-5 safe-bottom">
+        <div className="shrink-0 border-t border-border bg-surface px-4 pt-3 pb-[max(1.25rem,var(--ateqo-safe-bottom))] sm:px-5">
           <button
             type="submit"
             form="manual-entry-form"

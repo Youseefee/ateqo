@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { DebtRecord, Transaction } from "@shared/types";
 import { CounterpartyCard } from "@/components/debts/CounterpartyCard";
@@ -76,6 +76,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
   const [period, setPeriod] = useState<SummaryPeriod>("month");
   const [typeFilter, setTypeFilter] = useState<TxTypeFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredQuery = useDeferredValue(searchQuery);
   const [debtFilter, setDebtFilter] = useState<DebtFilter>("all");
 
   const [statementCounterpartyId, setStatementCounterpartyId] = useState<string | null>(null);
@@ -99,7 +100,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const filteredTransactions = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return scopedTransactions.filter((tx) => {
       if (!matchesPeriodFilter(tx.occurredAt, period)) return false;
 
@@ -134,7 +135,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
 
       return true;
     });
-  }, [scopedTransactions, period, typeFilter, searchQuery, wsMap, walMap]);
+  }, [scopedTransactions, period, typeFilter, deferredQuery, wsMap, walMap]);
 
   // Group transactions by local day YYYY-MM-DD
   const groupedTransactions = useMemo(() => {
@@ -189,13 +190,8 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 pb-6">
       {/* Page Header + Segmented Switcher */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">السجل</h1>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
-            كل معاملاتك وحسابات الآجل والديون في مكان واحد
-          </p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">السجل</h1>
 
         <div
           role="tablist"
@@ -229,7 +225,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
             }`}
           >
             <AnimDebtIcon size={15} active={activeTab === "debts"} />
-            <span>الآجل والديون</span>
+            <span>الديون</span>
             <span className="text-ink-subtle tabular-nums">
               ({debtOverview.byCounterparty.length})
             </span>
@@ -239,25 +235,25 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
 
       {/* TAB 1: TRANSACTIONS */}
       {activeTab === "transactions" && (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {/* Search + Primary Action */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="دوّر بالوصف، التصنيف، الشخص أو المبلغ..."
-                className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-4 text-[15px] text-ink placeholder:text-ink-subtle ateqo-transition focus:border-brand focus:outline-none"
+                placeholder="بحث..."
+                className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-4 text-[14px] text-ink placeholder:text-ink-subtle ateqo-transition focus:border-brand focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={() => onOpenManualEntry("expense")}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-[15px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2.5 text-[14px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
             >
-              <AnimPlusIcon size={17} />
+              <AnimPlusIcon size={16} />
               <span>إضافة</span>
             </button>
           </div>
@@ -309,21 +305,18 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
 
           {/* Grouped Transactions List */}
           {groupedTransactions.length === 0 ? (
-            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                <AnimLedgerIcon size={24} />
+            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <AnimLedgerIcon size={22} />
               </div>
-              <h2 className="mt-3.5 text-lg font-bold text-ink">مفيش معاملات مطابقة</h2>
-              <p className="mt-1 max-w-xs text-[13px] text-ink-muted">
-                جرّب تغيّر الفترة أو البحث، أو سجّل أول معاملة بصوتك أو يدوي من هنا
-              </p>
+              <h2 className="mt-3 text-base font-bold text-ink">مفيش معاملات</h2>
               <button
                 type="button"
                 onClick={() => onOpenManualEntry("expense")}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
               >
-                <AnimPlusIcon size={16} />
-                <span>سجّل معاملة جديدة</span>
+                <AnimPlusIcon size={15} />
+                <span>إضافة معاملة</span>
               </button>
             </div>
           ) : (
@@ -429,21 +422,18 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
           </div>
 
           {filteredCounterparties.length === 0 ? (
-            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-warning">
-                <AnimDebtIcon size={24} />
+            <div className="ateqo-card flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-warning">
+                <AnimDebtIcon size={22} />
               </div>
-              <h2 className="mt-3.5 text-lg font-bold text-ink">مفيش حسابات آجل هنا</h2>
-              <p className="mt-1 max-w-xs text-[13px] text-ink-muted">
-                تقدر تسجّل أي فلوس ليك بره أو عليك لغيرك بالصوت أو من زرار تسجيل آجل جديد
-              </p>
+              <h2 className="mt-3 text-base font-bold text-ink">مفيش حسابات آجل</h2>
               <button
                 type="button"
                 onClick={() => onOpenManualEntry("debt")}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
               >
-                <AnimPlusIcon size={16} />
-                <span>إضافة حساب آجل</span>
+                <AnimPlusIcon size={15} />
+                <span>إضافة آجل</span>
               </button>
             </div>
           ) : (

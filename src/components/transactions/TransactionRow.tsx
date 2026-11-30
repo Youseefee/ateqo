@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Mic, Pencil } from "lucide-react";
 import { PAYROLL_KIND_LABELS } from "@shared/defaults";
 import type { Category, Transaction, TransactionType, Wallet, Workspace } from "@shared/types";
@@ -81,7 +82,7 @@ function getCardVisuals(type: TransactionType): CardVisuals {
   }
 }
 
-export function TransactionRow({
+export const TransactionRow = memo(function TransactionRow({
   transaction,
   workspace,
   wallet,
@@ -111,29 +112,26 @@ export function TransactionRow({
       ? `${wallet?.name ?? "محفظة"} ← ${toWallet?.name ?? "محفظة"}`
       : wallet?.name;
 
-  const timeLabel = formatTime(transaction.occurredAt);
-  const dateLabel = showDate ? formatRelativeDate(transaction.occurredAt) : "";
-  const timestampLabel = [dateLabel, timeLabel].filter(Boolean).join(" ");
+  const timeLabel = showDate
+    ? formatRelativeDate(transaction.occurredAt)
+    : formatTime(transaction.occurredAt);
 
   const subtitleParts: string[] = [];
-  if (categoryLabel && categoryLabel !== title) {
-    subtitleParts.push(categoryLabel);
-  }
-  if (transaction.workerName && !categoryLabel.includes(transaction.workerName)) {
+  if (transaction.counterpartyName) {
+    subtitleParts.push(transaction.counterpartyName);
+  } else if (transaction.workerName && !title.includes(transaction.workerName)) {
     const pKind = transaction.payrollKind ? ` (${PAYROLL_KIND_LABELS[transaction.payrollKind]})` : "";
     subtitleParts.push(`${transaction.workerName}${pKind}`);
+  } else if (categoryLabel && categoryLabel !== title) {
+    subtitleParts.push(categoryLabel);
   }
   if (walletLabel) {
     subtitleParts.push(walletLabel);
-  }
-  if (workspace?.name) {
+  } else if (workspace?.name) {
     subtitleParts.push(workspace.name);
   }
-  if (transaction.counterpartyName) {
-    subtitleParts.push(transaction.counterpartyName);
-  }
-  if (timestampLabel) {
-    subtitleParts.push(timestampLabel);
+  if (timeLabel) {
+    subtitleParts.push(timeLabel);
   }
 
   return (
@@ -141,7 +139,7 @@ export function TransactionRow({
       style={{
         background: `linear-gradient(135deg, ${visuals.from} 0%, ${visuals.to} 100%)`,
       }}
-      className="group relative overflow-hidden rounded-[22px] p-2.5 sm:p-3 shadow-[0_8px_20px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.16)] ateqo-transition animate-ateqo-card"
+      className="ateqo-list-item group relative overflow-hidden rounded-[22px] p-2.5 sm:p-3 shadow-[0_8px_20px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.16)] ateqo-transition animate-ateqo-card"
     >
       {/* Subtle geometric watermark */}
       <svg
@@ -156,7 +154,7 @@ export function TransactionRow({
       </svg>
 
       <div className="relative flex items-center gap-3">
-        {/* Prominent Amount Pill Box (adapts seamlessly in Light & Dark mode) */}
+        {/* Prominent Amount Pill Box */}
         <div className="shrink-0 min-w-[116px] sm:min-w-[136px] rounded-[16px] bg-surface px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.14)]">
           <p className={`text-lg sm:text-xl font-extrabold ateqo-num leading-tight ${visuals.amountTextClass}`}>
             {meta.sign}
@@ -169,7 +167,7 @@ export function TransactionRow({
           </span>
         </div>
 
-        {/* Title & Metadata on Colored Body */}
+        {/* Title & Metadata */}
         <div className="min-w-0 flex-1 space-y-1 text-white">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/18 text-white">
@@ -229,4 +227,4 @@ export function TransactionRow({
       </div>
     </div>
   );
-}
+});

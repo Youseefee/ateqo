@@ -113,7 +113,7 @@ export function GameyatSection({
         <div className="flex items-baseline gap-2 min-w-0">
           <h2 className="text-base font-bold text-ink flex items-center gap-1.5">
             <BellRing className="w-4 h-4 text-accent" />
-            <span>الجمعيات (عليا + تذكير بالمواعيد)</span>
+            <span>الجمعيات</span>
           </h2>
           {totalMonthlyGameyat > 0 && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[13px] font-extrabold bg-accent-soft text-accent ateqo-num shrink-0">
@@ -128,20 +128,20 @@ export function GameyatSection({
           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] ateqo-transition cursor-pointer shrink-0"
         >
           {adding ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          <span>{adding ? "إغلاق" : "جمعية جديدة"}</span>
+          <span>{adding ? "إغلاق" : "جديدة"}</span>
         </button>
       </div>
 
       {adding && (
-        <form onSubmit={handleAddGameya} className="ateqo-card p-4 space-y-3 animate-ateqo-fade-up">
-          <p className="text-sm font-bold text-ink">إضافة جمعية جديدة مع تذكير تلقائي</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <form onSubmit={handleAddGameya} className="ateqo-card p-3.5 space-y-2.5 animate-ateqo-fade-up">
+          <p className="text-sm font-bold text-ink">جمعية جديدة</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="اسم الجمعية (مثلاً: جمعية الشغل، جمعية أم محمد)"
+              placeholder="اسم الجمعية"
               className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
             <input
@@ -151,7 +151,7 @@ export function GameyatSection({
               step="any"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="مبلغ القسط الشهري (ج.م)"
+              placeholder="القسط الشهري (ج.م)"
               className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] font-bold text-ink ateqo-num placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
             <div>
@@ -188,14 +188,14 @@ export function GameyatSection({
               max="60"
               value={totalMonths}
               onChange={(e) => setTotalMonths(e.target.value)}
-              placeholder="عدد الشهور (مثلاً: 10)"
+              placeholder="عدد الشهور"
               className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] text-ink tabular-nums placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
             <input
               type="text"
               value={payoutMonth}
               onChange={(e) => setPayoutMonth(e.target.value)}
-              placeholder="ميعاد قبضك (اختياري، مثلاً: شهر 8)"
+              placeholder="شهر القبض (اختياري)"
               className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
           </div>
@@ -205,30 +205,28 @@ export function GameyatSection({
             disabled={saving}
             className="w-full py-2.5 rounded-xl text-sm font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer disabled:opacity-50"
           >
-            {saving ? "جاري الحفظ..." : "حفظ الجمعية وتفعيل التذكير"}
+            {saving ? "حفظ..." : "حفظ"}
           </button>
         </form>
       )}
 
       {gameyat.length === 0 ? (
-        <div className="ateqo-card p-4 text-center text-[13px] text-ink-muted">
-          مفيش جمعيات مسجلة حالياً — اضغط «جمعية جديدة» عشان عتيقو يفكرك بكل جمعية في معادها.
+        <div className="ateqo-card p-3.5 text-center text-[13px] text-ink-muted">
+          مفيش جمعيات مسجلة
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {gameyat.map((view, idx) => {
             const { item, status, daysUntilDue } = view;
             const theme = GAMEYA_THEMES[idx % GAMEYA_THEMES.length];
             const dueBadge =
               !item.isActive
-                ? "مكتملة / موقوفة"
+                ? "مكتملة"
                 : status === "overdue"
-                  ? `متأخرة ${Math.abs(daysUntilDue)} يوم!`
+                  ? `متأخرة ${Math.abs(daysUntilDue)} يوم`
                   : daysUntilDue === 0
-                    ? "معادها النهارده!"
-                    : status === "due"
-                      ? `بعد ${daysUntilDue} أيام`
-                      : `بعد ${daysUntilDue} يوم`;
+                    ? "النهارده"
+                    : `بعد ${daysUntilDue} يوم`;
 
             const paid = item.paidInstallments ?? 0;
             const total = item.totalInstallments ?? 0;
@@ -239,7 +237,7 @@ export function GameyatSection({
                 style={{
                   background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
                 }}
-                className="relative overflow-hidden rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] space-y-2.5 animate-ateqo-card"
+                className="ateqo-list-item relative overflow-hidden rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.17)] ateqo-transition space-y-2.5 animate-ateqo-card"
               >
                 <div className="relative flex items-center gap-3">
                   {/* Amount Box */}

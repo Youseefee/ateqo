@@ -100,14 +100,14 @@ export function SettleDebtSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#1A1916]/45 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={isReceivable ? "تسجيل تحصيل دفعة" : "تسجيل سداد دفعة"}
-        className="ateqo-sheet w-full max-w-md overflow-hidden"
+        className="ateqo-sheet w-full max-w-md overflow-hidden pb-[max(0.5rem,var(--ateqo-safe-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -197,7 +197,7 @@ export function SettleDebtSheet({
               className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted"
             >
               <AnimWalletIcon size={15} />
-              <span>{isReceivable ? "الفلوس دخلت أنهي محفظة؟" : "الفلوس خرجت من أنهي محفظة؟"}</span>
+              <span>المحفظة</span>
             </label>
             <select
               id="settle-wallet-select"

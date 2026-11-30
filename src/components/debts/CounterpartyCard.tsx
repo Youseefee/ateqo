@@ -68,7 +68,7 @@ export function CounterpartyCard({
       style={{
         background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
       }}
-      className="group relative overflow-hidden rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.17)] ateqo-transition space-y-3"
+      className="ateqo-list-item group relative overflow-hidden rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.17)] ateqo-transition space-y-3 animate-ateqo-card"
     >
       {/* Subtle geometric watermark */}
       <svg

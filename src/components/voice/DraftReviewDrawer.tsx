@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, WifiOff, X } from "lucide-react";
 import type {
   AIParseResponse,
@@ -94,12 +95,12 @@ const DRAFT_TYPES: Array<{ value: TransactionType; label: string }> = [
   { value: "expense", label: "مصروف" },
   { value: "income", label: "إيراد" },
   { value: "transfer", label: "تحويل" },
-  { value: "debt_receivable", label: "آجل (ليك بره)" },
-  { value: "debt_payable", label: "دين (عليك لغيرك)" },
+  { value: "debt_receivable", label: "آجل (ليك)" },
+  { value: "debt_payable", label: "دين (عليك)" },
 ];
 
 const FIELD_CLASS =
-  "w-full min-w-0 px-2.5 sm:px-3 py-2.5 rounded-xl bg-surface-muted/65 border border-border text-[13px] sm:text-sm font-semibold text-ink focus:bg-surface focus:border-brand focus:outline-none ateqo-transition";
+  "block w-full min-w-0 max-w-full box-border px-3 py-2.5 rounded-xl bg-surface-muted/70 border border-border text-[13px] font-semibold text-ink focus:bg-surface focus:border-brand focus:outline-none ateqo-transition";
 
 function parseDraftAmount(raw: string): number {
   const normalized = raw
@@ -176,7 +177,7 @@ export function DraftReviewDrawer({
     for (const item of items) {
       const amt = parseDraftAmount(item.amount);
       if (!Number.isFinite(amt) || amt <= 0) {
-        setError("تأكد إن كل المعاملات فيها مبلغ أكبر من صفر، أو احذف المعاملة الفاضية.");
+        setError("اكتب مبلغ أكبر من صفر لكل معاملة.");
         return;
       }
       const occurredAt = `${item.date}T${new Date().toTimeString().slice(0, 8)}`;
@@ -220,80 +221,67 @@ export function DraftReviewDrawer({
       onCommitted(result.transactions.length, result.createdIds);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "حصلت مشكلة أثناء حفظ المعاملات.");
+      setError(err instanceof Error ? err.message : "حصلت مشكلة أثناء الحفظ.");
     } finally {
       setSaving(false);
     }
   };
 
-  const totalPreview = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const totalPreview = items.reduce((sum, item) => sum + (parseDraftAmount(item.amount) || 0), 0);
 
-  return (
+  const modal = (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1A1916]/45 backdrop-blur-xs p-0 sm:p-4"
+      dir="rtl"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#1A1916]/55 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="مراجعة المعاملات قبل الحفظ"
+        aria-label="تأكيد المعاملات"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-full sm:max-w-xl ateqo-sheet flex flex-col max-h-[min(92dvh,calc(100dvh-var(--ateqo-safe-top)-0.5rem))] overflow-hidden"
+        className="w-full max-w-full sm:max-w-lg ateqo-sheet flex flex-col max-h-[88dvh] overflow-hidden animate-ateqo-sheet-in"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3 shrink-0 bg-surface">
-          <div className="space-y-1 min-w-0">
-            <h2 className="text-lg font-bold text-ink">مراجعة وتأكيد المعاملات</h2>
-            <p className="text-[13px] text-ink-muted flex items-center gap-1.5 flex-wrap">
-              <span>{response.assistantReply}</span>
-              <span aria-hidden="true" className="text-border-strong">
-                ·
-              </span>
+        <div className="px-4 py-3.5 border-b border-border flex items-center justify-between gap-3 shrink-0 bg-surface">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-ink truncate">
+                تأكيد التسجيل
+              </h2>
               {response.mode === "gemini" ? (
-                <span className="inline-flex items-center gap-1 font-semibold text-brand">
-                  <AnimChatSparkIcon size={14} />
-                  <span>تحليل ذكي</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand shrink-0">
+                  <AnimChatSparkIcon size={12} />
+                  <span>ذكي</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 font-semibold text-accent">
-                  <WifiOff className="w-3.5 h-3.5" />
-                  <span>تحليل محلي</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent shrink-0">
+                  <WifiOff className="w-3 h-3" />
+                  <span>محلي</span>
                 </span>
               )}
-            </p>
+            </div>
+            {response.transcript && (
+              <p className="text-[12px] text-ink-muted truncate mt-0.5">
+                &ldquo;{response.transcript}&rdquo;
+              </p>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="p-2 rounded-xl bg-surface-muted hover:bg-border/60 text-ink-muted hover:text-ink ateqo-transition cursor-pointer shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-muted hover:bg-border/60 text-ink-muted hover:text-ink ateqo-transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-3.5 sm:p-5 overflow-y-auto overscroll-contain min-h-0 space-y-3.5 flex-1 bg-canvas">
-          {/* Transcript preview */}
-          {response.transcript && (
-            <div className="px-4 py-3 rounded-2xl bg-brand-soft/75 space-y-1">
-              <p className="text-[13px] font-semibold text-brand">
-                {source === "receipt" ? "ملخص الفاتورة الممسوحة" : "النص المفهوم"}
-              </p>
-              <p className="text-[15px] font-medium text-ink leading-relaxed">
-                &ldquo;{response.transcript}&rdquo;
-              </p>
-            </div>
-          )}
-
+        {/* Scrollable Body */}
+        <div className="p-3.5 sm:p-4 overflow-y-auto overscroll-contain min-h-0 space-y-3 flex-1 bg-canvas">
           {items.length === 0 ? (
-            <div className="ateqo-card text-center py-8 px-4 space-y-1.5">
-              <p className="text-[15px] font-bold text-ink">
-                مفيش معاملات متبقية للحفظ
-              </p>
-              <p className="text-[13px] text-ink-muted">
-                تقدر تقفل النافذة وتجرب تقول أو تكتب المعاملة تاني.
-              </p>
+            <div className="ateqo-card text-center py-6 px-4">
+              <p className="text-[14px] font-bold text-ink">مفيش معاملات للحفظ</p>
             </div>
           ) : (
             items.map((item, idx) => {
@@ -307,36 +295,50 @@ export function DraftReviewDrawer({
               );
 
               return (
-                <div key={item.tempId} className="ateqo-card p-4 space-y-3.5">
+                <div key={item.tempId} className="ateqo-card p-3.5 space-y-3 overflow-hidden">
+                  {/* Item Header */}
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/70">
-                    <span className="text-[13px] font-semibold text-ink-muted tabular-nums">
-                      معاملة {idx + 1}
+                    <span className="text-[12px] font-bold text-ink-muted tabular-nums">
+                      معاملة #{idx + 1}
                     </span>
                     <button
                       type="button"
                       onClick={() => removeItem(item.tempId)}
-                      aria-label="حذف المعاملة من المراجعة"
-                      className="group inline-flex items-center gap-1 text-[13px] font-semibold text-expense hover:bg-expense-soft px-2.5 py-1 rounded-xl ateqo-transition cursor-pointer"
+                      aria-label="حذف"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-expense hover:bg-expense-soft px-2 py-1 rounded-lg ateqo-transition cursor-pointer"
                     >
-                      <AnimTrashIcon size={15} />
+                      <AnimTrashIcon size={14} />
                       <span>حذف</span>
                     </button>
                   </div>
 
                   {item.needsClarification && (
-                    <div className="flex items-start gap-2 p-3 rounded-xl bg-warning-soft text-warning text-[13px] font-medium">
+                    <div className="flex items-start gap-2 p-2.5 rounded-xl bg-warning-soft text-warning text-[12px] font-medium">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>
-                        {item.clarificationQuestion ||
-                          "راجع تفاصيل المعاملة دي للتأكد قبل الحفظ."}
-                      </span>
+                      <span>{item.clarificationQuestion || "راجع التفاصيل قبل الحفظ."}</span>
                     </div>
                   )}
 
-                  {/* Type + Amount */}
-                  <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                  {/* Row 1: Amount + Type */}
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div className="min-w-0">
-                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
+                      <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                        المبلغ (ج.م)
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={item.amount}
+                        onChange={(e) =>
+                          updateItem(item.tempId, { amount: e.target.value })
+                        }
+                        placeholder="0"
+                        className={`${FIELD_CLASS} text-base font-extrabold ateqo-num`}
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                         النوع
                       </label>
                       <select
@@ -355,27 +357,12 @@ export function DraftReviewDrawer({
                         ))}
                       </select>
                     </div>
-
-                    <div className="min-w-0">
-                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
-                        المبلغ (ج.م)
-                      </label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={item.amount}
-                        onChange={(e) =>
-                          updateItem(item.tempId, { amount: e.target.value })
-                        }
-                        className={`${FIELD_CLASS} text-base font-bold tabular-nums`}
-                      />
-                    </div>
                   </div>
 
-                  {/* Workspace + Wallet */}
-                  <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                  {/* Row 2: Workspace + Wallet */}
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div className="min-w-0">
-                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
+                      <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                         المساحة
                       </label>
                       <select
@@ -394,7 +381,7 @@ export function DraftReviewDrawer({
                     </div>
 
                     <div className="min-w-0">
-                      <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
+                      <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                         {isTransfer ? "من محفظة" : "المحفظة"}
                       </label>
                       <select
@@ -413,10 +400,10 @@ export function DraftReviewDrawer({
                     </div>
                   </div>
 
-                  {/* To Wallet or Debt or Category */}
+                  {/* Row 3: Transfer / Debt / Category + Date */}
                   {isTransfer ? (
-                    <div>
-                      <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                         إلى محفظة
                       </label>
                       <select
@@ -435,9 +422,9 @@ export function DraftReviewDrawer({
                     </div>
                   ) : isDebt ? (
                     <div className="space-y-2.5">
-                      <div>
-                        <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
-                          اسم الشخص أو العميل أو المورد
+                      <div className="min-w-0">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+                          اسم الشخص
                         </label>
                         <input
                           type="text"
@@ -445,12 +432,12 @@ export function DraftReviewDrawer({
                           onChange={(e) =>
                             updateItem(item.tempId, { counterpartyName: e.target.value })
                           }
-                          placeholder="اسم الشخص..."
+                          placeholder="الاسم..."
                           className={FIELD_CLASS}
                         />
                       </div>
-                      <label className="flex items-center justify-between gap-2 text-[13px] font-medium text-ink-muted cursor-pointer pt-0.5">
-                        <span>يؤثر على رصيد المحفظة (سلف كاش)؟</span>
+                      <label className="flex items-center justify-between gap-2 text-[12px] font-semibold text-ink-muted cursor-pointer">
+                        <span>يؤثر على رصيد المحفظة؟</span>
                         <input
                           type="checkbox"
                           checked={item.affectsWallet}
@@ -462,9 +449,9 @@ export function DraftReviewDrawer({
                       </label>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="min-w-0">
-                        <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                           التصنيف
                         </label>
                         <select
@@ -486,7 +473,7 @@ export function DraftReviewDrawer({
                       </div>
 
                       <div className="min-w-0">
-                        <label className="block text-[12px] sm:text-[13px] font-medium text-ink-muted mb-1">
+                        <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                           التاريخ
                         </label>
                         <input
@@ -501,9 +488,9 @@ export function DraftReviewDrawer({
                     </div>
                   )}
 
-                  {/* Note */}
-                  <div>
-                    <label className="block text-[13px] font-medium text-ink-muted mb-1.5">
+                  {/* Row 4: Note */}
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-semibold text-ink-muted mb-1">
                       ملاحظة
                     </label>
                     <input
@@ -520,19 +507,19 @@ export function DraftReviewDrawer({
           )}
 
           {error && (
-            <p className="text-[13px] font-semibold text-expense bg-expense-soft rounded-xl px-3.5 py-2.5">
+            <p className="text-[12px] font-semibold text-expense bg-expense-soft rounded-xl px-3.5 py-2.5">
               {error}
             </p>
           )}
         </div>
 
-        {/* Footer CTA */}
-        <div className="p-4 border-t border-border bg-surface shrink-0 safe-bottom">
+        {/* Sticky Footer CTA (always cleanly above system bars & nav) */}
+        <div className="px-4 pt-3 pb-[max(1.25rem,var(--ateqo-safe-bottom))] border-t border-border bg-surface shrink-0">
           <button
             type="button"
             disabled={saving || items.length === 0}
             onClick={handleConfirm}
-            className="group w-full py-3.5 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.20)] active:scale-[0.99] ateqo-transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="group w-full py-3.5 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.22)] active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <AnimCheckIcon size={18} />
             <span className="tabular-nums">
@@ -545,4 +532,6 @@ export function DraftReviewDrawer({
       </div>
     </div>
   );
+
+  return createPortal(modal, document.body);
 }

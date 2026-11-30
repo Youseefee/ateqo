@@ -46,7 +46,7 @@ export function BudgetCard({
   const scopeLabel = workspace && category ? workspace.name : !workspace ? "كل المساحات" : null;
 
   return (
-    <div className={`ateqo-card ateqo-transition p-5 ${borderTint}`}>
+    <div className={`ateqo-card ateqo-transition p-5 animate-ateqo-card ${borderTint}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-[15px] font-bold text-ink">{title}</h3>

@@ -14,14 +14,13 @@ import type {
   Wallet,
   Workspace,
 } from "@shared/types";
+import { useAteqoBaseData } from "@/context/AteqoDataContext";
 import {
   computeBudgetProgress,
   computeChartSeries,
   computeDebtSummaries,
   computeRecurringStatus,
-  computeWalletBalances,
   computeWorkspaceSummary,
-  toMonthKey,
   type BudgetProgressView,
   type ChartSeriesBundle,
   type DebtOverview,
@@ -128,6 +127,7 @@ export interface UseAteqoDataOptions {
   period?: SummaryPeriod;
   month?: string;
   workspaceOverride?: string | "all";
+  includeCharts?: boolean;
 }
 
 export interface AteqoDataBundle {
@@ -155,81 +155,19 @@ export interface AteqoDataBundle {
   charts: ChartSeriesBundle;
 }
 
+const EMPTY_CHARTS: ChartSeriesBundle = {
+  byCategory: [],
+  byWorkspace: [],
+  dailyCashflow: [],
+};
+
 export function useAteqoData(options: UseAteqoDataOptions = {}): AteqoDataBundle {
-  const { ready, error } = useAteqoBootstrap();
-  const workspaces = useWorkspaces();
-  const wallets = useWallets();
-  const categories = useCategories();
-  const transactions = useTransactions();
-  const { counterparties, debts, debtSettlements } = useDebtsData();
-  const budgets = useBudgets();
-  const recurringItems = useRecurringItems();
-  const voiceQueue = useVoiceQueue();
-  const settings = useAppSettings();
+  const base = useAteqoBaseData();
+  if (!base) {
+    throw new Error("useAteqoData must be used inside AteqoDataProvider");
+  }
 
-  const rawWorkspaceId = options.workspaceOverride ?? settings.activeWorkspaceId ?? "all";
-  const activeWorkspaceId =
-    rawWorkspaceId === "all" ||
-    workspaces.length === 0 ||
-    workspaces.some((w) => w.id === rawWorkspaceId)
-      ? rawWorkspaceId
-      : "all";
-  const period = options.period ?? "month";
-  const month = options.month ?? toMonthKey();
-
-  const walletBalances = useMemo(
-    () => computeWalletBalances(wallets, transactions),
-    [wallets, transactions]
-  );
-
-  const totalWalletsBalance = useMemo(
-    () =>
-      Math.round(
-        (walletBalances.reduce((sum, wb) => sum + wb.balance, 0) + Number.EPSILON) * 100
-      ) / 100,
-    [walletBalances]
-  );
-
-  const scopedTransactions = useMemo(
-    () =>
-      activeWorkspaceId === "all"
-        ? transactions
-        : transactions.filter((t) => t.workspaceId === activeWorkspaceId),
-    [transactions, activeWorkspaceId]
-  );
-
-  const summary = useMemo(
-    () => computeWorkspaceSummary(transactions, activeWorkspaceId, period),
-    [transactions, activeWorkspaceId, period]
-  );
-
-  const debtOverview = useMemo(
-    () => computeDebtSummaries(counterparties, debts, debtSettlements, activeWorkspaceId),
-    [counterparties, debts, debtSettlements, activeWorkspaceId]
-  );
-
-  const budgetProgress = useMemo(() => {
-    const allProgress = computeBudgetProgress(budgets, transactions, month);
-    return activeWorkspaceId === "all"
-      ? allProgress
-      : allProgress.filter(
-          (bp) => bp.budget.workspaceId === "all" || bp.budget.workspaceId === activeWorkspaceId
-        );
-  }, [budgets, transactions, month, activeWorkspaceId]);
-
-  const recurringStatuses = useMemo(() => {
-    const allStatuses = computeRecurringStatus(recurringItems);
-    return activeWorkspaceId === "all"
-      ? allStatuses
-      : allStatuses.filter((rs) => rs.item.workspaceId === activeWorkspaceId);
-  }, [recurringItems, activeWorkspaceId]);
-
-  const charts = useMemo(
-    () => computeChartSeries(transactions, categories, workspaces, period, activeWorkspaceId),
-    [transactions, categories, workspaces, period, activeWorkspaceId]
-  );
-
-  return {
+  const {
     ready,
     error,
     workspaces,
@@ -238,7 +176,6 @@ export function useAteqoData(options: UseAteqoDataOptions = {}): AteqoDataBundle
     totalWalletsBalance,
     categories,
     transactions,
-    scopedTransactions,
     counterparties,
     debts,
     debtSettlements,
@@ -246,11 +183,140 @@ export function useAteqoData(options: UseAteqoDataOptions = {}): AteqoDataBundle
     recurringItems,
     voiceQueue,
     settings,
+    defaultActiveWorkspaceId,
+    defaultScopedTransactions,
+    defaultMonthSummary,
+    defaultDebtOverview,
+    defaultMonthKey,
+    defaultBudgetProgress,
+    defaultRecurringStatuses,
+  } = base;
+
+  const hasWorkspaceOverride =
+    options.workspaceOverride !== undefined &&
+    options.workspaceOverride !== defaultActiveWorkspaceId;
+
+  const activeWorkspaceId = useMemo(() => {
+    if (!hasWorkspaceOverride) return defaultActiveWorkspaceId;
+    const rawId = options.workspaceOverride!;
+    return rawId === "all" ||
+      workspaces.length === 0 ||
+      workspaces.some((w) => w.id === rawId)
+      ? rawId
+      : "all";
+  }, [hasWorkspaceOverride, options.workspaceOverride, defaultActiveWorkspaceId, workspaces]);
+
+  const period = options.period ?? "month";
+  const month = options.month ?? defaultMonthKey;
+  const includeCharts = Boolean(options.includeCharts);
+
+  const scopedTransactions = useMemo(() => {
+    if (activeWorkspaceId === defaultActiveWorkspaceId) return defaultScopedTransactions;
+    return activeWorkspaceId === "all"
+      ? transactions
+      : transactions.filter((t) => t.workspaceId === activeWorkspaceId);
+  }, [activeWorkspaceId, defaultActiveWorkspaceId, defaultScopedTransactions, transactions]);
+
+  const summary = useMemo(() => {
+    if (activeWorkspaceId === defaultActiveWorkspaceId && period === "month") {
+      return defaultMonthSummary;
+    }
+    return computeWorkspaceSummary(transactions, activeWorkspaceId, period);
+  }, [activeWorkspaceId, defaultActiveWorkspaceId, period, defaultMonthSummary, transactions]);
+
+  const debtOverview = useMemo(() => {
+    if (activeWorkspaceId === defaultActiveWorkspaceId) return defaultDebtOverview;
+    return computeDebtSummaries(counterparties, debts, debtSettlements, activeWorkspaceId);
+  }, [
     activeWorkspaceId,
-    summary,
-    debtOverview,
-    budgetProgress,
-    recurringStatuses,
-    charts,
-  };
+    defaultActiveWorkspaceId,
+    defaultDebtOverview,
+    counterparties,
+    debts,
+    debtSettlements,
+  ]);
+
+  const budgetProgress = useMemo(() => {
+    if (activeWorkspaceId === defaultActiveWorkspaceId && month === defaultMonthKey) {
+      return defaultBudgetProgress;
+    }
+    const allProgress = computeBudgetProgress(budgets, transactions, month);
+    return activeWorkspaceId === "all"
+      ? allProgress
+      : allProgress.filter(
+          (bp) => bp.budget.workspaceId === "all" || bp.budget.workspaceId === activeWorkspaceId
+        );
+  }, [
+    activeWorkspaceId,
+    defaultActiveWorkspaceId,
+    month,
+    defaultMonthKey,
+    defaultBudgetProgress,
+    budgets,
+    transactions,
+  ]);
+
+  const recurringStatuses = useMemo(() => {
+    if (activeWorkspaceId === defaultActiveWorkspaceId) return defaultRecurringStatuses;
+    const allStatuses = computeRecurringStatus(recurringItems);
+    return activeWorkspaceId === "all"
+      ? allStatuses
+      : allStatuses.filter((rs) => rs.item.workspaceId === activeWorkspaceId);
+  }, [activeWorkspaceId, defaultActiveWorkspaceId, defaultRecurringStatuses, recurringItems]);
+
+  const charts = useMemo(() => {
+    if (!includeCharts) return EMPTY_CHARTS;
+    return computeChartSeries(transactions, categories, workspaces, period, activeWorkspaceId);
+  }, [includeCharts, transactions, categories, workspaces, period, activeWorkspaceId]);
+
+  return useMemo(
+    () => ({
+      ready,
+      error,
+      workspaces,
+      wallets,
+      walletBalances,
+      totalWalletsBalance,
+      categories,
+      transactions,
+      scopedTransactions,
+      counterparties,
+      debts,
+      debtSettlements,
+      budgets,
+      recurringItems,
+      voiceQueue,
+      settings,
+      activeWorkspaceId,
+      summary,
+      debtOverview,
+      budgetProgress,
+      recurringStatuses,
+      charts,
+    }),
+    [
+      ready,
+      error,
+      workspaces,
+      wallets,
+      walletBalances,
+      totalWalletsBalance,
+      categories,
+      transactions,
+      scopedTransactions,
+      counterparties,
+      debts,
+      debtSettlements,
+      budgets,
+      recurringItems,
+      voiceQueue,
+      settings,
+      activeWorkspaceId,
+      summary,
+      debtOverview,
+      budgetProgress,
+      recurringStatuses,
+      charts,
+    ]
+  );
 }

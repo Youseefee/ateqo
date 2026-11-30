@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Moon, Sun, WifiOff } from "lucide-react";
 import type { Workspace } from "@shared/types";
 import {
-  AnimPlusIcon,
   AnimSettingsIcon,
   AteqoEmblemIcon,
 } from "@/components/ui/AnimatedIcons";
@@ -15,7 +14,7 @@ export interface TopHeaderProps {
   workspaces: Workspace[];
   activeWorkspaceId: string;
   activeTab: AteqoTab;
-  onOpenManualEntry: () => void;
+  onOpenManualEntry?: () => void;
   onOpenChat: () => void;
   onOpenSettings: () => void;
 }
@@ -24,7 +23,6 @@ export function TopHeader({
   workspaces,
   activeWorkspaceId,
   activeTab,
-  onOpenManualEntry,
   onOpenSettings,
 }: TopHeaderProps) {
   const [isOfflineFallback, setIsOfflineFallback] = useState(false);
@@ -64,7 +62,7 @@ export function TopHeader({
   const isSettingsActive = activeTab === "settings";
 
   return (
-    <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-border/80 safe-top">
+    <header className="sticky top-0 z-30 bg-canvas/98 border-b border-border/80 safe-top">
       <div className="max-w-2xl mx-auto px-3.5 sm:px-4 pb-2.5">
         {/* Clean Brand & Actions Row (zero truncation on any phone width) */}
         <div className="flex items-center justify-between gap-2 mb-2">
@@ -93,20 +91,10 @@ export function TopHeader({
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي"}
-              title={isDark ? "الوضع النهاري" : "الوضع الليلي (دارك مود)"}
+              title={isDark ? "الوضع النهاري" : "الوضع الليلي"}
               className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-accent hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
             >
               {isDark ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px]" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenManualEntry}
-              aria-label="إضافة معاملة يدوية"
-              title="تسجيل يدوي"
-              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
-            >
-              <AnimPlusIcon size={18} className="w-[18px] h-[18px]" />
             </button>
 
             <button

@@ -26,23 +26,21 @@ export function ensureDatabaseSeeded(): Promise<void> {
 
       await db.transaction(
         "rw",
-        db.workspaces,
-        db.wallets,
-        db.categories,
-        db.settings,
+        [db.workspaces, db.wallets, db.categories, db.transactions, db.settings],
         async () => {
           if (wsCount === 0) {
             await db.workspaces.bulkPut(DEFAULT_WORKSPACES);
           } else {
-            // Non-destructive upgrade: ensure capital project flag on ws-shop and add ws-car if missing
-            const existingShop = await db.workspaces.get("ws-shop");
-            if (existingShop && existingShop.isCapitalProject === undefined) {
-              await db.workspaces.update("ws-shop", { isCapitalProject: true });
-            }
+            // Non-destructive upgrade: keep workspace bar clean by archiving unused ws-car
             const existingCar = await db.workspaces.get("ws-car");
-            if (!existingCar) {
-              const carDef = DEFAULT_WORKSPACES.find((w) => w.id === "ws-car");
-              if (carDef) await db.workspaces.put(carDef);
+            if (existingCar && !existingCar.archived) {
+              const carTxCount = await db.transactions.where("workspaceId").equals("ws-car").count();
+              if (carTxCount === 0) {
+                await db.workspaces.update("ws-car", { archived: true });
+                if (settings?.activeWorkspaceId === "ws-car") {
+                  await db.settings.update("singleton", { activeWorkspaceId: "all" });
+                }
+              }
             }
           }
           if (walCount === 0) {

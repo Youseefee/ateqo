@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertTriangle,
-  Headphones,
-  Loader2,
-  MessageSquareText,
-  Radio,
+  Camera,
+  ImagePlus,
+  Maximize2,
   RotateCcw,
+  ScanLine,
   Send,
   Square,
   UserRound,
-  Volume2,
   WifiOff,
   X,
 } from "lucide-react";
@@ -20,17 +19,23 @@ import type {
   AIChatSummaryCard,
   AIParseContextPayload,
 } from "@shared/types";
-import { AteqoLiveVoicePanel } from "@/components/chat/AteqoLiveVoicePanel";
 import {
   AnimChatSparkIcon,
   AnimCheckIcon,
   AnimMicIcon,
   AnimTrashIcon,
+  AteqoEmblemIcon,
 } from "@/components/ui/AnimatedIcons";
 import { toLocalDateISO, toMonthKey } from "@/db/calculations";
 import { ateqoRepo } from "@/db/repository";
+import { enqueueVoiceBlob } from "@/db/voiceQueue";
 import { useAteqoData } from "@/hooks/useAteqoData";
-import { chatWithAI, parseVoiceWithAI } from "@/services/aiClient";
+import {
+  AIClientError,
+  chatWithAI,
+  parseReceiptWithAI,
+  parseVoiceWithAI,
+} from "@/services/aiClient";
 import {
   AudioRecorder,
   AudioRecorderError,
@@ -38,13 +43,15 @@ import {
 } from "@/services/audioRecorder";
 import { buildAIChatSnapshot } from "@/utils/chatSnapshot";
 import { formatCurrency, formatRelativeDate, formatTime } from "@/utils/format";
-
-export type AteqoDrawerMode = "chat" | "live";
+import { compressReceiptImage } from "@/utils/imageCompress";
 
 export interface AteqoChatDrawerProps {
   open: boolean;
-  initialMode?: AteqoDrawerMode;
   embedded?: boolean;
+  inline?: boolean;
+  autoStartVoiceId?: number;
+  initialTextTrigger?: { id: number; text: string } | null;
+  onExpand?: () => void;
   onClose: () => void;
   onNotify: (msg: string, undoAction?: () => Promise<void>) => void;
 }
@@ -89,12 +96,10 @@ const STORAGE_KEY = "ateqo_chatbot_history_v1";
 const MAX_STORED_TURNS = 40;
 
 const QUICK_SUGGESTIONS = [
-  "اديني نصيحة مالية يا ناصح أمين",
   "ملخص النهارده",
-  "إيه الجمعيات اللي معادها قرب؟",
-  "صرفت كام الشهر ده في المحل؟",
+  "صرفت كام الشهر ده؟",
   "مين عليه فلوس ليا؟",
-  "احذف آخر معاملة",
+  "إيه الجمعيات القريبة؟",
 ];
 
 function normalizeArabic(text: string): string {
@@ -135,8 +140,11 @@ function formatRecDuration(ms: number): string {
 
 export function AteqoChatDrawer({
   open,
-  initialMode = "chat",
   embedded = false,
+  inline = false,
+  autoStartVoiceId = 0,
+  initialTextTrigger = null,
+  onExpand,
   onClose,
   onNotify,
 }: AteqoChatDrawerProps) {
@@ -153,70 +161,37 @@ export function AteqoChatDrawer({
     activeWorkspaceId,
   } = data;
 
-  const [drawerMode, setDrawerMode] = useState<AteqoDrawerMode>(initialMode);
-  const [liveActive, setLiveActive] = useState(false);
   const [bubbles, setBubbles] = useState<ChatBubble[]>(() => loadStoredBubbles());
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [receiptPickerOpen, setReceiptPickerOpen] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState("");
   const [bars, setBars] = useState<number[]>([]);
   const [durationMs, setDurationMs] = useState(0);
 
   const recorderRef = useRef<AudioRecorder | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (open) {
-      setDrawerMode(initialMode);
-    } else {
-      setLiveActive(false);
-    }
-  }, [open, initialMode]);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const lastVoiceIdRef = useRef<number>(0);
+  const lastTextIdRef = useRef<number>(0);
 
   useEffect(() => {
     saveStoredBubbles(bubbles);
   }, [bubbles]);
 
   useEffect(() => {
-    if (open && drawerMode === "chat") {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (open && (!inline || bubbles.length > 0)) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [open, drawerMode, bubbles.length, sending]);
+  }, [open, inline, bubbles.length, sending]);
 
   useEffect(() => {
     return () => {
       recorderRef.current?.cancel();
     };
   }, []);
-
-  const handleSyncLiveTurn = useCallback(
-    (turn: {
-      role: "user" | "assistant";
-      text: string;
-      summaryCard?: AIChatSummaryCard;
-      actionSummary?: string;
-      undoTxIds?: string[];
-    }) => {
-      const nextBubble: ChatBubble = {
-        id: `live-sync-${turn.role}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        role: turn.role,
-        text: turn.text,
-        createdAt: new Date().toISOString(),
-        mode: turn.role === "assistant" ? "live" : undefined,
-        ...(turn.summaryCard ? { summaryCard: turn.summaryCard } : {}),
-        ...(turn.actionSummary
-          ? {
-              actionStatus: "applied" as const,
-              actionSummary: turn.actionSummary,
-              undoTxIds: turn.undoTxIds,
-            }
-          : {}),
-      };
-      setBubbles((prev) => [...prev, nextBubble]);
-    },
-    []
-  );
 
   const workspaceMap = useMemo(() => new Map(workspaces.map((w) => [w.id, w])), [workspaces]);
   const walletMap = useMemo(() => new Map(wallets.map((w) => [w.id, w])), [wallets]);
@@ -553,7 +528,8 @@ export function AteqoChatDrawer({
         const res: AIChatResponse = await chatWithAI(text, history, snapshot);
 
         const hasDestructive = res.operations.some((op) => DESTRUCTIVE_KINDS.has(op.kind));
-        const needsConfirm = res.requiresConfirmation || hasDestructive;
+        const needsConfirm =
+          res.requiresConfirmation || hasDestructive || res.operations.length > 0;
 
         let actionStatus: BubbleActionStatus = "none";
         let actionSummary: string | undefined;
@@ -700,6 +676,19 @@ export function AteqoChatDrawer({
     }
   };
 
+  const buildParseContext = useCallback((): AIParseContextPayload => {
+    return {
+      activeWorkspaceId,
+      activeWorkspaceName:
+        workspaces.find((w) => w.id === activeWorkspaceId)?.name ?? "الكل",
+      workspaces: workspaces.map((w) => ({ id: w.id, name: w.name, slug: w.slug })),
+      wallets: wallets.map((w) => ({ id: w.id, name: w.name, type: w.type })),
+      categories: categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind })),
+      clientNowISO: new Date().toISOString(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
+  }, [activeWorkspaceId, workspaces, wallets, categories]);
+
   const handleVoiceResult = useCallback(
     async (result: RecordingResult) => {
       const live = result.liveTranscript?.trim();
@@ -708,45 +697,130 @@ export function AteqoChatDrawer({
         return;
       }
 
-      // Fallback when browser doesn't support live Web Speech API transcript
       setSending(true);
       try {
-        const ctx: AIParseContextPayload = {
-          activeWorkspaceId,
-          activeWorkspaceName:
-            workspaces.find((w) => w.id === activeWorkspaceId)?.name ?? "الكل",
-          workspaces: workspaces.map((w) => ({ id: w.id, name: w.name, slug: w.slug })),
-          wallets: wallets.map((w) => ({ id: w.id, name: w.name, type: w.type })),
-          categories: categories.map((c) => ({ id: c.id, name: c.name, kind: c.kind })),
-          clientNowISO: new Date().toISOString(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        };
-        const parsed = await parseVoiceWithAI(result.blob, ctx);
+        const parsed = await parseVoiceWithAI(result.blob, buildParseContext());
         setSending(false);
         if (parsed.transcript?.trim()) {
           await sendMessage(parsed.transcript.trim());
         } else {
-          onNotify("مسمعتش كلام واضح، جرب تتكلم تاني أو اكتب رسالتك.");
+          onNotify("مسمعتش كلام واضح، جرب تتكلم تاني.");
         }
       } catch (err) {
         setSending(false);
-        onNotify(
-          err instanceof Error
-            ? err.message
-            : "تعذر فهم الصوت في المتصفح ده، جرب الكتابة."
-        );
+        const isNet =
+          !navigator.onLine ||
+          (err instanceof AIClientError &&
+            (err.code === "NETWORK" || err.code === "TIMEOUT"));
+        if (isNet) {
+          await enqueueVoiceBlob({
+            audioBlob: result.blob,
+            mimeType: result.mimeType,
+            durationMs: result.durationMs,
+            workspaceId: activeWorkspaceId,
+          });
+          onNotify("مفيش نت، اتحفظ التسجيل وهيتبعت أول ما النت يرجع.");
+        } else {
+          onNotify(
+            err instanceof Error ? err.message : "تعذر فهم الصوت، جرب تاني."
+          );
+        }
       }
     },
-    [activeWorkspaceId, workspaces, wallets, categories, sendMessage, onNotify]
+    [activeWorkspaceId, buildParseContext, sendMessage, onNotify]
   );
 
-  const startVoiceRecording = async () => {
+  const handleReceiptPick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || sending || isRecording) return;
+    setReceiptPickerOpen(false);
+
+    if (!navigator.onLine) {
+      onNotify("محتاج نت عشان بوت عتيقو يقرأ الفاتورة.");
+      return;
+    }
+
+    const userBubble: ChatBubble = {
+      id: `u-receipt-${Date.now()}`,
+      role: "user",
+      text: "فاتورة ممسوحة بالكاميرا",
+      createdAt: new Date().toISOString(),
+    };
+    setBubbles((prev) => [...prev, userBubble]);
+    setSending(true);
+
+    try {
+      const compressed = await compressReceiptImage(file, {
+        maxDimension: 1600,
+        quality: 0.84,
+      });
+      const parsed = await parseReceiptWithAI(compressed, buildParseContext());
+
+      if (parsed.drafts.length === 0) {
+        setBubbles((prev) => [
+          ...prev,
+          {
+            id: `a-receipt-${Date.now()}`,
+            role: "assistant",
+            text: parsed.assistantReply || "مقدرتش أطلع مبلغ واضح من الفاتورة.",
+            createdAt: new Date().toISOString(),
+            mode: parsed.mode,
+          },
+        ]);
+        return;
+      }
+
+      const fallbackWs =
+        activeWorkspaceId !== "all" ? activeWorkspaceId : workspaces[0]?.id || "ws-personal";
+      const fallbackWal = settings.defaultWalletId || wallets[0]?.id || "wal-cash";
+      const res = await ateqoRepo.addDraftTransactions(parsed.drafts, {
+        fallbackWorkspaceId: fallbackWs,
+        fallbackWalletId: fallbackWal,
+        source: "receipt",
+        transcript: parsed.transcript,
+      });
+
+      setBubbles((prev) => [
+        ...prev,
+        {
+          id: `a-receipt-${Date.now()}`,
+          role: "assistant",
+          text: parsed.assistantReply || `تم تسجيل الفاتورة (${parsed.transcript}).`,
+          createdAt: new Date().toISOString(),
+          mode: parsed.mode,
+          actionStatus: "applied",
+          actionSummary: `تمت إضافة ${res.transactions.length} معاملة`,
+          undoTxIds: res.createdIds,
+        },
+      ]);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "تعذر قراءة الفاتورة، جرب تاني.";
+      setBubbles((prev) => [
+        ...prev,
+        {
+          id: `err-receipt-${Date.now()}`,
+          role: "assistant",
+          text: msg,
+          createdAt: new Date().toISOString(),
+          mode: "fallback",
+          actionStatus: "failed",
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const startVoiceRecording = useCallback(async () => {
     if (isRecording || sending) return;
+    setReceiptPickerOpen(false);
     setLiveTranscript("");
     setDurationMs(0);
 
     const recorder = new AudioRecorder({
       barCount: 18,
+      autoStopOnSilenceMs: 2400,
       onAmplitude: (next) => setBars(next),
       onDuration: (ms) => setDurationMs(ms),
       onLiveTranscript: (txt) => setLiveTranscript(txt),
@@ -775,7 +849,26 @@ export function AteqoChatDrawer({
           : "تعذر تشغيل المايكروفون.";
       onNotify(msg);
     }
-  };
+  }, [isRecording, sending, handleVoiceResult, onNotify]);
+
+  useEffect(() => {
+    if (open && autoStartVoiceId > 0 && autoStartVoiceId !== lastVoiceIdRef.current) {
+      lastVoiceIdRef.current = autoStartVoiceId;
+      void startVoiceRecording();
+    }
+  }, [open, autoStartVoiceId, startVoiceRecording]);
+
+  useEffect(() => {
+    if (
+      open &&
+      initialTextTrigger &&
+      initialTextTrigger.id !== lastTextIdRef.current &&
+      initialTextTrigger.text.trim()
+    ) {
+      lastTextIdRef.current = initialTextTrigger.id;
+      void sendMessage(initialTextTrigger.text);
+    }
+  }, [open, initialTextTrigger, sendMessage]);
 
   const stopVoiceRecording = async () => {
     if (!recorderRef.current) return;
@@ -813,162 +906,153 @@ export function AteqoChatDrawer({
 
   if (!open) return null;
 
+  const isInlineOrEmbedded = inline || embedded;
+  const showMessagesFeed = !inline || bubbles.length > 0 || sending;
+
   const panelContent = (
     <div
-      role={embedded ? "region" : "dialog"}
-      aria-modal={embedded ? undefined : true}
-      aria-label="مساعد عتيقو الذكي"
-      onClick={embedded ? undefined : (e) => e.stopPropagation()}
+      role={isInlineOrEmbedded ? "region" : "dialog"}
+      aria-modal={isInlineOrEmbedded ? undefined : true}
+      aria-label="بوت عتيقو"
+      onClick={isInlineOrEmbedded ? undefined : (e) => e.stopPropagation()}
       className={
-        embedded
-          ? "w-full h-[calc(100dvh-13.25rem-var(--ateqo-safe-top)-var(--ateqo-safe-bottom))] min-h-[360px] rounded-3xl bg-surface border border-border shadow-[0_6px_28px_rgba(26,25,22,0.06)] flex flex-col overflow-hidden"
-          : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
+        inline
+          ? "w-full rounded-[24px] bg-surface border border-border-strong/70 shadow-[0_10px_30px_rgba(22,66,60,0.09)] flex flex-col overflow-hidden animate-ateqo-card"
+          : embedded
+            ? "w-full h-[calc(100dvh-12.5rem-var(--ateqo-safe-top)-var(--ateqo-safe-bottom))] min-h-[380px] rounded-[26px] bg-surface border border-border-strong/70 shadow-[0_10px_32px_rgba(22,66,60,0.09)] flex flex-col overflow-hidden animate-ateqo-card"
+            : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
       }
     >
-      {/* Header */}
-      <div className="px-4 py-3.5 bg-surface border-b border-border space-y-3 shrink-0">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-brand text-[#FAF9F5] flex items-center justify-center shrink-0">
-              {drawerMode === "live" ? (
-                <Headphones className="w-5 h-5" />
-              ) : (
-                <AnimChatSparkIcon active size={20} />
-              )}
+      {/* Branded Gradient Header */}
+      <div className="relative overflow-hidden px-4 py-3.5 bg-gradient-to-l from-[#16423C] via-[#14584B] to-[#1A6E5A] text-[#FAF9F5] shrink-0">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 360 90"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
+        >
+          <circle cx="36" cy="18" r="54" fill="#FFFFFF" />
+          <circle cx="320" cy="82" r="64" fill="#FFFFFF" fillOpacity="0.55" />
+        </svg>
+
+        <div className="relative flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/16 text-[#FAF9F5] ring-1 ring-white/20">
+              <AteqoEmblemIcon size={21} className="w-[21px] h-[21px]" />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#34D399] ring-2 ring-[#16423C]"
+              />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-bold text-ink truncate">مساعد عتيقو</h2>
-              <p className="text-[13px] text-ink-muted truncate">
-                {drawerMode === "live"
-                  ? "محادثة صوتية مباشرة بالعامية المصرية (Gemini 3.8 Live)"
-                  : "اسأل عن أي يوم أو مصروف، أو أضف واحذف بالكلام"}
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-[16px] font-extrabold text-white leading-tight truncate">
+                  بوت عتيقو
+                </h2>
+                <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-bold text-[#86EFAC] shrink-0">
+                  ذكي
+                </span>
+              </div>
+              <p className="text-[11px] sm:text-[12px] text-[#FAF9F5]/80 truncate mt-0.5">
+                سجّل مصاريفك واسأل بالصوت والكتابة والفواتير
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {drawerMode === "chat" && bubbles.length > 0 && (
+            {inline && onExpand && (
+              <button
+                type="button"
+                onClick={onExpand}
+                title="توسيع المحادثة"
+                aria-label="توسيع المحادثة"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition active:scale-95 cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {bubbles.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearHistory}
                 title="مسح المحادثة"
-                className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold bg-surface-muted hover:bg-expense-soft text-ink-muted hover:text-expense ateqo-transition cursor-pointer"
+                aria-label="مسح المحادثة"
+                className="flex h-8 px-2.5 items-center gap-1 rounded-xl text-[12px] font-bold bg-white/15 hover:bg-expense/80 text-white ateqo-transition active:scale-95 cursor-pointer"
               >
-                <AnimTrashIcon size={15} />
+                <AnimTrashIcon size={14} />
                 <span className="hidden sm:inline">مسح</span>
               </button>
             )}
-            {!embedded && (
+            {!isInlineOrEmbedded && (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="إغلاق"
-                className="p-2 rounded-xl bg-surface-muted hover:bg-border/60 text-ink-muted hover:text-ink ateqo-transition cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
+      </div>
 
-          {/* Mode Switcher: Text Chat vs Gemini 3.8 Live Voice */}
-          <div
-            role="tablist"
-            aria-label="وضع المحادثة"
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-muted"
+      {/* Quick Suggestion Chips */}
+      <div className="px-3.5 py-2.5 bg-canvas/85 border-b border-border/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        {QUICK_SUGGESTIONS.map((q) => (
+          <button
+            key={q}
+            type="button"
+            disabled={sending}
+            onClick={() => sendMessage(q)}
+            className="px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap bg-surface hover:bg-brand-soft text-ink-muted hover:text-brand border border-border hover:border-brand/35 shadow-[0_1px_3px_rgba(26,25,22,0.04)] ateqo-transition active:scale-95 cursor-pointer shrink-0 disabled:opacity-50"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={drawerMode === "chat"}
-              onClick={() => setDrawerMode("chat")}
-              className={`py-2 px-3 rounded-lg text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 ateqo-transition cursor-pointer ${
-                drawerMode === "chat"
-                  ? "bg-surface text-ink shadow-xs"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <MessageSquareText className="w-4 h-4" />
-              <span>شات كتابي</span>
-            </button>
+            {q}
+          </button>
+        ))}
+      </div>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={drawerMode === "live"}
-              onClick={() => {
-                cancelVoiceRecording();
-                setDrawerMode("live");
-              }}
-              className={`py-2 px-3 rounded-lg text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 ateqo-transition cursor-pointer ${
-                drawerMode === "live"
-                  ? "bg-brand text-[#FAF9F5] shadow-xs"
-                  : "text-ink-muted hover:text-brand"
-              }`}
-            >
-              {liveActive ? (
-                <span className="w-2 h-2 rounded-full bg-[#86EFAC] animate-pulse" />
-              ) : (
-                <Radio className="w-4 h-4" />
-              )}
-              <span>رد صوتي مباشر (Live)</span>
-            </button>
-          </div>
-        </div>
-
-        {drawerMode === "live" ? (
-          <AteqoLiveVoicePanel
-            data={data}
-            onNotify={onNotify}
-            onSyncTurnToChat={handleSyncLiveTurn}
-            onActiveChange={setLiveActive}
-          />
-        ) : (
-          <>
-            {/* Quick Suggestion Row */}
-            <div className="px-4 py-2.5 bg-canvas border-b border-border flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-              {QUICK_SUGGESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  disabled={sending}
-                  onClick={() => sendMessage(q)}
-                  className="px-3 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap bg-surface hover:bg-brand-soft/65 text-ink-muted hover:text-brand border border-border hover:border-brand/30 ateqo-transition cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  {q}
-                </button>
-              ))}
+      {/* Messages Feed */}
+      {showMessagesFeed && (
+        <div
+          className={`overflow-y-auto p-3.5 sm:p-4 space-y-3.5 bg-canvas ${
+            inline ? "max-h-[340px]" : "flex-1 min-h-0"
+          }`}
+        >
+          {!inline && bubbles.length === 0 && (
+            <div className="py-10 px-4 text-center space-y-3.5 animate-ateqo-fade-up">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shadow-[0_8px_22px_rgba(22,66,60,0.24)]">
+                <AteqoEmblemIcon size={28} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base sm:text-lg font-extrabold text-ink">
+                  أهلاً بيك في بوت عتيقو
+                </h3>
+                <p className="text-[13px] text-ink-muted max-w-xs mx-auto">
+                  دوس على المايك وقول مصاريفك، صوّر فاتورة، أو اسأل عن أي حساب.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={startVoiceRecording}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-[13px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.24)] ateqo-transition active:scale-[0.98] cursor-pointer"
+              >
+                <AnimMicIcon size={17} />
+                <span>سجّل بصوتك الآن</span>
+              </button>
             </div>
-
-            {/* Messages Feed */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-canvas">
-              {bubbles.length === 0 && (
-                <div className="py-10 px-4 text-center space-y-3.5">
-                  <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-soft text-brand flex items-center justify-center">
-                    <AnimChatSparkIcon active size={26} />
-                  </div>
-                  <h3 className="text-lg font-bold text-ink">أهلاً بيك في مساعد عتيقو</h3>
-                  <p className="text-sm text-ink-muted max-w-sm mx-auto leading-relaxed">
-                    اسألني عن مصاريف النهارده أو امبارح، الديون اللي ليك أو عليك، أو اطلب مني أضيف معاملة أو أحذف غلطة بالكتابة أو بالصوت.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerMode("live")}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_6px_16px_rgba(22,66,60,0.2)] ateqo-transition active:scale-[0.98] cursor-pointer"
-                  >
-                    <Headphones className="w-4 h-4" />
-                    <span>جرّب المحادثة الصوتية المباشرة (Gemini 3.8 Live)</span>
-                  </button>
-                </div>
-              )}
+          )}
 
           {bubbles.map((bubble) => {
             if (bubble.role === "user") {
               return (
-                <div key={bubble.id} className="flex justify-start">
-                  <div className="max-w-[85%] px-4 py-3 rounded-2xl rounded-tr-sm bg-brand text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.16)] space-y-1">
-                    <p className="text-[15px] font-medium leading-relaxed">{bubble.text}</p>
-                    <p className="text-[13px] text-[#FAF9F5]/70 tabular-nums">
+                <div key={bubble.id} className="flex justify-start animate-ateqo-fade-up">
+                  <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#16423C] to-[#147A5E] text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.18)] space-y-1">
+                    <p className="text-[14px] sm:text-[15px] font-medium leading-relaxed">
+                      {bubble.text}
+                    </p>
+                    <p className="text-[11px] text-[#FAF9F5]/70 tabular-nums">
                       {formatTime(bubble.createdAt)}
                     </p>
                   </div>
@@ -978,6 +1062,10 @@ export function AteqoChatDrawer({
 
             const pendingOps =
               bubble.actionStatus === "pending_confirm" ? bubble.operations ?? [] : [];
+            const addTxOps = pendingOps.filter((o) => o.kind === "add_transactions");
+            const addRecurringOps = pendingOps.filter((o) => o.kind === "add_recurring");
+            const addBudgetOps = pendingOps.filter((o) => o.kind === "add_budget");
+            const settleDebtOps = pendingOps.filter((o) => o.kind === "settle_debt");
             const deleteTxOp = pendingOps.find((o) => o.kind === "delete_transactions");
             const deleteDebtOp = pendingOps.find((o) => o.kind === "delete_debt");
             const deleteBudgetOps = pendingOps.filter((o) => o.kind === "delete_budget");
@@ -987,67 +1075,64 @@ export function AteqoChatDrawer({
             const hasAnyDeleteOp = pendingOps.some((o) => DESTRUCTIVE_KINDS.has(o.kind));
 
             return (
-              <div key={bubble.id} className="flex justify-end">
-                <div className="max-w-[92%] w-full sm:w-auto sm:min-w-[280px] p-4 rounded-2xl rounded-tl-sm bg-surface border border-border shadow-[0_2px_10px_rgba(26,25,22,0.04)] space-y-3">
+              <div key={bubble.id} className="flex justify-end animate-ateqo-fade-up">
+                <div className="max-w-[92%] w-full sm:w-auto sm:min-w-[270px] p-3.5 rounded-2xl rounded-tl-sm bg-surface border border-border/90 shadow-[0_4px_16px_rgba(26,25,22,0.05)] space-y-2.5">
                   {/* Top Metadata */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand">
-                      {bubble.mode === "live" ? (
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brand">
+                      {bubble.mode === "gemini" || bubble.mode === "live" ? (
                         <>
-                          <Volume2 className="w-3.5 h-3.5" />
-                          <span>مساعد عتيقو (رد صوتي Live)</span>
-                        </>
-                      ) : bubble.mode === "gemini" ? (
-                        <>
-                          <AnimChatSparkIcon size={14} />
-                          <span>مساعد عتيقو</span>
+                          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-soft text-brand">
+                            <AnimChatSparkIcon size={12} />
+                          </span>
+                          <span>بوت عتيقو</span>
                         </>
                       ) : (
                         <>
                           <WifiOff className="w-3.5 h-3.5 text-accent" />
-                          <span className="text-accent">مساعد محلي</span>
+                          <span className="text-accent">وضع محلي</span>
                         </>
                       )}
                     </span>
-                    <span className="text-[13px] text-ink-subtle tabular-nums">
+                    <span className="text-[11px] text-ink-subtle tabular-nums">
                       {formatTime(bubble.createdAt)}
                     </span>
                   </div>
 
                   {/* Reply */}
-                  <p className="text-[15px] text-ink leading-relaxed whitespace-pre-line">
+                  <p className="text-[14px] sm:text-[15px] text-ink leading-relaxed whitespace-pre-line">
                     {bubble.text}
                   </p>
 
                   {/* Optional Summary Section */}
                   {bubble.summaryCard && (
-                    <div className="p-3.5 rounded-xl bg-surface-muted/70 space-y-3">
+                    <div className="p-3 rounded-2xl bg-canvas border border-border/80 space-y-2.5">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-sm font-bold text-ink">
+                        <p className="text-[13px] font-bold text-ink">
                           {bubble.summaryCard.title}
                         </p>
-                        <span className="text-[13px] font-semibold text-brand shrink-0">
+                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand shrink-0">
                           {bubble.summaryCard.periodLabel}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border/80 text-center">
-                        <div className="px-1.5">
-                          <p className="text-[13px] text-ink-muted">إيرادات</p>
-                          <p className="text-base sm:text-lg font-extrabold text-income ateqo-num mt-0.5">
+                      <div className="grid grid-cols-3 gap-1.5 text-center">
+                        <div className="rounded-xl bg-income-soft/75 px-1.5 py-2">
+                          <p className="text-[11px] font-semibold text-income/85">إيرادات</p>
+                          <p className="text-[14px] sm:text-base font-extrabold text-income ateqo-num mt-0.5 truncate">
                             {formatCurrency(bubble.summaryCard.income)}
                           </p>
                         </div>
-                        <div className="px-1.5">
-                          <p className="text-[13px] text-ink-muted">مصروفات</p>
-                          <p className="text-base sm:text-lg font-extrabold text-expense ateqo-num mt-0.5">
+                        <div className="rounded-xl bg-expense-soft/75 px-1.5 py-2">
+                          <p className="text-[11px] font-semibold text-expense/85">مصروفات</p>
+                          <p className="text-[14px] sm:text-base font-extrabold text-expense ateqo-num mt-0.5 truncate">
                             {formatCurrency(bubble.summaryCard.expense)}
                           </p>
                         </div>
-                        <div className="px-1.5">
-                          <p className="text-[13px] text-ink-muted">الصافي</p>
+                        <div className="rounded-xl bg-brand-soft/75 px-1.5 py-2">
+                          <p className="text-[11px] font-semibold text-brand/85">الصافي</p>
                           <p
-                            className={`text-base sm:text-lg font-extrabold ateqo-num mt-0.5 ${
+                            className={`text-[14px] sm:text-base font-extrabold ateqo-num mt-0.5 truncate ${
                               bubble.summaryCard.net < 0 ? "text-expense" : "text-brand"
                             }`}
                           >
@@ -1059,13 +1144,13 @@ export function AteqoChatDrawer({
                       </div>
 
                       {bubble.summaryCard.highlights.length > 0 && (
-                        <ul className="space-y-1.5 pt-2.5 border-t border-border/80">
+                        <ul className="space-y-1 pt-2 border-t border-border/70">
                           {bubble.summaryCard.highlights.map((h, i) => (
                             <li
                               key={i}
-                              className="text-[13px] text-ink-muted flex items-start gap-2"
+                              className="text-[12px] text-ink-muted flex items-start gap-2"
                             >
-                              <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-2" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-1.5" />
                               <span>{h}</span>
                             </li>
                           ))}
@@ -1076,9 +1161,9 @@ export function AteqoChatDrawer({
 
                   {/* Applied + Undo */}
                   {bubble.actionStatus === "applied" && (
-                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border">
-                      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-income">
-                        <AnimCheckIcon active size={16} />
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/80">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-income-soft px-2.5 py-1 text-[12px] font-bold text-income">
+                        <AnimCheckIcon active size={14} />
                         <span>{bubble.actionSummary || "تم التنفيذ"}</span>
                       </span>
 
@@ -1090,7 +1175,7 @@ export function AteqoChatDrawer({
                         <button
                           type="button"
                           onClick={() => handleUndoBubble(bubble)}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-[13px] font-semibold bg-accent-soft hover:bg-accent/20 text-accent ateqo-transition cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[12px] font-bold bg-accent-soft hover:bg-accent/20 text-accent ateqo-transition active:scale-95 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>تراجع</span>
@@ -1099,13 +1184,117 @@ export function AteqoChatDrawer({
                     </div>
                   )}
 
-                  {/* Pending Confirmation (Destructive or Confirmable) */}
+                  {/* Pending Confirmation (Review before saving / deleting) */}
                   {bubble.actionStatus === "pending_confirm" && (
-                    <div className="p-3.5 rounded-xl bg-expense-soft/75 space-y-3">
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-expense">
-                        <AlertTriangle className="w-4 h-4 shrink-0" />
-                        <span>تأكيد قبل التنفيذ</span>
+                    <div
+                      className={`p-3 rounded-xl space-y-2.5 border ${
+                        hasAnyDeleteOp
+                          ? "bg-expense-soft/75 border-expense/20"
+                          : "bg-brand-soft/65 border-brand/20"
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center gap-1.5 text-[13px] font-bold ${
+                          hasAnyDeleteOp ? "text-expense" : "text-brand"
+                        }`}
+                      >
+                        {hasAnyDeleteOp ? (
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <AnimCheckIcon size={16} className="shrink-0" />
+                        )}
+                        <span>
+                          {hasAnyDeleteOp ? "تأكيد قبل الحذف" : "مراجعة الطلب قبل التسجيل"}
+                        </span>
                       </div>
+
+                      {addTxOps.map((op, opIdx) =>
+                        op.kind === "add_transactions" ? (
+                          <div key={`add-tx-${opIdx}`} className="space-y-1.5">
+                            {op.drafts.map((d) => {
+                              const typeLabel =
+                                d.type === "income"
+                                  ? "إيراد"
+                                  : d.type === "transfer"
+                                    ? "تحويل"
+                                    : d.type === "debt_receivable"
+                                      ? "آجل ليك"
+                                      : d.type === "debt_payable"
+                                        ? "دين عليك"
+                                        : "مصروف";
+                              const isIncome = d.type === "income" || d.type === "debt_settlement_in";
+                              return (
+                                <div
+                                  key={d.tempId}
+                                  className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-ink truncate">
+                                      {d.note || d.categoryName || typeLabel}
+                                    </p>
+                                    <p className="text-[11px] text-ink-muted truncate">
+                                      {typeLabel} · {d.categoryName} · {d.workspaceHint} · {d.walletHint}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`font-extrabold tabular-nums shrink-0 ${
+                                      isIncome ? "text-income" : "text-expense"
+                                    }`}
+                                  >
+                                    {formatCurrency(d.amount)}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : null
+                      )}
+
+                      {addRecurringOps.map((op, i) =>
+                        op.kind === "add_recurring" ? (
+                          <div
+                            key={`add-rec-${i}`}
+                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
+                          >
+                            <span className="font-bold text-ink truncate">التزام: {op.title}</span>
+                            <span className="font-extrabold tabular-nums text-brand shrink-0">
+                              {formatCurrency(op.amount)}
+                            </span>
+                          </div>
+                        ) : null
+                      )}
+
+                      {addBudgetOps.map((op, i) =>
+                        op.kind === "add_budget" ? (
+                          <div
+                            key={`add-bud-${i}`}
+                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
+                          >
+                            <span className="font-bold text-ink truncate">
+                              ميزانية {op.categoryName || op.workspaceHint}
+                            </span>
+                            <span className="font-extrabold tabular-nums text-brand shrink-0">
+                              {formatCurrency(op.limitAmount)}
+                            </span>
+                          </div>
+                        ) : null
+                      )}
+
+                      {settleDebtOps.map((op, i) =>
+                        op.kind === "settle_debt" ? (
+                          <div
+                            key={`settle-${i}`}
+                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
+                          >
+                            <span className="font-bold text-ink truncate">
+                              سداد دين: {debtMap.get(op.debtId)?.counterpartyName ?? "دين"}
+                            </span>
+                            <span className="font-extrabold tabular-nums text-income shrink-0">
+                              {formatCurrency(op.amount)}
+                            </span>
+                          </div>
+                        ) : null
+                      )}
 
                       {deleteTxOp && deleteTxOp.kind === "delete_transactions" && (
                         <div className="space-y-1.5">
@@ -1113,7 +1302,7 @@ export function AteqoChatDrawer({
                             const tx = txMap.get(id);
                             if (!tx) {
                               return (
-                                <p key={id} className="text-[13px] text-ink-muted">
+                                <p key={id} className="text-[12px] text-ink-muted">
                                   معاملة ({id})
                                 </p>
                               );
@@ -1121,13 +1310,13 @@ export function AteqoChatDrawer({
                             return (
                               <div
                                 key={id}
-                                className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]"
+                                className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
                               >
                                 <div className="min-w-0">
                                   <p className="font-semibold text-ink truncate">
                                     {tx.note || tx.categoryName || "معاملة"}
                                   </p>
-                                  <p className="text-[13px] text-ink-muted">
+                                  <p className="text-[11px] text-ink-muted">
                                     {walletMap.get(tx.walletId)?.name ?? "محفظة"} ·{" "}
                                     {formatRelativeDate(tx.occurredAt)}
                                   </p>
@@ -1142,7 +1331,7 @@ export function AteqoChatDrawer({
                       )}
 
                       {deleteDebtOp && deleteDebtOp.kind === "delete_debt" && (
-                        <div className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]">
+                        <div className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <UserRound className="w-4 h-4 text-accent shrink-0" />
                             <span className="font-semibold text-ink truncate">
@@ -1162,7 +1351,7 @@ export function AteqoChatDrawer({
                         return (
                           <div
                             key={op.budgetId}
-                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]"
+                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
                           >
                             <span className="font-semibold text-ink truncate">
                               ميزانية{" "}
@@ -1180,7 +1369,7 @@ export function AteqoChatDrawer({
                         return (
                           <div
                             key={op.recurringId}
-                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]"
+                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
                           >
                             <span className="font-semibold text-ink truncate">
                               {rItem?.title ?? "التزام متكرر"}
@@ -1195,13 +1384,13 @@ export function AteqoChatDrawer({
                       {deleteWalletOps.map((op) => (
                         <div
                           key={op.walletId}
-                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]"
+                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
                         >
                           <span className="font-semibold text-ink truncate">
                             محفظة: {walletMap.get(op.walletId)?.name ?? op.walletId}
                           </span>
-                          <span className="text-[13px] font-semibold text-expense">
-                            أرشفة وحذف
+                          <span className="text-[12px] font-semibold text-expense">
+                            أرشفة
                           </span>
                         </div>
                       ))}
@@ -1209,29 +1398,33 @@ export function AteqoChatDrawer({
                       {deleteWorkspaceOps.map((op) => (
                         <div
                           key={op.workspaceId}
-                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[13px]"
+                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
                         >
                           <span className="font-semibold text-ink truncate">
-                            مساحة عمل: {workspaceMap.get(op.workspaceId)?.name ?? op.workspaceId}
+                            مساحة: {workspaceMap.get(op.workspaceId)?.name ?? op.workspaceId}
                           </span>
-                          <span className="text-[13px] font-semibold text-expense">
-                            أرشفة وحذف
+                          <span className="text-[12px] font-semibold text-expense">
+                            أرشفة
                           </span>
                         </div>
                       ))}
 
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex items-center gap-2 pt-0.5">
                         <button
                           type="button"
                           onClick={() => handleConfirmOperation(bubble)}
-                          className="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold bg-expense hover:bg-[#A62E3A] text-white ateqo-transition cursor-pointer"
+                          className={`flex-1 py-2 px-3 rounded-xl text-[13px] font-bold text-white ateqo-transition cursor-pointer ${
+                            hasAnyDeleteOp
+                              ? "bg-expense hover:bg-[#A62E3A]"
+                              : "bg-brand hover:bg-brand-hover"
+                          }`}
                         >
-                          {hasAnyDeleteOp ? "تأكيد الحذف" : "تأكيد"}
+                          {hasAnyDeleteOp ? "تأكيد الحذف" : "تأكيد وتسجيل"}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleCancelOperation(bubble.id)}
-                          className="py-2.5 px-4 rounded-xl text-sm font-semibold bg-surface hover:bg-surface-muted text-ink border border-border ateqo-transition cursor-pointer"
+                          className="py-2 px-4 rounded-xl text-[13px] font-semibold bg-surface hover:bg-surface-muted text-ink border border-border ateqo-transition cursor-pointer"
                         >
                           إلغاء
                         </button>
@@ -1243,7 +1436,7 @@ export function AteqoChatDrawer({
                     bubble.actionStatus === "cancelled" ||
                     bubble.actionStatus === "undone") &&
                     bubble.actionSummary && (
-                      <p className="text-[13px] font-semibold text-ink-muted pt-2 border-t border-border">
+                      <p className="text-[12px] font-semibold text-ink-muted pt-2 border-t border-border/80">
                         {bubble.actionSummary}
                       </p>
                     )}
@@ -1253,77 +1446,135 @@ export function AteqoChatDrawer({
           })}
 
           {sending && (
-            <div className="flex justify-end">
-              <div className="px-4 py-2.5 rounded-2xl bg-surface border border-border inline-flex items-center gap-2 text-sm font-medium text-ink-muted">
-                <Loader2 className="w-4 h-4 text-brand animate-spin" />
-                <span>عتيقو بيفكر...</span>
+            <div className="flex justify-end animate-ateqo-fade-up">
+              <div className="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-surface border border-border inline-flex items-center gap-2 text-[13px] font-semibold text-ink-muted shadow-xs">
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-bounce [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-bounce [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand animate-bounce" />
+                </span>
+                <span>بوت عتيقو بيفكر...</span>
               </div>
             </div>
           )}
 
           <div ref={messagesEndRef} />
         </div>
+      )}
 
-        {/* Bottom Composer */}
-        <div className="p-3 bg-surface border-t border-border shrink-0">
-          {isRecording ? (
-            <div className="p-3.5 rounded-2xl bg-brand-soft/65 border border-brand/25 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <AnimMicIcon active animated size={18} className="text-brand shrink-0" />
-                  <span className="text-sm font-semibold text-ink truncate">
-                    {liveTranscript ? `"${liveTranscript}"` : "اتكلم دلوقتي..."}
-                  </span>
-                </div>
-                <span className="text-sm font-bold tabular-nums text-brand shrink-0">
-                  {formatRecDuration(durationMs)}
+      {/* Bottom Composer Dock */}
+      <div className="p-3 bg-surface border-t border-border/80 shrink-0">
+        {isRecording ? (
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-brand-soft/90 to-surface border border-brand/30 space-y-3 animate-ateqo-fade-up">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-2.5 w-2.5 rounded-full bg-expense animate-pulse shrink-0" />
+                <span className="text-[13px] font-bold text-ink truncate">
+                  {liveTranscript ? `"${liveTranscript}"` : "اتكلم دلوقتي..."}
                 </span>
               </div>
-
-              <div className="h-8 flex items-center justify-center gap-1.5">
-                {(bars.length > 0 ? bars : Array.from({ length: 18 }, () => 0.2)).map(
-                  (lvl, i) => (
-                    <span
-                      key={i}
-                      style={{ height: `${Math.round(Math.max(18, lvl * 100))}%` }}
-                      className={`w-1.5 rounded-full transition-[height] duration-75 ${
-                        lvl > 0.6 || i % 5 === 2 ? "bg-accent" : "bg-brand"
-                      }`}
-                    />
-                  )
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={cancelVoiceRecording}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-expense-soft hover:bg-expense/15 text-expense ateqo-transition cursor-pointer"
-                >
-                  إلغاء
-                </button>
-                <button
-                  type="button"
-                  onClick={stopVoiceRecording}
-                  className="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center gap-2 ateqo-transition cursor-pointer"
-                >
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                  <span>إرسال الصوت</span>
-                </button>
-              </div>
+              <span className="rounded-full bg-brand/12 px-2.5 py-0.5 text-[12px] font-extrabold tabular-nums text-brand shrink-0">
+                {formatRecDuration(durationMs)}
+              </span>
             </div>
-          ) : (
+
+            <div className="h-9 flex items-center justify-center gap-1.5">
+              {(bars.length > 0 ? bars : Array.from({ length: 18 }, () => 0.2)).map(
+                (lvl, i) => (
+                  <span
+                    key={i}
+                    style={{ height: `${Math.round(Math.max(18, lvl * 100))}%` }}
+                    className={`w-1.5 rounded-full transition-[height] duration-75 ${
+                      lvl > 0.6 || i % 5 === 2 ? "bg-accent" : "bg-brand"
+                    }`}
+                  />
+                )
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={cancelVoiceRecording}
+                className="px-4 py-2.5 rounded-xl text-[13px] font-bold bg-expense-soft hover:bg-expense/15 text-expense ateqo-transition cursor-pointer"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                onClick={stopVoiceRecording}
+                className="flex-1 py-2.5 px-4 rounded-xl text-[13px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.24)] flex items-center justify-center gap-2 ateqo-transition active:scale-[0.98] cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+                <span>إرسال الصوت</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleReceiptPick}
+              className="hidden"
+            />
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleReceiptPick}
+              className="hidden"
+            />
+
+            {receiptPickerOpen && !sending && (
+              <div className="grid grid-cols-2 gap-2 p-2 rounded-2xl bg-surface-muted/80 border border-border animate-ateqo-fade-up">
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer active:scale-[0.98] ateqo-transition"
+                >
+                  <Camera className="w-4 h-4 shrink-0" />
+                  <span>تصوير فاتورة</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-surface hover:bg-brand-soft text-ink hover:text-brand border border-border cursor-pointer active:scale-[0.98] ateqo-transition"
+                >
+                  <ImagePlus className="w-4 h-4 shrink-0" />
+                  <span>من المعرض</span>
+                </button>
+              </div>
+            )}
+
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 p-1.5 rounded-2xl bg-surface-muted/70 border border-border focus-within:bg-surface focus-within:border-brand/60 ateqo-transition"
+              className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-canvas border border-border-strong/70 focus-within:bg-surface focus-within:border-brand/70 shadow-[0_2px_10px_rgba(26,25,22,0.04)] ateqo-transition"
             >
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => setReceiptPickerOpen((v) => !v)}
+                aria-label="مسح فاتورة"
+                title="مسح فاتورة"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50 ${
+                  receiptPickerOpen
+                    ? "bg-accent text-white shadow-xs"
+                    : "bg-accent-soft text-accent hover:bg-accent hover:text-white"
+                }`}
+              >
+                <ScanLine className="w-[18px] h-[18px]" />
+              </button>
+
               <input
                 type="text"
                 value={input}
                 disabled={sending}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="اسأل عتيقو أو اطلب إضافة أو حذف..."
-                className="flex-1 min-w-0 bg-transparent px-3 py-2 text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none"
+                placeholder="قول أو اكتب لبوت عتيقو..."
+                className="flex-1 min-w-0 bg-transparent px-2 py-2 text-[14px] sm:text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none"
               />
 
               {input.trim() ? (
@@ -1331,49 +1582,36 @@ export function AteqoChatDrawer({
                   type="submit"
                   disabled={sending}
                   aria-label="إرسال"
-                  className="w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center shrink-0 ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#16423C] to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(22,66,60,0.22)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-4 h-4 -scale-x-100" />
                 </button>
               ) : (
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    disabled={sending}
-                    onClick={() => setDrawerMode("live")}
-                    aria-label="محادثة صوتية مباشرة مع عتيقو"
-                    title="رد صوتي مباشر (Gemini 3.8 Live)"
-                    className="w-10 h-10 rounded-xl bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] flex items-center justify-center shrink-0 ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  >
-                    <Headphones className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={sending}
-                    onClick={startVoiceRecording}
-                    aria-label="إملاء صوتي"
-                    title="سجّل رسالة صوتية"
-                    className="group w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center shrink-0 ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
-                  >
-                    <AnimMicIcon size={19} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={sending}
+                  onClick={startVoiceRecording}
+                  aria-label="تسجيل صوتي"
+                  title="سجّل بصوتك"
+                  className="group w-10 h-10 rounded-xl bg-gradient-to-br from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(22,66,60,0.26)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
+                >
+                  <AnimMicIcon size={19} />
+                </button>
               )}
             </form>
-          )}
-        </div>
-          </>
+          </div>
         )}
       </div>
+    </div>
   );
 
-  if (embedded) {
+  if (isInlineOrEmbedded) {
     return panelContent;
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1A1916]/45 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#1A1916]/45 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
     >
       {panelContent}

@@ -47,11 +47,8 @@ export function RecordingOverlay({
             </div>
             <div className="min-w-0">
               <h2 className="text-[15px] font-bold text-ink truncate">
-                {isStopping ? "جاري تجهيز الصوت..." : "بتسجّل دلوقتي"}
+                {isStopping ? "جاري التجهيز..." : "بتسجّل..."}
               </h2>
-              <p className="text-[13px] text-ink-muted truncate">
-                اتكلم بالمصري عادي وهيفهمك فوراً
-              </p>
             </div>
           </div>
 

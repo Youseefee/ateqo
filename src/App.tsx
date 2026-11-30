@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type {
   AIParseContextPayload,
@@ -6,18 +6,11 @@ import type {
   EntrySource,
   Transaction,
 } from "@shared/types";
-import { AteqoChatDrawer } from "@/components/chat/AteqoChatDrawer";
 import { AppShell } from "@/components/layout/AppShell";
 import type { AteqoTab } from "@/components/layout/BottomNav";
 import type { ToastItem } from "@/components/layout/ToastHost";
-import { MessengerReminderPopup } from "@/components/reminders/MessengerReminderPopup";
-import {
-  ManualEntrySheet,
-  type ManualEntryTab,
-} from "@/components/transactions/ManualEntrySheet";
+import type { ManualEntryTab } from "@/components/transactions/ManualEntrySheet";
 import { AteqoEmblemIcon } from "@/components/ui/AnimatedIcons";
-import { DraftReviewDrawer } from "@/components/voice/DraftReviewDrawer";
-import { TransferSheet } from "@/components/wallets/TransferSheet";
 import { ateqoRepo } from "@/db/repository";
 import { useAteqoData } from "@/hooks/useAteqoData";
 import {
@@ -39,11 +32,39 @@ import {
   checkAndDownloadOtaUpdate,
   notifyOtaAppReady,
 } from "@/services/otaUpdater";
+import AteqoChatDrawer from "@/components/chat/AteqoChatDrawer";
 import HomePage from "@/pages/HomePage";
-import LedgerPage from "@/pages/LedgerPage";
-import PlanningPage from "@/pages/PlanningPage";
-import ReportsPage from "@/pages/ReportsPage";
-import SettingsPage from "@/pages/SettingsPage";
+
+const LedgerPage = lazy(() => import("@/pages/LedgerPage"));
+const PlanningPage = lazy(() => import("@/pages/PlanningPage"));
+const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const ManualEntrySheet = lazy(() =>
+  import("@/components/transactions/ManualEntrySheet").then((m) => ({
+    default: m.ManualEntrySheet,
+  }))
+);
+const TransferSheet = lazy(() =>
+  import("@/components/wallets/TransferSheet").then((m) => ({
+    default: m.TransferSheet,
+  }))
+);
+const DraftReviewDrawer = lazy(() =>
+  import("@/components/voice/DraftReviewDrawer").then((m) => ({
+    default: m.DraftReviewDrawer,
+  }))
+);
+const MessengerReminderPopup = lazy(
+  () => import("@/components/reminders/MessengerReminderPopup")
+);
+
+function TabFallback() {
+  return (
+    <div className="flex items-center justify-center py-16 text-ink-muted">
+      <Loader2 className="w-5 h-5 text-brand animate-spin" />
+    </div>
+  );
+}
 
 export function App() {
   const {
@@ -59,7 +80,6 @@ export function App() {
   } = useAteqoData();
 
   const [activeTab, setActiveTab] = useState<AteqoTab>("home");
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const [manualEntry, setManualEntry] = useState<{
     open: boolean;
@@ -143,10 +163,7 @@ export function App() {
   const handleReminderParsed = useCallback(
     async (response: AIParseResponse, source: EntrySource) => {
       if (response.drafts.length === 0) {
-        notify(
-          response.assistantReply ||
-            "مقدرتش أطلع مبلغ واضح، جرب تقول المبلغ أو تصوّر الفاتورة أوضح."
-        );
+        notify(response.assistantReply || "مفيش مبلغ واضح، جرب تاني.");
         return;
       }
 
@@ -167,9 +184,9 @@ export function App() {
         });
         resolvePendingReminder();
         notify(
-          `تم تسجيل ${result.transactions.length} ${
+          `اتسجّلت ${result.transactions.length} ${
             result.transactions.length === 1 ? "معاملة" : "معاملات"
-          } من التذكير بنجاح`,
+          }`,
           async () => {
             await ateqoRepo.deleteTransactionsBatch(result.createdIds);
           }
@@ -333,12 +350,9 @@ export function App() {
       onOpenChat={openAssistantTab}
       toasts={toasts}
       onDismissToast={dismissToast}
-      onKeyboardChange={setKeyboardOpen}
     >
       {activeTab === "home" && (
         <HomePage
-          keyboardOpen={keyboardOpen}
-          onOpenManualEntry={openManualEntry}
           onEditTransaction={openEditTransaction}
           onOpenTransfer={openTransfer}
           onOpenChat={openAssistantTab}
@@ -348,112 +362,128 @@ export function App() {
         />
       )}
 
-      {activeTab === "ledger" && (
-        <LedgerPage
-          onOpenManualEntry={openManualEntry}
-          onEditTransaction={openEditTransaction}
-          onNotify={notify}
-        />
+      {activeTab !== "home" && (
+        <Suspense fallback={<TabFallback />}>
+          {activeTab === "ledger" && (
+            <LedgerPage
+              onOpenManualEntry={openManualEntry}
+              onEditTransaction={openEditTransaction}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "assistant" && (
+            <AteqoChatDrawer
+              open
+              embedded
+              onClose={() => setActiveTab("home")}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "planning" && <PlanningPage onNotify={notify} />}
+
+          {activeTab === "reports" && <ReportsPage onNotify={notify} />}
+
+          {activeTab === "settings" && (
+            <SettingsPage
+              onNotify={notify}
+              onPreviewMessengerReminder={() => triggerMessengerPopup()}
+            />
+          )}
+        </Suspense>
       )}
 
-      {activeTab === "assistant" && (
-        <AteqoChatDrawer
-          open
-          embedded
-          onClose={() => setActiveTab("home")}
-          onNotify={notify}
-        />
+      {manualEntry.open && (
+        <Suspense fallback={null}>
+          <ManualEntrySheet
+            open={manualEntry.open}
+            defaultTab={manualEntry.defaultTab}
+            editingTransaction={manualEntry.editingTransaction}
+            onSaved={() => {
+              if (pendingReminder?.active) {
+                resolvePendingReminder();
+              }
+            }}
+            onClose={() => {
+              setManualEntry((prev) => ({ ...prev, open: false, editingTransaction: null }));
+              if (loadPendingReminder()?.active) {
+                setReminderMinimized(false);
+              }
+            }}
+            workspaces={workspaces}
+            wallets={wallets}
+            categories={categories}
+            counterparties={counterparties}
+            activeWorkspaceId={activeWorkspaceId}
+            defaultWalletId={settings.defaultWalletId}
+            onNotify={notify}
+          />
+        </Suspense>
       )}
 
-      {activeTab === "planning" && <PlanningPage onNotify={notify} />}
-
-      {activeTab === "reports" && <ReportsPage onNotify={notify} />}
-
-      {activeTab === "settings" && (
-        <SettingsPage
-          onNotify={notify}
-          onPreviewMessengerReminder={() => triggerMessengerPopup()}
-        />
+      {transferSheet.open && (
+        <Suspense fallback={null}>
+          <TransferSheet
+            open={transferSheet.open}
+            onClose={() => setTransferSheet({ open: false })}
+            wallets={wallets}
+            walletBalances={walletBalances}
+            workspaces={workspaces}
+            activeWorkspaceId={activeWorkspaceId}
+            initialFromWalletId={transferSheet.fromWalletId}
+            onNotify={notify}
+          />
+        </Suspense>
       )}
 
-      <ManualEntrySheet
-        open={manualEntry.open}
-        defaultTab={manualEntry.defaultTab}
-        editingTransaction={manualEntry.editingTransaction}
-        onSaved={() => {
-          if (pendingReminder?.active) {
-            resolvePendingReminder();
-          }
-        }}
-        onClose={() => {
-          setManualEntry((prev) => ({ ...prev, open: false, editingTransaction: null }));
-          // If user closed manual entry without saving while reminder is pending, re-open Messenger popup
-          if (loadPendingReminder()?.active) {
-            setReminderMinimized(false);
-          }
-        }}
-        workspaces={workspaces}
-        wallets={wallets}
-        categories={categories}
-        counterparties={counterparties}
-        activeWorkspaceId={activeWorkspaceId}
-        defaultWalletId={settings.defaultWalletId}
-        onNotify={notify}
-      />
+      {pendingReminder?.active && (
+        <Suspense fallback={null}>
+          <MessengerReminderPopup
+            reminder={pendingReminder}
+            minimized={reminderMinimized}
+            onToggleMinimize={setReminderMinimized}
+            buildContext={buildGlobalAIContext}
+            onParsedResult={handleReminderParsed}
+            onOpenManualEntry={() => openManualEntry("expense")}
+            onDecline={() => {
+              resolvePendingReminder();
+              notify("تمام، هفكّرك في المعاد الجاي.");
+            }}
+            onNotify={notify}
+          />
+        </Suspense>
+      )}
 
-      <TransferSheet
-        open={transferSheet.open}
-        onClose={() => setTransferSheet({ open: false })}
-        wallets={wallets}
-        walletBalances={walletBalances}
-        workspaces={workspaces}
-        activeWorkspaceId={activeWorkspaceId}
-        initialFromWalletId={transferSheet.fromWalletId}
-        onNotify={notify}
-      />
-
-      {/* Messenger-style Persistent Check-in Popup */}
-      <MessengerReminderPopup
-        reminder={pendingReminder}
-        minimized={reminderMinimized}
-        onToggleMinimize={setReminderMinimized}
-        buildContext={buildGlobalAIContext}
-        onParsedResult={handleReminderParsed}
-        onOpenManualEntry={() => openManualEntry("expense")}
-        onDecline={() => {
-          resolvePendingReminder();
-          notify("تمام، مش هفكّرك غير في المعاد الجاي.");
-        }}
-        onNotify={notify}
-      />
-
-      {/* Draft Review Drawer triggered from Messenger Reminder Popup */}
-      <DraftReviewDrawer
-        open={reminderReview.open}
-        response={reminderReview.response}
-        source={reminderReview.source}
-        workspaces={workspaces}
-        wallets={wallets}
-        categories={categories}
-        activeWorkspaceId={activeWorkspaceId}
-        defaultWalletId={settings.defaultWalletId}
-        onClose={() => {
-          setReminderReview((prev) => ({ ...prev, open: false }));
-          // If still pending (user closed without saving), expand Messenger popup again
-          if (loadPendingReminder()?.active) {
-            setReminderMinimized(false);
-          }
-        }}
-        onCommitted={(count, createdIds) => {
-          resolvePendingReminder();
-          notify(
-            `تم حفظ ${count} ${count === 1 ? "معاملة" : "معاملات"} بنجاح`,
-            async () => {
-              await ateqoRepo.deleteTransactionsBatch(createdIds);
-            }
-          );
-        }}
-      />
+      {reminderReview.open && (
+        <Suspense fallback={null}>
+          <DraftReviewDrawer
+            open={reminderReview.open}
+            response={reminderReview.response}
+            source={reminderReview.source}
+            workspaces={workspaces}
+            wallets={wallets}
+            categories={categories}
+            activeWorkspaceId={activeWorkspaceId}
+            defaultWalletId={settings.defaultWalletId}
+            onClose={() => {
+              setReminderReview((prev) => ({ ...prev, open: false }));
+              if (loadPendingReminder()?.active) {
+                setReminderMinimized(false);
+              }
+            }}
+            onCommitted={(count, createdIds) => {
+              resolvePendingReminder();
+              notify(
+                `اتحفظت ${count} ${count === 1 ? "معاملة" : "معاملات"}`,
+                async () => {
+                  await ateqoRepo.deleteTransactionsBatch(createdIds);
+                }
+              );
+            }}
+          />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

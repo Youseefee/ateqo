@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ShieldCheck, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronLeft, ShieldCheck } from "lucide-react";
 import type { AteqoDataBundle } from "@/hooks/useAteqoData";
 import { buildNasehAmeenTips, type NasehAmeenTip } from "@/utils/nasehAmeen";
 
@@ -9,38 +9,11 @@ export interface NasehAmeenCardProps {
   onNotify?: (msg: string) => void;
 }
 
-const CHECKIN_SESSION_KEY = "ateqo_naseh_checkin_notified_v1";
-
-export function NasehAmeenCard({ data, onAction, onNotify }: NasehAmeenCardProps) {
+export function NasehAmeenCard({ data, onAction }: NasehAmeenCardProps) {
   const tips = useMemo(() => buildNasehAmeenTips(data), [data]);
   const [index, setIndex] = useState(0);
 
   const activeTip = tips[index % Math.max(1, tips.length)];
-
-  // Gentle periodic reminder toast once per session if user hasn't logged today
-  useEffect(() => {
-    if (!onNotify) return;
-    const hasCheckin = tips.some((t) => t.id === "checkin-today");
-    if (!hasCheckin) return;
-
-    try {
-      if (sessionStorage.getItem(CHECKIN_SESSION_KEY)) return;
-    } catch {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(CHECKIN_SESSION_KEY, "1");
-      } catch {
-        // ignore
-      }
-      onNotify("ناصح أمين بيفكرك: صرفت حاجة النهارده ولسه مسجلتهاش؟");
-    }, 35_000);
-
-    return () => window.clearTimeout(timer);
-  }, [tips, onNotify]);
-
   if (!activeTip) return null;
 
   const toneGradient = (() => {
@@ -82,15 +55,15 @@ export function NasehAmeenCard({ data, onAction, onNotify }: NasehAmeenCardProps
             <button
               type="button"
               onClick={() => setIndex((prev) => (prev + 1) % tips.length)}
-              className="shrink-0 cursor-pointer rounded-full bg-white/18 hover:bg-white/28 px-2.5 py-1 text-[11px] font-bold text-white ateqo-transition"
+              className="shrink-0 cursor-pointer rounded-full bg-white/18 hover:bg-white/28 px-2.5 py-1 text-[11px] font-bold text-white ateqo-transition active:scale-95"
             >
               التالي ({(index % tips.length) + 1}/{tips.length})
             </button>
           )}
         </div>
 
-        {/* Advice Copy */}
-        <div className="space-y-1">
+        {/* Advice Copy (concise) */}
+        <div className="space-y-0.5">
           <h3 className="text-[15px] sm:text-base font-extrabold text-white leading-snug">
             {activeTip.title}
           </h3>
@@ -100,7 +73,7 @@ export function NasehAmeenCard({ data, onAction, onNotify }: NasehAmeenCardProps
         </div>
 
         {/* Action Row */}
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex items-center gap-2 pt-0.5">
           <button
             type="button"
             onClick={() => onAction(activeTip.ctaAction)}
@@ -109,17 +82,6 @@ export function NasehAmeenCard({ data, onAction, onNotify }: NasehAmeenCardProps
             <span>{activeTip.ctaLabel}</span>
             <ChevronLeft className="h-4 w-4" />
           </button>
-
-          {activeTip.ctaAction !== "open_bot" && (
-            <button
-              type="button"
-              onClick={() => onAction("open_bot")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/18 hover:bg-white/28 px-3 py-2 text-[13px] font-bold text-white ateqo-transition"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>كلم عتيقو</span>
-            </button>
-          )}
         </div>
       </div>
     </section>

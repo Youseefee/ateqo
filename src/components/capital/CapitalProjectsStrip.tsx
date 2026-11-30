@@ -48,6 +48,14 @@ export function CapitalProjectsStrip({
     [projects]
   );
 
+  const projectNetMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of projects) {
+      map.set(p.id, computeWorkspaceSummary(transactions, p.id, "month").net);
+    }
+    return map;
+  }, [projects, transactions]);
+
   const handleCreateProject = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -84,12 +92,12 @@ export function CapitalProjectsStrip({
   };
 
   return (
-    <section aria-label="رأس المال والمشاريع" className="space-y-3">
+    <section aria-label="رأس المال والمشاريع" className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-lg font-bold text-ink truncate">رأس المال والمشاريع</h2>
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h2 className="text-base font-bold text-ink truncate">المشاريع</h2>
           {totalCapital > 0 && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[14px] font-extrabold bg-accent-soft text-accent ateqo-num shrink-0">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[13px] font-extrabold bg-accent-soft text-accent ateqo-num shrink-0">
               {formatCurrency(totalCapital)}
             </span>
           )}
@@ -103,10 +111,10 @@ export function CapitalProjectsStrip({
             setCapitalInput("");
             setAdding((v) => !v);
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] ateqo-transition active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] ateqo-transition active:scale-95 cursor-pointer shrink-0"
         >
-          {adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          <span>{adding ? "إغلاق" : "مشروع جديد"}</span>
+          {adding ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+          <span>{adding ? "إغلاق" : "جديد"}</span>
         </button>
       </div>
 
@@ -114,17 +122,17 @@ export function CapitalProjectsStrip({
       {adding && (
         <form
           onSubmit={handleCreateProject}
-          className="ateqo-card p-4 space-y-3 animate-ateqo-fade-up"
+          className="ateqo-card p-3.5 space-y-2.5 animate-ateqo-fade-up"
         >
-          <p className="text-sm font-bold text-ink">إضافة مصدر رأس مال / مشروع جديد</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <p className="text-sm font-bold text-ink">مشروع جديد</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="اسم المشروع (مثلاً: مخزن، عربية تانية...)"
-              className="rounded-xl border border-border bg-surface-muted/60 px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
+              placeholder="اسم المشروع"
+              className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
             <input
               type="number"
@@ -133,8 +141,8 @@ export function CapitalProjectsStrip({
               step="any"
               value={capitalInput}
               onChange={(e) => setCapitalInput(e.target.value)}
-              placeholder="قيمة رأس المال (ج.م)"
-              className="rounded-xl border border-border bg-surface-muted/60 px-3.5 py-2.5 text-[14px] font-bold text-ink ateqo-num placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
+              placeholder="رأس المال (ج.م)"
+              className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-[14px] font-bold text-ink ateqo-num placeholder:text-ink-subtle focus:border-brand focus:bg-surface focus:outline-none"
             />
           </div>
 
@@ -147,8 +155,8 @@ export function CapitalProjectsStrip({
                   onClick={() => setColorIdx(i)}
                   style={{ backgroundColor: t.color }}
                   aria-label={`لون ${i + 1}`}
-                  className={`h-7 w-7 rounded-full cursor-pointer ateqo-transition ${
-                    colorIdx === i ? "ring-2 ring-offset-2 ring-ink scale-110" : "opacity-70 hover:opacity-100"
+                  className={`h-6 w-6 rounded-full cursor-pointer ateqo-transition ${
+                    colorIdx === i ? "ring-2 ring-offset-2 ring-ink scale-110" : "opacity-75 hover:opacity-100"
                   }`}
                 />
               ))}
@@ -158,7 +166,7 @@ export function CapitalProjectsStrip({
               disabled={saving}
               className="px-4 py-2 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer disabled:opacity-50"
             >
-              {saving ? "جاري الحفظ..." : "إضافة المشروع"}
+              {saving ? "حفظ..." : "إضافة"}
             </button>
           </div>
         </form>
@@ -168,8 +176,8 @@ export function CapitalProjectsStrip({
       <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 snap-x snap-mandatory">
         {projects.map((project, idx) => {
           const theme = PROJECT_THEMES[idx % PROJECT_THEMES.length];
-          const monthStats = computeWorkspaceSummary(transactions, project.id, "month");
-          const isUp = monthStats.net >= 0;
+          const monthNet = projectNetMap.get(project.id) ?? 0;
+          const isUp = monthNet >= 0;
           const isEditingThis = editingId === project.id;
 
           return (
@@ -178,7 +186,7 @@ export function CapitalProjectsStrip({
               style={{
                 background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
               }}
-              className="relative overflow-hidden min-w-[200px] sm:min-w-[210px] flex-1 snap-start rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] space-y-2.5 animate-ateqo-card"
+              className="relative overflow-hidden min-w-[200px] sm:min-w-[210px] flex-1 snap-start rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.18)] ateqo-transition space-y-2.5 animate-ateqo-card"
             >
               <svg
                 aria-hidden="true"
@@ -267,10 +275,10 @@ export function CapitalProjectsStrip({
                   ) : (
                     <TrendingDown className="w-3.5 h-3.5 text-[#FCA5A5]" />
                   )}
-                  <span>صافي الشهر:</span>
+                  <span>الشهر:</span>
                 </span>
                 <span className="font-extrabold ateqo-num">
-                  {formatCurrency(monthStats.net, { showSign: monthStats.net !== 0 })}
+                  {formatCurrency(monthNet, { showSign: monthNet !== 0 })}
                 </span>
               </div>
             </div>

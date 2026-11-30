@@ -5,7 +5,6 @@ import {
   Check,
   ImagePlus,
   Loader2,
-  Lock,
   Mic,
   PenLine,
   ScanLine,
@@ -238,7 +237,7 @@ export function MessengerReminderPopup({
         onClick={() => onToggleMinimize?.(false)}
         aria-label="فتح تذكير عتيقو المنبثق"
         style={{ top: "calc(var(--ateqo-safe-top) + 4.5rem)" }}
-        className="fixed left-3.5 z-[60] group flex items-center gap-2 rounded-full bg-brand text-[#FAF9F5] p-1.5 pl-3.5 shadow-[0_12px_30px_rgba(22,66,60,0.42)] ring-2 ring-surface animate-ateqo-aura cursor-pointer active:scale-95 ateqo-transition"
+        className="fixed left-3.5 z-[60] group flex items-center gap-2 rounded-full bg-brand text-[#FAF9F5] p-1.5 pl-3.5 shadow-[0_10px_24px_rgba(22,66,60,0.38)] ring-2 ring-surface cursor-pointer active:scale-95 ateqo-transition"
       >
         <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white/15">
           <AteqoEmblemIcon size={22} className="w-5 h-5" />
@@ -303,18 +302,10 @@ export function MessengerReminderPopup({
           {/* Bot Sender Header */}
           <div className="px-5 pt-7 pb-3 bg-gradient-to-b from-brand-soft/75 to-surface border-b border-border/70 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 id="ateqo-messenger-title" className="text-[16px] font-extrabold text-ink leading-tight truncate">
-                  بوت العتيق
-                </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand/12 px-2 py-0.5 text-[10px] font-bold text-brand">
-                  <Lock className="w-2.5 h-2.5" />
-                  <span>رسالة ثابتة</span>
-                </span>
-              </div>
-              <p className="text-[12px] text-ink-muted truncate mt-0.5">
-                باعتلك رسالة دلوقتي · الآن
-              </p>
+              <h2 id="ateqo-messenger-title" className="text-[16px] font-extrabold text-ink leading-tight truncate">
+                بوت عتيقو
+              </h2>
+              <p className="text-[12px] text-ink-muted truncate mt-0.5">الآن</p>
             </div>
 
             {step === "record" && (
@@ -334,13 +325,13 @@ export function MessengerReminderPopup({
           </div>
 
           {/* Incoming Messenger Chat Bubble Body */}
-          <div className="p-4 space-y-4 bg-canvas">
+          <div className="p-4 space-y-3.5 bg-canvas">
           <div className="flex items-start gap-2.5">
             <div className="flex-1 rounded-2xl rounded-tr-sm bg-surface border border-border px-4 py-3 shadow-[0_2px_10px_rgba(26,25,22,0.05)] space-y-1">
-              <p className="text-[16px] font-extrabold text-ink leading-snug">
+              <p className="text-[15px] font-extrabold text-ink leading-snug">
                 {reminder.title}
               </p>
-              <p className="text-[13px] text-ink-muted leading-relaxed">
+              <p className="text-[13px] text-ink-muted">
                 {reminder.body}
               </p>
             </div>
@@ -348,28 +339,28 @@ export function MessengerReminderPopup({
 
           {lockNotice && (
             <div className="rounded-xl bg-accent-soft border border-accent/30 px-3 py-2 text-[12px] font-bold text-accent text-center animate-ateqo-fade-up">
-              الإشعار ده مش هيروح غير لما تدوس «آه» وتسجّل، أو تدوس «لأ، مصرفتش حاجة»
+              اختار «آه» للتسجيل أو «لأ» للإغلاق
             </div>
           )}
 
           {step === "ask" ? (
-            <div className="grid grid-cols-1 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={() => setStep("record")}
-                className="w-full py-3.5 px-4 rounded-2xl bg-brand hover:bg-brand-hover text-[#FAF9F5] text-[15px] font-extrabold shadow-[0_8px_20px_rgba(22,66,60,0.26)] active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-brand hover:bg-brand-hover text-[#FAF9F5] text-[15px] font-extrabold shadow-[0_6px_16px_rgba(22,66,60,0.22)] active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Check className="w-5 h-5" />
-                <span>آه، صرفت — سجّل دلوقتي</span>
+                <span>آه، سجّل دلوقتي</span>
               </button>
 
               <button
                 type="button"
                 onClick={onDecline}
-                className="w-full py-3 px-4 rounded-2xl bg-surface hover:bg-expense-soft text-ink-muted hover:text-expense border border-border hover:border-expense/30 text-[14px] font-bold active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-2xl bg-surface hover:bg-expense-soft text-ink-muted hover:text-expense border border-border hover:border-expense/30 text-[14px] font-bold active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-                <span>لأ، مصرفتش حاجة</span>
+                <span>لأ، مصرفتش</span>
               </button>
             </div>
           ) : (
