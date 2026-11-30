@@ -919,126 +919,147 @@ export function AteqoChatDrawer({
         inline
           ? "w-full rounded-[24px] bg-surface border border-border-strong/70 shadow-[0_10px_30px_rgba(22,66,60,0.09)] flex flex-col overflow-hidden animate-ateqo-card"
           : embedded
-            ? "w-full h-[calc(100dvh-12.5rem-var(--ateqo-safe-top)-var(--ateqo-safe-bottom))] min-h-[380px] rounded-[26px] bg-surface border border-border-strong/70 shadow-[0_10px_32px_rgba(22,66,60,0.09)] flex flex-col overflow-hidden animate-ateqo-card"
+            ? "w-full flex-1 min-h-0 bg-canvas flex flex-col overflow-hidden"
             : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
       }
     >
-      {/* Branded Gradient Header */}
-      <div className="relative overflow-hidden px-4 py-3.5 bg-gradient-to-l from-[#16423C] via-[#14584B] to-[#1A6E5A] text-[#FAF9F5] shrink-0">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 360 90"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
-        >
-          <circle cx="36" cy="18" r="54" fill="#FFFFFF" />
-          <circle cx="320" cy="82" r="64" fill="#FFFFFF" fillOpacity="0.55" />
-        </svg>
+      {/* Branded Gradient Header (hidden in full-screen Bot tab) */}
+      {!embedded && (
+        <div className="relative overflow-hidden px-4 py-3.5 bg-gradient-to-l from-[#16423C] via-[#14584B] to-[#1A6E5A] text-[#FAF9F5] shrink-0">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 360 90"
+            fill="none"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
+          >
+            <circle cx="36" cy="18" r="54" fill="#FFFFFF" />
+            <circle cx="320" cy="82" r="64" fill="#FFFFFF" fillOpacity="0.55" />
+          </svg>
 
-        <div className="relative flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/16 text-[#FAF9F5] ring-1 ring-white/20">
-              <AteqoEmblemIcon size={21} className="w-[21px] h-[21px]" />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#34D399] ring-2 ring-[#16423C]"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-[16px] font-extrabold text-white leading-tight truncate">
-                  بوت عتيقو
-                </h2>
-                <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-bold text-[#86EFAC] shrink-0">
-                  ذكي
-                </span>
+          <div className="relative flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/16 text-[#FAF9F5] ring-1 ring-white/20">
+                <AteqoEmblemIcon size={21} className="w-[21px] h-[21px]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#34D399] ring-2 ring-[#16423C]"
+                />
               </div>
-              <p className="text-[11px] sm:text-[12px] text-[#FAF9F5]/80 truncate mt-0.5">
-                سجّل مصاريفك واسأل بالصوت والكتابة والفواتير
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-[16px] font-extrabold text-white leading-tight truncate">
+                    بوت عتيقو
+                  </h2>
+                  <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-bold text-[#86EFAC] shrink-0">
+                    ذكي
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-[12px] text-[#FAF9F5]/80 truncate mt-0.5">
+                  سجّل مصاريفك واسأل بالصوت والكتابة والفواتير
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {inline && onExpand && (
+                <button
+                  type="button"
+                  onClick={onExpand}
+                  title="توسيع المحادثة"
+                  aria-label="توسيع المحادثة"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition active:scale-95 cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {bubbles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  title="مسح المحادثة"
+                  aria-label="مسح المحادثة"
+                  className="flex h-8 px-2.5 items-center gap-1 rounded-xl text-[12px] font-bold bg-white/15 hover:bg-expense/80 text-white ateqo-transition active:scale-95 cursor-pointer"
+                >
+                  <AnimTrashIcon size={14} />
+                  <span className="hidden sm:inline">مسح</span>
+                </button>
+              )}
+              {!isInlineOrEmbedded && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="إغلاق"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
+        </div>
+      )}
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {inline && onExpand && (
-              <button
-                type="button"
-                onClick={onExpand}
-                title="توسيع المحادثة"
-                aria-label="توسيع المحادثة"
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition active:scale-95 cursor-pointer"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </button>
-            )}
-            {bubbles.length > 0 && (
+      {/* Quick Suggestion Chips (hidden in full-screen Bot tab) */}
+      {!embedded && (
+        <div className="px-3.5 py-2.5 bg-canvas/85 border-b border-border/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          {QUICK_SUGGESTIONS.map((q) => (
+            <button
+              key={q}
+              type="button"
+              disabled={sending}
+              onClick={() => sendMessage(q)}
+              className="px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap bg-surface hover:bg-brand-soft text-ink-muted hover:text-brand border border-border hover:border-brand/35 shadow-[0_1px_3px_rgba(26,25,22,0.04)] ateqo-transition active:scale-95 cursor-pointer shrink-0 disabled:opacity-50"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Messages Feed */}
+      {showMessagesFeed && (
+        <div
+          className={`overflow-y-auto px-3.5 sm:px-4 py-4 space-y-3.5 bg-canvas ${
+            inline
+              ? "max-h-[340px]"
+              : "flex-1 min-h-0 flex flex-col"
+          }`}
+        >
+          {embedded && bubbles.length > 0 && (
+            <div className="flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={handleClearHistory}
                 title="مسح المحادثة"
                 aria-label="مسح المحادثة"
-                className="flex h-8 px-2.5 items-center gap-1 rounded-xl text-[12px] font-bold bg-white/15 hover:bg-expense/80 text-white ateqo-transition active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface hover:bg-expense-soft text-ink-muted hover:text-expense border border-border ateqo-transition active:scale-95 cursor-pointer"
               >
-                <AnimTrashIcon size={14} />
-                <span className="hidden sm:inline">مسح</span>
+                <AnimTrashIcon size={13} />
+                <span>مسح المحادثة</span>
               </button>
-            )}
-            {!isInlineOrEmbedded && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="إغلاق"
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+            </div>
+          )}
 
-      {/* Quick Suggestion Chips */}
-      <div className="px-3.5 py-2.5 bg-canvas/85 border-b border-border/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        {QUICK_SUGGESTIONS.map((q) => (
-          <button
-            key={q}
-            type="button"
-            disabled={sending}
-            onClick={() => sendMessage(q)}
-            className="px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap bg-surface hover:bg-brand-soft text-ink-muted hover:text-brand border border-border hover:border-brand/35 shadow-[0_1px_3px_rgba(26,25,22,0.04)] ateqo-transition active:scale-95 cursor-pointer shrink-0 disabled:opacity-50"
-          >
-            {q}
-          </button>
-        ))}
-      </div>
-
-      {/* Messages Feed */}
-      {showMessagesFeed && (
-        <div
-          className={`overflow-y-auto p-3.5 sm:p-4 space-y-3.5 bg-canvas ${
-            inline ? "max-h-[340px]" : "flex-1 min-h-0"
-          }`}
-        >
           {!inline && bubbles.length === 0 && (
-            <div className="py-10 px-4 text-center space-y-3.5 animate-ateqo-fade-up">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shadow-[0_8px_22px_rgba(22,66,60,0.24)]">
-                <AteqoEmblemIcon size={28} />
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-4 text-center space-y-4 animate-ateqo-fade-up">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shadow-[0_10px_26px_rgba(22,66,60,0.24)]">
+                <AteqoEmblemIcon size={32} />
               </div>
-              <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-extrabold text-ink">
+              <div className="space-y-1.5">
+                <h3 className="text-lg sm:text-xl font-extrabold text-ink">
                   أهلاً بيك في بوت عتيقو
                 </h3>
-                <p className="text-[13px] text-ink-muted max-w-xs mx-auto">
+                <p className="text-[13px] sm:text-[14px] text-ink-muted max-w-xs mx-auto leading-relaxed">
                   دوس على المايك وقول مصاريفك، صوّر فاتورة، أو اسأل عن أي حساب.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={startVoiceRecording}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-[13px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.24)] ateqo-transition active:scale-[0.98] cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[14px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.24)] ateqo-transition active:scale-[0.98] cursor-pointer"
               >
-                <AnimMicIcon size={17} />
+                <AnimMicIcon size={18} />
                 <span>سجّل بصوتك الآن</span>
               </button>
             </div>
