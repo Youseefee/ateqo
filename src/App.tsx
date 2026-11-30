@@ -376,6 +376,7 @@ export function App() {
             <AteqoChatDrawer
               open
               embedded
+              onEditTransaction={openEditTransaction}
               onClose={() => setActiveTab("home")}
               onNotify={notify}
             />

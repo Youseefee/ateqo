@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
-  AlertTriangle,
   Camera,
   ImagePlus,
   Maximize2,
+  Pencil,
   RotateCcw,
   ScanLine,
   Send,
   Square,
-  UserRound,
   WifiOff,
   X,
 } from "lucide-react";
@@ -18,7 +17,9 @@ import type {
   AIChatResponse,
   AIChatSummaryCard,
   AIParseContextPayload,
+  Transaction,
 } from "@shared/types";
+import { BotOperationEditor } from "@/components/chat/BotOperationEditor";
 import {
   AnimChatSparkIcon,
   AnimCheckIcon,
@@ -42,7 +43,7 @@ import {
   type RecordingResult,
 } from "@/services/audioRecorder";
 import { buildAIChatSnapshot } from "@/utils/chatSnapshot";
-import { formatCurrency, formatRelativeDate, formatTime } from "@/utils/format";
+import { formatCurrency, formatTime } from "@/utils/format";
 import { compressReceiptImage } from "@/utils/imageCompress";
 
 export interface AteqoChatDrawerProps {
@@ -52,6 +53,7 @@ export interface AteqoChatDrawerProps {
   autoStartVoiceId?: number;
   initialTextTrigger?: { id: number; text: string } | null;
   onExpand?: () => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onClose: () => void;
   onNotify: (msg: string, undoAction?: () => Promise<void>) => void;
 }
@@ -145,6 +147,7 @@ export function AteqoChatDrawer({
   autoStartVoiceId = 0,
   initialTextTrigger = null,
   onExpand,
+  onEditTransaction,
   onClose,
   onNotify,
 }: AteqoChatDrawerProps) {
@@ -193,15 +196,7 @@ export function AteqoChatDrawer({
     };
   }, []);
 
-  const workspaceMap = useMemo(() => new Map(workspaces.map((w) => [w.id, w])), [workspaces]);
-  const walletMap = useMemo(() => new Map(wallets.map((w) => [w.id, w])), [wallets]);
   const txMap = useMemo(() => new Map(transactions.map((t) => [t.id, t])), [transactions]);
-  const debtMap = useMemo(() => new Map(debts.map((d) => [d.id, d])), [debts]);
-  const budgetMap = useMemo(() => new Map(budgets.map((b) => [b.id, b])), [budgets]);
-  const recurringMap = useMemo(
-    () => new Map(recurringItems.map((r) => [r.id, r])),
-    [recurringItems]
-  );
 
   const resolveCategoryId = useCallback(
     (name: string | undefined, fallbackKind: "expense" | "income" = "expense"): string => {
@@ -428,7 +423,7 @@ export function AteqoChatDrawer({
             kind: op.categoryKind ?? "expense",
             workspaceScope: op.workspaceScope ?? "all",
             icon: "Tag",
-            color: op.color ?? "#16423C",
+            color: op.color ?? "#111111",
           });
           appliedCount += 1;
           summaryParts.push(`تمت إضافة تصنيف "${cat.name}"`);
@@ -628,6 +623,18 @@ export function AteqoChatDrawer({
     }
   };
 
+  const handleUpdateBubbleOperations = (bubbleId: string, nextOps: AIChatOperation[]) => {
+    setBubbles((prev) =>
+      prev.map((b) => {
+        if (b.id !== bubbleId) return b;
+        if (nextOps.length === 0) {
+          return { ...b, operations: [], actionStatus: "cancelled", actionSummary: "تم الإلغاء" };
+        }
+        return { ...b, operations: nextOps };
+      })
+    );
+  };
+
   const handleCancelOperation = (bubbleId: string) => {
     setBubbles((prev) =>
       prev.map((b) =>
@@ -771,27 +778,19 @@ export function AteqoChatDrawer({
         return;
       }
 
-      const fallbackWs =
-        activeWorkspaceId !== "all" ? activeWorkspaceId : workspaces[0]?.id || "ws-personal";
-      const fallbackWal = settings.defaultWalletId || wallets[0]?.id || "wal-cash";
-      const res = await ateqoRepo.addDraftTransactions(parsed.drafts, {
-        fallbackWorkspaceId: fallbackWs,
-        fallbackWalletId: fallbackWal,
-        source: "receipt",
-        transcript: parsed.transcript,
-      });
-
       setBubbles((prev) => [
         ...prev,
         {
           id: `a-receipt-${Date.now()}`,
           role: "assistant",
-          text: parsed.assistantReply || `تم تسجيل الفاتورة (${parsed.transcript}).`,
+          text:
+            parsed.assistantReply ||
+            `قرأت الفاتورة (${parsed.transcript || "فاتورة"})، راجعها أو عدّلها قبل التسجيل.`,
           createdAt: new Date().toISOString(),
           mode: parsed.mode,
-          actionStatus: "applied",
-          actionSummary: `تمت إضافة ${res.transactions.length} معاملة`,
-          undoTxIds: res.createdIds,
+          operations: [{ kind: "add_transactions", drafts: parsed.drafts }],
+          requiresConfirmation: true,
+          actionStatus: "pending_confirm",
         },
       ]);
     } catch (err) {
@@ -1083,17 +1082,16 @@ export function AteqoChatDrawer({
 
             const pendingOps =
               bubble.actionStatus === "pending_confirm" ? bubble.operations ?? [] : [];
-            const addTxOps = pendingOps.filter((o) => o.kind === "add_transactions");
-            const addRecurringOps = pendingOps.filter((o) => o.kind === "add_recurring");
-            const addBudgetOps = pendingOps.filter((o) => o.kind === "add_budget");
-            const settleDebtOps = pendingOps.filter((o) => o.kind === "settle_debt");
-            const deleteTxOp = pendingOps.find((o) => o.kind === "delete_transactions");
-            const deleteDebtOp = pendingOps.find((o) => o.kind === "delete_debt");
-            const deleteBudgetOps = pendingOps.filter((o) => o.kind === "delete_budget");
-            const deleteRecurringOps = pendingOps.filter((o) => o.kind === "delete_recurring");
-            const deleteWalletOps = pendingOps.filter((o) => o.kind === "delete_wallet");
-            const deleteWorkspaceOps = pendingOps.filter((o) => o.kind === "delete_workspace");
-            const hasAnyDeleteOp = pendingOps.some((o) => DESTRUCTIVE_KINDS.has(o.kind));
+            const savedTransactions = (bubble.undoTxIds ?? [])
+              .map((id) => txMap.get(id))
+              .filter((t): t is Transaction => Boolean(t));
+            const hasUndoable = Boolean(
+              (bubble.undoTxIds && bubble.undoTxIds.length > 0) ||
+                (bubble.undoBudgetIds && bubble.undoBudgetIds.length > 0) ||
+                (bubble.undoRecurringIds && bubble.undoRecurringIds.length > 0) ||
+                (bubble.undoWalletIds && bubble.undoWalletIds.length > 0) ||
+                (bubble.undoWorkspaceIds && bubble.undoWorkspaceIds.length > 0)
+            );
 
             return (
               <div key={bubble.id} className="flex justify-end animate-ateqo-fade-up">
@@ -1180,282 +1178,85 @@ export function AteqoChatDrawer({
                     </div>
                   )}
 
-                  {/* Applied + Undo */}
-                  {bubble.actionStatus === "applied" && (
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/80">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-income-soft px-2.5 py-1 text-[12px] font-bold text-income">
-                        <AnimCheckIcon active size={14} />
-                        <span>{bubble.actionSummary || "تم التنفيذ"}</span>
-                      </span>
-
-                      {((bubble.undoTxIds && bubble.undoTxIds.length > 0) ||
-                        (bubble.undoBudgetIds && bubble.undoBudgetIds.length > 0) ||
-                        (bubble.undoRecurringIds && bubble.undoRecurringIds.length > 0) ||
-                        (bubble.undoWalletIds && bubble.undoWalletIds.length > 0) ||
-                        (bubble.undoWorkspaceIds && bubble.undoWorkspaceIds.length > 0)) && (
-                        <button
-                          type="button"
-                          onClick={() => handleUndoBubble(bubble)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[12px] font-bold bg-accent-soft hover:bg-accent/20 text-accent ateqo-transition active:scale-95 cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                          <span>تراجع</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Pending Confirmation (Review before saving / deleting) */}
-                  {bubble.actionStatus === "pending_confirm" && (
-                    <div
-                      className={`p-3 rounded-xl space-y-2.5 border ${
-                        hasAnyDeleteOp
-                          ? "bg-expense-soft/75 border-expense/20"
-                          : "bg-brand-soft/65 border-brand/20"
-                      }`}
-                    >
-                      <div
-                        className={`flex items-center gap-1.5 text-[13px] font-bold ${
-                          hasAnyDeleteOp ? "text-expense" : "text-brand"
-                        }`}
-                      >
-                        {hasAnyDeleteOp ? (
-                          <AlertTriangle className="w-4 h-4 shrink-0" />
-                        ) : (
-                          <AnimCheckIcon size={16} className="shrink-0" />
-                        )}
-                        <span>
-                          {hasAnyDeleteOp ? "تأكيد قبل الحذف" : "مراجعة الطلب قبل التسجيل"}
+                  {/* Applied / Confirmed + Edit & Undo */}
+                  {(bubble.actionStatus === "applied" || bubble.actionStatus === "confirmed") && (
+                    <div className="space-y-2 pt-2 border-t border-border/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-income-soft px-2.5 py-1 text-[12px] font-bold text-income">
+                          <AnimCheckIcon active size={14} />
+                          <span>{bubble.actionSummary || "تم التنفيذ"}</span>
                         </span>
+
+                        <div className="flex items-center gap-1.5">
+                          {onEditTransaction && savedTransactions.length === 1 && (
+                            <button
+                              type="button"
+                              onClick={() => onEditTransaction(savedTransactions[0])}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[12px] font-bold bg-surface-muted hover:bg-border/70 text-ink ateqo-transition active:scale-95 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>تعديل</span>
+                            </button>
+                          )}
+
+                          {hasUndoable && (
+                            <button
+                              type="button"
+                              onClick={() => handleUndoBubble(bubble)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[12px] font-bold bg-accent-soft hover:bg-accent/20 text-accent ateqo-transition active:scale-95 cursor-pointer"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>تراجع</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
 
-                      {addTxOps.map((op, opIdx) =>
-                        op.kind === "add_transactions" ? (
-                          <div key={`add-tx-${opIdx}`} className="space-y-1.5">
-                            {op.drafts.map((d) => {
-                              const typeLabel =
-                                d.type === "income"
-                                  ? "إيراد"
-                                  : d.type === "transfer"
-                                    ? "تحويل"
-                                    : d.type === "debt_receivable"
-                                      ? "آجل ليك"
-                                      : d.type === "debt_payable"
-                                        ? "دين عليك"
-                                        : "مصروف";
-                              const isIncome = d.type === "income" || d.type === "debt_settlement_in";
-                              return (
-                                <div
-                                  key={d.tempId}
-                                  className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
-                                >
-                                  <div className="min-w-0">
-                                    <p className="font-bold text-ink truncate">
-                                      {d.note || d.categoryName || typeLabel}
-                                    </p>
-                                    <p className="text-[11px] text-ink-muted truncate">
-                                      {typeLabel} · {d.categoryName} · {d.workspaceHint} · {d.walletHint}
-                                    </p>
-                                  </div>
-                                  <span
-                                    className={`font-extrabold tabular-nums shrink-0 ${
-                                      isIncome ? "text-income" : "text-expense"
-                                    }`}
-                                  >
-                                    {formatCurrency(d.amount)}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : null
-                      )}
-
-                      {addRecurringOps.map((op, i) =>
-                        op.kind === "add_recurring" ? (
-                          <div
-                            key={`add-rec-${i}`}
-                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span className="font-bold text-ink truncate">التزام: {op.title}</span>
-                            <span className="font-extrabold tabular-nums text-brand shrink-0">
-                              {formatCurrency(op.amount)}
-                            </span>
-                          </div>
-                        ) : null
-                      )}
-
-                      {addBudgetOps.map((op, i) =>
-                        op.kind === "add_budget" ? (
-                          <div
-                            key={`add-bud-${i}`}
-                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span className="font-bold text-ink truncate">
-                              ميزانية {op.categoryName || op.workspaceHint}
-                            </span>
-                            <span className="font-extrabold tabular-nums text-brand shrink-0">
-                              {formatCurrency(op.limitAmount)}
-                            </span>
-                          </div>
-                        ) : null
-                      )}
-
-                      {settleDebtOps.map((op, i) =>
-                        op.kind === "settle_debt" ? (
-                          <div
-                            key={`settle-${i}`}
-                            className="px-3 py-2 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span className="font-bold text-ink truncate">
-                              سداد دين: {debtMap.get(op.debtId)?.counterpartyName ?? "دين"}
-                            </span>
-                            <span className="font-extrabold tabular-nums text-income shrink-0">
-                              {formatCurrency(op.amount)}
-                            </span>
-                          </div>
-                        ) : null
-                      )}
-
-                      {deleteTxOp && deleteTxOp.kind === "delete_transactions" && (
-                        <div className="space-y-1.5">
-                          {deleteTxOp.targetIds.map((id) => {
-                            const tx = txMap.get(id);
-                            if (!tx) {
-                              return (
-                                <p key={id} className="text-[12px] text-ink-muted">
-                                  معاملة ({id})
-                                </p>
-                              );
-                            }
-                            return (
-                              <div
-                                key={id}
-                                className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
-                              >
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-ink truncate">
-                                    {tx.note || tx.categoryName || "معاملة"}
-                                  </p>
-                                  <p className="text-[11px] text-ink-muted">
-                                    {walletMap.get(tx.walletId)?.name ?? "محفظة"} ·{" "}
-                                    {formatRelativeDate(tx.occurredAt)}
-                                  </p>
-                                </div>
-                                <span className="font-bold tabular-nums text-expense shrink-0">
-                                  {formatCurrency(tx.amount)}
-                                </span>
-                              </div>
-                            );
-                          })}
+                      {onEditTransaction && savedTransactions.length > 1 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {savedTransactions.map((tx) => (
+                            <button
+                              key={tx.id}
+                              type="button"
+                              onClick={() => onEditTransaction(tx)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-surface-muted hover:bg-border/70 text-ink ateqo-transition cursor-pointer max-w-full"
+                            >
+                              <Pencil className="w-3 h-3 shrink-0 text-ink-muted" />
+                              <span className="truncate max-w-[140px]">
+                                {tx.note || tx.categoryName || "معاملة"}
+                              </span>
+                              <span className="font-bold tabular-nums shrink-0">
+                                ({formatCurrency(tx.amount)})
+                              </span>
+                            </button>
+                          ))}
                         </div>
                       )}
-
-                      {deleteDebtOp && deleteDebtOp.kind === "delete_debt" && (
-                        <div className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <UserRound className="w-4 h-4 text-accent shrink-0" />
-                            <span className="font-semibold text-ink truncate">
-                              {debtMap.get(deleteDebtOp.debtId)?.counterpartyName ?? "سجل دين"}
-                            </span>
-                          </div>
-                          <span className="font-bold tabular-nums text-accent shrink-0">
-                            {formatCurrency(
-                              debtMap.get(deleteDebtOp.debtId)?.remainingAmount ?? 0
-                            )}
-                          </span>
-                        </div>
-                      )}
-
-                      {deleteBudgetOps.map((op) => {
-                        const bItem = budgetMap.get(op.budgetId);
-                        return (
-                          <div
-                            key={op.budgetId}
-                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span className="font-semibold text-ink truncate">
-                              ميزانية{" "}
-                              {bItem ? workspaceMap.get(bItem.workspaceId)?.name ?? "" : ""}
-                            </span>
-                            <span className="font-bold tabular-nums text-expense shrink-0">
-                              {bItem ? formatCurrency(bItem.limitAmount) : op.reason}
-                            </span>
-                          </div>
-                        );
-                      })}
-
-                      {deleteRecurringOps.map((op) => {
-                        const rItem = recurringMap.get(op.recurringId);
-                        return (
-                          <div
-                            key={op.recurringId}
-                            className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
-                          >
-                            <span className="font-semibold text-ink truncate">
-                              {rItem?.title ?? "التزام متكرر"}
-                            </span>
-                            <span className="font-bold tabular-nums text-expense shrink-0">
-                              {rItem ? formatCurrency(rItem.amount) : op.reason}
-                            </span>
-                          </div>
-                        );
-                      })}
-
-                      {deleteWalletOps.map((op) => (
-                        <div
-                          key={op.walletId}
-                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
-                        >
-                          <span className="font-semibold text-ink truncate">
-                            محفظة: {walletMap.get(op.walletId)?.name ?? op.walletId}
-                          </span>
-                          <span className="text-[12px] font-semibold text-expense">
-                            أرشفة
-                          </span>
-                        </div>
-                      ))}
-
-                      {deleteWorkspaceOps.map((op) => (
-                        <div
-                          key={op.workspaceId}
-                          className="px-3 py-2 rounded-xl bg-surface flex items-center justify-between gap-2 text-[12px]"
-                        >
-                          <span className="font-semibold text-ink truncate">
-                            مساحة: {workspaceMap.get(op.workspaceId)?.name ?? op.workspaceId}
-                          </span>
-                          <span className="text-[12px] font-semibold text-expense">
-                            أرشفة
-                          </span>
-                        </div>
-                      ))}
-
-                      <div className="flex items-center gap-2 pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleConfirmOperation(bubble)}
-                          className={`flex-1 py-2 px-3 rounded-xl text-[13px] font-bold ateqo-transition cursor-pointer ${
-                            hasAnyDeleteOp
-                              ? "bg-expense hover:bg-[#A62E3A] text-white"
-                              : "bg-brand hover:bg-brand-hover text-brand-fg"
-                          }`}
-                        >
-                          {hasAnyDeleteOp ? "تأكيد الحذف" : "تأكيد وتسجيل"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCancelOperation(bubble.id)}
-                          className="py-2 px-4 rounded-xl text-[13px] font-semibold bg-surface hover:bg-surface-muted text-ink border border-border ateqo-transition cursor-pointer"
-                        >
-                          إلغاء
-                        </button>
-                      </div>
                     </div>
                   )}
 
-                  {(bubble.actionStatus === "confirmed" ||
-                    bubble.actionStatus === "cancelled" ||
-                    bubble.actionStatus === "undone") &&
+                  {/* Pending Confirmation (Interactive Review & Manual Editor before saving) */}
+                  {bubble.actionStatus === "pending_confirm" && pendingOps.length > 0 && (
+                    <BotOperationEditor
+                      operations={pendingOps}
+                      workspaces={workspaces}
+                      wallets={wallets}
+                      categories={categories}
+                      debts={debts}
+                      transactions={transactions}
+                      budgets={budgets}
+                      recurringItems={recurringItems}
+                      activeWorkspaceId={activeWorkspaceId}
+                      defaultWalletId={settings.defaultWalletId}
+                      onChangeOperations={(nextOps) =>
+                        handleUpdateBubbleOperations(bubble.id, nextOps)
+                      }
+                      onConfirm={() => handleConfirmOperation(bubble)}
+                      onCancel={() => handleCancelOperation(bubble.id)}
+                    />
+                  )}
+
+                  {(bubble.actionStatus === "cancelled" || bubble.actionStatus === "undone") &&
                     bubble.actionSummary && (
                       <p className="text-[12px] font-semibold text-ink-muted pt-2 border-t border-border/80">
                         {bubble.actionSummary}

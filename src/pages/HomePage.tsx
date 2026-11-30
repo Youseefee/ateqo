@@ -227,6 +227,7 @@ export function HomePage({
           autoStartVoiceId={inlineVoiceId}
           initialTextTrigger={inlineTextTrigger}
           onExpand={onOpenChat}
+          onEditTransaction={onEditTransaction}
           onClose={() => {}}
           onNotify={onNotify}
         />
