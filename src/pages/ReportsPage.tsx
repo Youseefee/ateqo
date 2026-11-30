@@ -228,7 +228,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
       </div>
 
       {/* Unified KPI Summary Strip (One Card with Hairline Dividers) */}
-      <div className="ateqo-card overflow-hidden">
+      <div className="ateqo-card ateqo-shimmer-card overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4">
           <div className="border-b border-l border-border/80 p-5 lg:border-b-0">
             <div className="flex items-center justify-between gap-2">

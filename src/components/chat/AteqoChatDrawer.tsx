@@ -916,9 +916,9 @@ export function AteqoChatDrawer({
       onClick={isInlineOrEmbedded ? undefined : (e) => e.stopPropagation()}
       className={
         inline
-          ? "w-full rounded-[24px] bg-surface border border-border shadow-[0_12px_36px_rgba(10,10,10,0.06)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.48)] flex flex-col overflow-hidden animate-ateqo-card"
+          ? "ateqo-shimmer-card w-full rounded-[24px] bg-surface border border-border shadow-[0_12px_36px_rgba(10,10,10,0.06)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.48)] flex flex-col overflow-hidden animate-ateqo-card"
           : embedded
-            ? "w-full flex-1 min-h-0 bg-canvas flex flex-col overflow-hidden"
+            ? "w-full flex-1 min-h-0 bg-transparent flex flex-col overflow-hidden"
             : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
       }
     >
@@ -1019,7 +1019,9 @@ export function AteqoChatDrawer({
       {/* Messages Feed */}
       {showMessagesFeed && (
         <div
-          className={`overflow-y-auto px-3.5 sm:px-4 py-4 space-y-3.5 bg-canvas ${
+          className={`overflow-y-auto px-3.5 sm:px-4 py-4 space-y-3.5 ${
+            embedded ? "bg-transparent" : "bg-canvas/70"
+          } ${
             inline
               ? "max-h-[340px]"
               : "flex-1 min-h-0 flex flex-col"

@@ -95,7 +95,7 @@ export function RecurringCard({
 
   return (
     <div
-      className={`ateqo-card ateqo-transition p-5 animate-ateqo-card ${statusMeta.borderCls} ${
+      className={`ateqo-card ateqo-shimmer-card ateqo-transition p-5 animate-ateqo-card ${statusMeta.borderCls} ${
         !item.isActive ? "opacity-75" : ""
       }`}
     >

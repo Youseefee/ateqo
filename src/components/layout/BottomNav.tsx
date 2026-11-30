@@ -84,7 +84,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed bottom-0 inset-x-0 z-40 bg-surface/94 backdrop-blur-md border-t border-border safe-bottom"
+      className="fixed bottom-0 inset-x-0 z-40 bg-surface/82 backdrop-blur-md border-t border-border safe-bottom"
     >
       <div className="max-w-2xl mx-auto px-2 pt-1.5 pb-1 grid grid-cols-5 items-end gap-1">
         {RIGHT_TABS.map(renderTab)}

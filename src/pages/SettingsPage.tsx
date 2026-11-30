@@ -402,7 +402,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       </div>
 
       {/* 1. Preferences & Voice AI */}
-      <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
+      <section className="ateqo-card ateqo-shimmer-card divide-y divide-border/70 overflow-hidden">
         {/* AI Status Row */}
         <div className="flex items-center justify-between gap-3 p-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -690,7 +690,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       </section>
 
       {/* 2. Wallets Management */}
-      <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
+      <section className="ateqo-card ateqo-shimmer-card divide-y divide-border/70 overflow-hidden">
         <div className="flex items-center gap-3 p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-transfer-soft text-transfer">
             <AnimWalletIcon size={18} active />
@@ -819,7 +819,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       </section>
 
       {/* 3. Workspaces Management */}
-      <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
+      <section className="ateqo-card ateqo-shimmer-card divide-y divide-border/70 overflow-hidden">
         <div className="flex items-center gap-3 p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
             <Layers className="h-4.5 w-4.5" />
@@ -892,7 +892,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       </section>
 
       {/* 4. Categories Management */}
-      <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
+      <section className="ateqo-card ateqo-shimmer-card divide-y divide-border/70 overflow-hidden">
         <div className="flex items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -973,7 +973,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
       </section>
 
       {/* 5. Data & Backup */}
-      <section className="ateqo-card divide-y divide-border/70 overflow-hidden">
+      <section className="ateqo-card ateqo-shimmer-card divide-y divide-border/70 overflow-hidden">
         <div className="flex items-center gap-3 p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-income-soft text-income">
             <Database className="h-4.5 w-4.5" />

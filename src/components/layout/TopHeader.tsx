@@ -62,7 +62,7 @@ export function TopHeader({
   const isSettingsActive = activeTab === "settings";
 
   return (
-    <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-border/80 safe-top">
+    <header className="sticky top-0 z-30 bg-canvas/75 backdrop-blur-md border-b border-border/80 safe-top">
       <div className="max-w-2xl mx-auto px-3.5 sm:px-4 pb-2.5">
         {/* Clean Brand & Actions Row (zero truncation on any phone width) */}
         <div className="flex items-center justify-between gap-2 mb-2.5">

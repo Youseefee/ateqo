@@ -14,7 +14,7 @@ export function DebtSummaryStrip({ overview }: DebtSummaryStripProps) {
   const { totalReceivable, totalPayable, netPosition } = overview;
 
   return (
-    <div className="ateqo-card grid grid-cols-1 divide-y divide-border overflow-hidden sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:divide-x-reverse animate-ateqo-card">
+    <div className="ateqo-card ateqo-shimmer-card grid grid-cols-1 divide-y divide-border overflow-hidden sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:divide-x-reverse animate-ateqo-card">
       {/* Receivable: ليك بره */}
       <div className="group p-4">
         <div className="flex items-center justify-between gap-2">

@@ -141,7 +141,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
       {activeTab === "budgets" && (
         <div className="space-y-4">
           {/* Overview Card */}
-          <div className="ateqo-card p-5">
+          <div className="ateqo-card ateqo-shimmer-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-[13px] font-medium text-ink-muted">
@@ -241,7 +241,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
       {activeTab === "recurring" && (
         <div className="space-y-4">
           {/* Summary Strip */}
-          <div className="ateqo-card p-5">
+          <div className="ateqo-card ateqo-shimmer-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-[13px] font-medium text-ink-muted tabular-nums">

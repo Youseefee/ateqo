@@ -70,6 +70,12 @@ export function AppShell({
           : "relative min-h-dvh bg-canvas text-ink flex flex-col selection:bg-brand/15 selection:text-brand overflow-x-clip"
       }
     >
+      {/* Global Ambient Diagonal Metallic Sheen Backdrop */}
+      <div
+        aria-hidden="true"
+        className="ateqo-bg-sheen pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      />
+
       {!isFullScreenBot && (
         <TopHeader
           workspaces={workspaces}
@@ -84,12 +90,12 @@ export function AppShell({
       <main
         className={
           isFullScreenBot
-            ? `flex-1 min-h-0 w-full max-w-2xl mx-auto flex flex-col pt-[var(--ateqo-safe-top)] ${
+            ? `relative z-10 flex-1 min-h-0 w-full max-w-2xl mx-auto flex flex-col pt-[var(--ateqo-safe-top)] ${
                 keyboardPinned
                   ? "pb-0"
                   : "pb-[calc(5.25rem+var(--ateqo-safe-bottom))]"
               }`
-            : "flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-[calc(6.5rem+var(--ateqo-safe-bottom))]"
+            : "relative z-10 flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-[calc(6.5rem+var(--ateqo-safe-bottom))]"
         }
       >
         {children}
