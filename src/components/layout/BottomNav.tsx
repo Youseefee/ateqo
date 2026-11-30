@@ -84,7 +84,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed bottom-0 inset-x-0 z-40 bg-surface/98 border-t border-border safe-bottom"
+      className="fixed bottom-0 inset-x-0 z-40 bg-surface/94 backdrop-blur-md border-t border-border safe-bottom"
     >
       <div className="max-w-2xl mx-auto px-2 pt-1.5 pb-1 grid grid-cols-5 items-end gap-1">
         {RIGHT_TABS.map(renderTab)}
@@ -100,15 +100,15 @@ export function BottomNav({
           <span
             className={`w-[52px] h-[52px] -mt-5 rounded-full flex items-center justify-center ring-4 ring-canvas ateqo-transition ${
               isBotActive
-                ? "bg-gradient-to-br from-[#147A5E] to-[#1C9B77] text-white shadow-[0_8px_24px_rgba(20,122,94,0.42)] scale-[1.05]"
-                : "bg-brand hover:bg-brand-hover text-[#FAF9F5] animate-ateqo-aura group-hover:scale-[1.04]"
+                ? "bg-brand text-brand-fg shadow-[0_10px_26px_rgba(0,0,0,0.32)] dark:shadow-[0_10px_26px_rgba(255,255,255,0.16)] scale-[1.06]"
+                : "bg-brand hover:bg-brand-hover text-brand-fg animate-ateqo-aura group-hover:scale-[1.04]"
             }`}
           >
             <AnimChatSparkIcon size={23} active={isBotActive} className="w-[23px] h-[23px]" />
           </span>
           <span
             className={`text-[11px] sm:text-[12px] leading-none whitespace-nowrap ${
-              isBotActive ? "font-bold text-brand" : "font-semibold text-ink-muted group-hover:text-brand"
+              isBotActive ? "font-bold text-ink" : "font-semibold text-ink-muted group-hover:text-ink"
             }`}
           >
             بوت عتيقو

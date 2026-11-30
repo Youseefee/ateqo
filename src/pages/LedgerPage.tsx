@@ -251,7 +251,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
             <button
               type="button"
               onClick={() => onOpenManualEntry("expense")}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2.5 text-[14px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2.5 text-[14px] font-semibold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
             >
               <AnimPlusIcon size={16} />
               <span>إضافة</span>
@@ -313,7 +313,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
               <button
                 type="button"
                 onClick={() => onOpenManualEntry("expense")}
-                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
               >
                 <AnimPlusIcon size={15} />
                 <span>إضافة معاملة</span>
@@ -414,7 +414,7 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
             <button
               type="button"
               onClick={() => onOpenManualEntry("debt")}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-[13px] font-semibold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
             >
               <AnimPlusIcon size={16} />
               <span>تسجيل آجل جديد</span>
@@ -423,14 +423,14 @@ export function LedgerPage({ onOpenManualEntry, onEditTransaction, onNotify }: L
 
           {filteredCounterparties.length === 0 ? (
             <div className="ateqo-card flex flex-col items-center justify-center px-6 py-10 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-warning">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
                 <AnimDebtIcon size={22} />
               </div>
               <h2 className="mt-3 text-base font-bold text-ink">مفيش حسابات آجل</h2>
               <button
                 type="button"
                 onClick={() => onOpenManualEntry("debt")}
-                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+                className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
               >
                 <AnimPlusIcon size={15} />
                 <span>إضافة آجل</span>

@@ -166,7 +166,7 @@ export function RecurringCard({
             type="button"
             disabled={paying}
             onClick={handlePayNow}
-            className="ateqo-transition group flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-soft px-3.5 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-white active:scale-[0.99] disabled:opacity-50"
+            className="ateqo-transition group flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-soft px-3.5 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-brand-fg active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             <AnimCheckIcon size={16} />
             <span>{paying ? "جاري التسجيل..." : "تسجيل الآن"}</span>

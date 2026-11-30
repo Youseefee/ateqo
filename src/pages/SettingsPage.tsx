@@ -56,7 +56,7 @@ interface HealthState {
 }
 
 const ACCENT_SWATCHES = [
-  "#16423C",
+  "#111111",
   "#B87D28",
   "#1D648A",
   "#C23B48",
@@ -476,7 +476,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             }`}
           >
             <span
-              className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`h-5 w-5 rounded-full bg-brand-fg shadow-[0_1px_3px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 settings.autoSaveVoice ? "translate-x-5" : "translate-x-0"
               }`}
             />
@@ -510,7 +510,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               }`}
             >
               <span
-                className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`h-5 w-5 rounded-full bg-brand-fg shadow-[0_1px_3px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   reminderConfig.enabled ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -575,7 +575,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                   }`}
                 >
                   <span
-                    className={`h-5 w-5 rounded-full bg-surface shadow-[0_1px_3px_rgba(26,25,22,0.2)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`h-5 w-5 rounded-full bg-brand-fg shadow-[0_1px_3px_rgba(0,0,0,0.22)] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       reminderConfig.quietHoursEnabled ? "translate-x-5" : "translate-x-0"
                     }`}
                   />
@@ -613,7 +613,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               <button
                 type="button"
                 onClick={onPreviewMessengerReminder}
-                className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[12px] font-bold text-[#FAF9F5] hover:bg-brand-hover cursor-pointer"
+                className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[12px] font-bold text-brand-fg hover:bg-brand-hover cursor-pointer"
               >
                 <BellRing className="h-3.5 w-3.5" />
                 <span>معاينة</span>
@@ -623,7 +623,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
               type="button"
               disabled={testingNotification}
               onClick={() => void handleTestReminder()}
-              className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-3.5 py-2 text-[12px] font-semibold text-brand hover:bg-brand hover:text-[#FAF9F5] disabled:opacity-50 cursor-pointer"
+              className="ateqo-transition inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-3.5 py-2 text-[12px] font-semibold text-brand hover:bg-brand hover:text-brand-fg disabled:opacity-50 cursor-pointer"
             >
               <BellRing className="h-3.5 w-3.5" />
               <span>{testingNotification ? "جاري..." : "تجربة الإشعار"}</span>
@@ -734,7 +734,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
                     <button
                       type="button"
                       onClick={() => handleSaveOpeningBalance(wallet.id)}
-                      className="ateqo-transition group flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-[#FAF9F5] hover:bg-brand-hover"
+                      className="ateqo-transition group flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-fg hover:bg-brand-hover"
                       aria-label="حفظ"
                     >
                       <AnimCheckIcon size={16} />
@@ -809,7 +809,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             </div>
             <button
               type="submit"
-              className="ateqo-transition group inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+              className="ateqo-transition group inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-brand-fg cursor-pointer"
             >
               <AnimPlusIcon size={15} />
               <span>إضافة محفظة</span>
@@ -865,7 +865,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             />
             <button
               type="submit"
-              className="ateqo-transition group inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2.5 text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+              className="ateqo-transition group inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2.5 text-[13px] font-bold text-brand hover:bg-brand hover:text-brand-fg cursor-pointer"
             >
               <AnimPlusIcon size={15} />
               <span>إضافة</span>
@@ -963,7 +963,7 @@ export function SettingsPage({ onNotify, onPreviewMessengerReminder }: SettingsP
             </div>
             <button
               type="submit"
-              className="ateqo-transition group inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+              className="ateqo-transition group inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-bold text-brand hover:bg-brand hover:text-brand-fg cursor-pointer"
             >
               <AnimPlusIcon size={15} />
               <span>إضافة تصنيف</span>

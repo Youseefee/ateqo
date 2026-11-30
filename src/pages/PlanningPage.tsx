@@ -170,7 +170,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
                   setEditingBudget(null);
                   setBudgetModalOpen(true);
                 }}
-                className="ateqo-transition group inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-[15px] font-semibold text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.18)] hover:bg-brand-hover active:scale-[0.98]"
+                className="ateqo-transition group inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-[15px] font-semibold text-brand-fg shadow-[0_4px_14px_rgba(0,0,0,0.14)] hover:bg-brand-hover active:scale-[0.98] cursor-pointer"
               >
                 <AnimPlusIcon size={17} />
                 <span>ميزانية جديدة</span>
@@ -209,7 +209,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
                   setEditingBudget(null);
                   setBudgetModalOpen(true);
                 }}
-                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-white cursor-pointer"
+                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-brand-fg cursor-pointer"
               >
                 <AnimPlusIcon size={15} />
                 <span>إضافة ميزانية</span>
@@ -277,7 +277,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
                   setEditingRecurring(null);
                   setRecurringModalOpen(true);
                 }}
-                className="ateqo-transition group inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-[15px] font-semibold text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.18)] hover:bg-brand-hover active:scale-[0.98]"
+                className="ateqo-transition group inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-[15px] font-semibold text-brand-fg shadow-[0_4px_14px_rgba(0,0,0,0.14)] hover:bg-brand-hover active:scale-[0.98] cursor-pointer"
               >
                 <AnimPlusIcon size={17} />
                 <span>التزام جديد</span>
@@ -297,7 +297,7 @@ export function PlanningPage({ onNotify }: PlanningPageProps) {
                   setEditingRecurring(null);
                   setRecurringModalOpen(true);
                 }}
-                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-white cursor-pointer"
+                className="ateqo-transition group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand hover:bg-brand hover:text-brand-fg cursor-pointer"
               >
                 <AnimPlusIcon size={15} />
                 <span>إضافة التزام</span>

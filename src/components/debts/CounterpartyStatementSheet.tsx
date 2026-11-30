@@ -159,7 +159,7 @@ export function CounterpartyStatementSheet({
             <button
               type="button"
               onClick={handleCopyStatement}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand-soft px-3 py-2 text-[13px] font-semibold text-brand ateqo-transition hover:bg-brand hover:text-[#FAF9F5]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand-soft px-3 py-2 text-[13px] font-semibold text-brand ateqo-transition hover:bg-brand hover:text-brand-fg"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               <span>{copied ? "تم النسخ" : "نسخ للواتساب"}</span>
@@ -263,7 +263,7 @@ export function CounterpartyStatementSheet({
                         <button
                           type="button"
                           onClick={() => onSettleDebt(debt)}
-                          className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[13px] font-semibold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
+                          className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[13px] font-semibold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.98]"
                         >
                           <AnimDebtIcon size={16} />
                           <span>{isRec ? "تسجيل تحصيل" : "تسجيل سداد"}</span>

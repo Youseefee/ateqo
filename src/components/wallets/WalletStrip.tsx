@@ -35,7 +35,7 @@ export function WalletStrip({
         <button
           type="button"
           onClick={() => onOpenTransfer()}
-          className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold bg-transfer-soft hover:bg-transfer/15 text-transfer ateqo-transition active:scale-95 cursor-pointer shrink-0"
+          className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold bg-surface hover:bg-surface-muted text-ink border border-border ateqo-transition active:scale-95 cursor-pointer shrink-0"
         >
           <AnimTransferIcon size={16} />
           <span>تحويل</span>
@@ -52,20 +52,21 @@ export function WalletStrip({
               type="button"
               onClick={() => onOpenTransfer(wallet.id)}
               style={{
-                background: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
+                background: `linear-gradient(140deg, ${from} 0%, ${to} 100%)`,
               }}
-              className="group relative overflow-hidden min-w-[168px] sm:min-w-[178px] flex-shrink-0 snap-start text-right p-3 rounded-[22px] shadow-[0_8px_20px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5 animate-ateqo-card"
+              className="group relative overflow-hidden min-w-[168px] sm:min-w-[178px] flex-shrink-0 snap-start text-right p-3 rounded-[24px] ring-1 ring-inset ring-white/18 shadow-[0_10px_24px_rgba(10,10,10,0.12)] hover:shadow-[0_14px_30px_rgba(10,10,10,0.18)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.45)] ateqo-transition active:scale-[0.98] cursor-pointer space-y-2.5 animate-ateqo-card"
             >
-              {/* Subtle geometric watermark */}
+              {/* Harmonized circular arc watermark matching Hero Card */}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 180 120"
                 fill="none"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.13]"
+                preserveAspectRatio="xMidYMid slice"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
               >
-                <circle cx="28" cy="18" r="42" fill="#FFFFFF" />
-                <circle cx="155" cy="105" r="46" fill="#FFFFFF" fillOpacity="0.55" />
+                <circle cx="28" cy="18" r="56" stroke="#FFFFFF" strokeWidth="1.4" />
+                <circle cx="28" cy="18" r="90" stroke="#FFFFFF" strokeWidth="1" />
+                <circle cx="155" cy="105" r="46" fill="#FFFFFF" fillOpacity="0.45" />
               </svg>
 
               {/* Wallet Name + Icon Row */}
@@ -84,7 +85,7 @@ export function WalletStrip({
               </div>
 
               {/* Prominent Balance Box */}
-              <div className="relative rounded-[15px] bg-surface px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.14)]">
+              <div className="relative rounded-[16px] bg-surface border border-black/[0.05] dark:border-white/[0.08] px-3 py-2.5 text-center shadow-[0_6px_14px_rgba(0,0,0,0.14)]">
                 <p
                   className={`text-xl font-extrabold ateqo-num tracking-tight truncate ${
                     isNegative ? "text-expense" : "text-ink"

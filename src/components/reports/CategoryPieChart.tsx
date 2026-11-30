@@ -53,7 +53,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
                 innerRadius={56}
                 outerRadius={86}
                 paddingAngle={2.5}
-                stroke="#FFFFFF"
+                stroke="var(--color-surface)"
                 strokeWidth={2}
               >
                 {data.map((entry, idx) => (
@@ -65,15 +65,16 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
               </Pie>
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#FFFFFF",
-                  border: "1px solid #E6E1D6",
+                  backgroundColor: "var(--color-surface)",
+                  border: "1px solid var(--color-border)",
                   borderRadius: "14px",
-                  color: "#1A1916",
-                  boxShadow: "0 10px 28px rgba(26,25,22,0.10)",
+                  color: "var(--color-ink)",
+                  boxShadow: "0 12px 30px rgba(0,0,0,0.16)",
                   fontSize: "13px",
                   fontFamily: '"Alexandria", sans-serif',
                   direction: "rtl",
                 }}
+                itemStyle={{ color: "var(--color-ink)" }}
                 formatter={(value: number | string) => [
                   formatCurrency(Number(value) || 0),
                   "المصروف",

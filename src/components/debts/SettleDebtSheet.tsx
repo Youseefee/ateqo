@@ -257,7 +257,7 @@ export function SettleDebtSheet({
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-[#FAF9F5] ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-brand-fg ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
           >
             <AnimCheckIcon size={18} />
             <span>{submitting ? "جاري الحفظ..." : "تأكيد السداد"}</span>

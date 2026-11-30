@@ -162,29 +162,26 @@ export function ExpenseCategoryCards({
                 onClick={() => setExpandedId(isExpanded ? null : group.categoryId)}
                 aria-expanded={isExpanded}
                 style={{
-                  background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
+                  background: `linear-gradient(140deg, ${theme.from} 0%, ${theme.to} 100%)`,
                 }}
-                className="group relative w-full overflow-hidden rounded-[22px] p-2.5 sm:p-3 text-right shadow-[0_8px_22px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.16)] ateqo-transition active:scale-[0.99] cursor-pointer animate-ateqo-card"
+                className="group relative w-full overflow-hidden rounded-[24px] p-3 sm:p-3.5 text-right ring-1 ring-inset ring-white/18 shadow-[0_10px_28px_rgba(10,10,10,0.10)] hover:shadow-[0_14px_34px_rgba(10,10,10,0.16)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] ateqo-transition active:scale-[0.99] cursor-pointer animate-ateqo-card"
               >
-                {/* Subtle translucent geometric arrow/circle watermark */}
+                {/* Harmonized fine circular arc watermark matching Hero Card */}
                 <svg
                   aria-hidden="true"
-                  viewBox="0 0 260 100"
+                  viewBox="0 0 320 110"
                   fill="none"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.13]"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
                 >
-                  <circle cx="48" cy="86" r="56" fill="#FFFFFF" />
-                  <path
-                    d="M115 95L162 28L206 95H115Z"
-                    fill="#FFFFFF"
-                    fillOpacity="0.65"
-                  />
+                  <circle cx="44" cy="14" r="76" stroke="#FFFFFF" strokeWidth="1.4" />
+                  <circle cx="44" cy="14" r="118" stroke="#FFFFFF" strokeWidth="1" />
+                  <circle cx="292" cy="96" r="58" fill="#FFFFFF" fillOpacity="0.45" />
                 </svg>
 
                 <div className="relative flex items-center gap-2.5 sm:gap-3.5">
                   {/* Prominent Amount Box */}
-                  <div className="shrink-0 min-w-[104px] sm:min-w-[140px] rounded-[15px] bg-surface px-2.5 sm:px-3.5 py-2 sm:py-3 text-center shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
+                  <div className="shrink-0 min-w-[104px] sm:min-w-[140px] rounded-[16px] bg-surface border border-black/[0.05] dark:border-white/[0.08] px-2.5 sm:px-3.5 py-2 sm:py-3 text-center shadow-[0_6px_16px_rgba(0,0,0,0.14)]">
                     <p className="text-lg sm:text-2xl font-extrabold text-ink ateqo-num leading-tight">
                       {formatCurrency(group.amount)}
                     </p>

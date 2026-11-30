@@ -81,7 +81,7 @@ export function OfflineQueueBanner({
           type="button"
           disabled={retrying}
           onClick={handleRetryAll}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-brand-fg ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${retrying ? "animate-spin" : ""}`} />
           <span>{retrying ? "جاري الإرسال..." : "إعادة الإرسال"}</span>

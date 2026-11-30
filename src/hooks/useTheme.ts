@@ -24,7 +24,7 @@ export function applyThemeToDocument(theme: AteqoTheme): void {
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", isDark ? "#0D1110" : "#F6F4EF");
+    meta.setAttribute("content", isDark ? "#0A0A0A" : "#F7F7F5");
   }
 }
 

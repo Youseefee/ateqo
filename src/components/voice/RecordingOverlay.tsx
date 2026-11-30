@@ -105,7 +105,7 @@ export function RecordingOverlay({
             type="button"
             disabled={isStopping}
             onClick={onStopAndParse}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.22)] active:scale-[0.98] ateqo-transition cursor-pointer disabled:opacity-60"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-[0_6px_18px_rgba(0,0,0,0.16)] active:scale-[0.98] ateqo-transition cursor-pointer disabled:opacity-60"
           >
             <Send className="w-4 h-4 -scale-x-100" />
             <span>{isStopping ? "جاري الإرسال..." : "إرسال وفهم"}</span>

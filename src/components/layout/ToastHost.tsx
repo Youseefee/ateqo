@@ -46,10 +46,10 @@ export function ToastHost({ toasts, onDismiss, elevated = false }: ToastHostProp
           return (
             <div
               key={toast.id}
-              className="pointer-events-auto animate-ateqo-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-ink text-[#FAF9F5] shadow-[0_14px_34px_rgba(26,25,22,0.24)] border border-white/10"
+              className="pointer-events-auto animate-ateqo-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#111111] dark:bg-[#1E1E1E] text-white shadow-[0_14px_36px_rgba(0,0,0,0.28)] border border-black/10 dark:border-white/12"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-6 h-6 rounded-full bg-income/25 text-[#86DFB2] flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-white/12 text-[#86DFB2] flex items-center justify-center shrink-0">
                   <AnimCheckIcon animated size={15} className="w-3.5 h-3.5" />
                 </span>
                 <p className="text-[13px] sm:text-sm font-medium leading-snug break-words">
@@ -63,7 +63,7 @@ export function ToastHost({ toasts, onDismiss, elevated = false }: ToastHostProp
                     type="button"
                     disabled={isUndoing}
                     onClick={() => handleUndo(toast)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[13px] font-semibold bg-white/10 hover:bg-white/16 text-[#E8C078] ateqo-transition cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[13px] font-semibold bg-white/12 hover:bg-white/20 text-white ateqo-transition cursor-pointer disabled:opacity-50"
                   >
                     <RotateCcw className={`w-3.5 h-3.5 ${isUndoing ? "animate-spin" : ""}`} />
                     <span>{isUndoing ? "جاري..." : "تراجع"}</span>
@@ -73,7 +73,7 @@ export function ToastHost({ toasts, onDismiss, elevated = false }: ToastHostProp
                   type="button"
                   onClick={() => onDismiss(toast.id)}
                   aria-label="إغلاق الإشعار"
-                  className="p-1.5 rounded-lg text-[#FAF9F5]/70 hover:text-[#FAF9F5] hover:bg-white/10 ateqo-transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 ateqo-transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

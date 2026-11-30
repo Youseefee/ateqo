@@ -125,7 +125,7 @@ export function GameyatSection({
         <button
           type="button"
           onClick={() => setAdding((v) => !v)}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] ateqo-transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-brand-fg ateqo-transition cursor-pointer shrink-0"
         >
           {adding ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
           <span>{adding ? "إغلاق" : "جديدة"}</span>
@@ -203,7 +203,7 @@ export function GameyatSection({
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl text-sm font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl text-sm font-bold bg-brand hover:bg-brand-hover text-brand-fg cursor-pointer disabled:opacity-50"
           >
             {saving ? "حفظ..." : "حفظ"}
           </button>
@@ -235,10 +235,21 @@ export function GameyatSection({
               <div
                 key={item.id}
                 style={{
-                  background: `linear-gradient(135deg, ${theme.from} 0%, ${theme.to} 100%)`,
+                  background: `linear-gradient(140deg, ${theme.from} 0%, ${theme.to} 100%)`,
                 }}
-                className="ateqo-list-item relative overflow-hidden rounded-[22px] p-3 shadow-[0_8px_22px_rgba(26,25,22,0.12)] hover:shadow-[0_12px_28px_rgba(26,25,22,0.17)] ateqo-transition space-y-2.5 animate-ateqo-card"
+                className="ateqo-list-item relative overflow-hidden rounded-[24px] p-3.5 ring-1 ring-inset ring-white/18 shadow-[0_10px_26px_rgba(10,10,10,0.12)] hover:shadow-[0_14px_32px_rgba(10,10,10,0.18)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] ateqo-transition space-y-2.5 animate-ateqo-card"
               >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 320 130"
+                  fill="none"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+                >
+                  <circle cx="44" cy="18" r="80" stroke="#FFFFFF" strokeWidth="1.4" />
+                  <circle cx="44" cy="18" r="122" stroke="#FFFFFF" strokeWidth="1" />
+                  <circle cx="290" cy="112" r="56" fill="#FFFFFF" fillOpacity="0.42" />
+                </svg>
                 <div className="relative flex items-center gap-3">
                   {/* Amount Box */}
                   <div className="shrink-0 min-w-[116px] rounded-[16px] bg-surface px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.14)]">

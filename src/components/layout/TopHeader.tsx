@@ -62,12 +62,12 @@ export function TopHeader({
   const isSettingsActive = activeTab === "settings";
 
   return (
-    <header className="sticky top-0 z-30 bg-canvas/98 border-b border-border/80 safe-top">
+    <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-border/80 safe-top">
       <div className="max-w-2xl mx-auto px-3.5 sm:px-4 pb-2.5">
         {/* Clean Brand & Actions Row (zero truncation on any phone width) */}
-        <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-brand text-[#FAF9F5] flex items-center justify-center shadow-[0_4px_12px_rgba(22,66,60,0.18)] shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand text-brand-fg flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.14)] dark:shadow-[0_4px_14px_rgba(255,255,255,0.08)] shrink-0">
               <AteqoEmblemIcon size={20} className="w-5 h-5" />
             </div>
             <div className="flex items-center gap-1.5 min-w-0">
@@ -92,9 +92,9 @@ export function TopHeader({
               onClick={toggleTheme}
               aria-label={isDark ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي"}
               title={isDark ? "الوضع النهاري" : "الوضع الليلي"}
-              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-accent hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-border text-ink-muted hover:text-ink hover:border-border-strong hover:bg-surface-muted active:scale-95 ateqo-transition cursor-pointer shrink-0"
             >
-              {isDark ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px]" />}
+              {isDark ? <Sun className="w-[18px] h-[18px] text-ink" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
 
             <button
@@ -105,7 +105,7 @@ export function TopHeader({
               title="الإعدادات"
               className={`group inline-flex items-center justify-center w-9 h-9 rounded-xl border active:scale-95 ateqo-transition cursor-pointer shrink-0 ${
                 isSettingsActive
-                  ? "bg-brand text-white border-brand shadow-[0_4px_12px_rgba(22,66,60,0.2)]"
+                  ? "bg-brand text-brand-fg border-brand shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
                   : "bg-surface text-ink-muted border-border hover:text-ink hover:border-border-strong hover:bg-surface-muted"
               }`}
             >
@@ -122,7 +122,7 @@ export function TopHeader({
         <div
           role="tablist"
           aria-label="مساحات العمل"
-          className="flex items-center gap-1 p-1 rounded-xl bg-surface-muted overflow-x-auto no-scrollbar scroll-smooth"
+          className="flex items-center gap-1 p-1 rounded-xl bg-surface-muted/90 border border-border/60 overflow-x-auto no-scrollbar scroll-smooth"
         >
           <button
             ref={activeWorkspaceId === "all" ? activeTabBtnRef : undefined}
@@ -130,9 +130,9 @@ export function TopHeader({
             role="tab"
             aria-selected={activeWorkspaceId === "all"}
             onClick={() => handleSelectWorkspace("all")}
-            className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
               activeWorkspaceId === "all"
-                ? "bg-surface text-ink font-bold shadow-xs"
+                ? "bg-surface text-ink font-bold shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
                 : "text-ink-muted font-medium hover:text-ink"
             }`}
           >
@@ -149,9 +149,9 @@ export function TopHeader({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectWorkspace(ws.id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] sm:text-[13px] whitespace-nowrap ateqo-transition cursor-pointer ${
                   isActive
-                    ? "bg-surface text-ink font-bold shadow-xs"
+                    ? "bg-surface text-ink font-bold shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
                     : "text-ink-muted font-medium hover:text-ink"
                 }`}
               >

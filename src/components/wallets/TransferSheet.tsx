@@ -272,7 +272,7 @@ export function TransferSheet({
           <button
             type="submit"
             disabled={saving}
-            className="group w-full py-3.5 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.20)] active:scale-[0.99] ateqo-transition inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="group w-full py-3.5 px-5 rounded-2xl text-[15px] font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-[0_6px_18px_rgba(0,0,0,0.16)] active:scale-[0.99] ateqo-transition inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <AnimCheckIcon size={18} />
             <span>{saving ? "جاري التحويل..." : "تأكيد التحويل"}</span>

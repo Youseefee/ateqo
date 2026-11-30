@@ -34,8 +34,21 @@ export function NasehAmeenCard({ data, onAction }: NasehAmeenCardProps) {
   return (
     <section
       aria-label="ناصح أمين"
-      className={`ateqo-shimmer-card relative overflow-hidden rounded-[24px] bg-gradient-to-br ${toneGradient} p-4 text-white shadow-[0_10px_28px_rgba(26,25,22,0.14)] animate-ateqo-card`}
+      className={`ateqo-shimmer-card relative overflow-hidden rounded-[24px] bg-gradient-to-br ${toneGradient} p-4.5 text-white ring-1 ring-inset ring-white/18 shadow-[0_12px_30px_rgba(10,10,10,0.13)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.48)] animate-ateqo-card`}
     >
+      {/* Harmonized circular arc watermark matching Hero Card */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 360 150"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+      >
+        <circle cx="48" cy="20" r="88" stroke="#FFFFFF" strokeWidth="1.4" />
+        <circle cx="48" cy="20" r="136" stroke="#FFFFFF" strokeWidth="1" />
+        <circle cx="328" cy="136" r="68" fill="#FFFFFF" fillOpacity="0.45" />
+      </svg>
+
       <div className="relative space-y-2.5">
         {/* Top Row */}
         <div className="flex items-center justify-between gap-2">

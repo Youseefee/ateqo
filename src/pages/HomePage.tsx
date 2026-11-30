@@ -129,67 +129,45 @@ export function HomePage({
       {/* Hero Balance Card */}
       <section
         aria-label="ملخص الشهر"
-        className="ateqo-shimmer-card relative overflow-hidden ateqo-hero-card p-4 sm:p-6 animate-ateqo-card"
+        className="ateqo-shimmer-card relative overflow-hidden ateqo-hero-card p-5 sm:p-7 animate-ateqo-card"
       >
-        {/* Subtle organic radial & arc geometry */}
+        {/* Subtle monochrome radial & arc geometry */}
         <svg
           aria-hidden="true"
           viewBox="0 0 480 220"
           fill="none"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
+          className="pointer-events-none absolute inset-0 h-full w-full text-ink opacity-[0.075] dark:opacity-[0.09]"
         >
-          <circle cx="64" cy="24" r="138" stroke="#FAF9F5" strokeWidth="1.5" />
-          <circle cx="64" cy="24" r="204" stroke="#FAF9F5" strokeWidth="1" />
+          <circle cx="64" cy="24" r="138" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="64" cy="24" r="204" stroke="currentColor" strokeWidth="1" />
           <path
             d="M270 230C270 120 356 32 466 32"
-            stroke="#FAF9F5"
+            stroke="currentColor"
             strokeWidth="1.5"
           />
-          <circle cx="430" cy="195" r="96" fill="#FAF9F5" fillOpacity="0.45" />
+          <circle cx="430" cy="195" r="96" fill="currentColor" fillOpacity="0.48" />
         </svg>
 
         <div className="relative">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-[13px] sm:text-sm font-semibold text-[#FAF9F5]/90 truncate">
+            <h1 className="text-[14px] sm:text-[15px] font-bold text-ink truncate">
               صافي الشهر
             </h1>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] sm:text-[12px] font-bold shrink-0 ${
-                isTrendUp
-                  ? "bg-[#86EFAC]/20 text-[#86EFAC]"
-                  : "bg-[#FCA5A5]/20 text-[#FCA5A5]"
-              }`}
-            >
+            <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] sm:text-[12px] font-bold shrink-0 bg-black/[0.08] dark:bg-white/[0.14] text-ink">
               {isTrendUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
               <span>{isTrendUp ? "فائض" : "عجز"}</span>
             </span>
           </div>
 
-          <p
-            className={`mt-1.5 text-3xl sm:text-5xl font-extrabold ateqo-num tracking-tight leading-tight break-words ${
-              summary.net < 0
-                ? "text-[#FF5A67]"
-                : summary.net > 0
-                  ? "text-[#4ADE80]"
-                  : "text-[#FAF9F5]"
-            }`}
-          >
+          <p className="mt-2 text-3xl sm:text-5xl font-extrabold ateqo-num tracking-tight leading-tight break-words text-ink">
             {formatCurrency(summary.net, { showSign: summary.net !== 0 })}
           </p>
 
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-[12px] text-[#FAF9F5]/75 tabular-nums flex-wrap">
+          <div className="mt-2 flex items-center justify-between gap-2 text-[12px] sm:text-[13px] text-ink-muted tabular-nums flex-wrap">
             <span>
               الكلي:{" "}
-              <strong
-                className={`font-extrabold ateqo-num ${
-                  allTimeSummary.net < 0
-                    ? "text-[#FF6B77]"
-                    : allTimeSummary.net > 0
-                      ? "text-[#4ADE80]"
-                      : "text-[#FAF9F5]"
-                }`}
-              >
+              <strong className="font-bold ateqo-num text-ink-muted">
                 {formatCurrency(allTimeSummary.net, { showSign: allTimeSummary.net !== 0 })}
               </strong>
             </span>
@@ -197,43 +175,43 @@ export function HomePage({
           </div>
 
           {/* Flat 4-column metric strip */}
-          <div className="mt-4 pt-3.5 border-t border-white/12 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-3">
+          <div className="mt-4 pt-4 border-t border-black/[0.08] dark:border-white/[0.10] grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-3">
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
-                <AnimIncomeIcon size={15} className="text-[#86EFAC] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-ink-muted">
+                <AnimIncomeIcon size={15} className="text-ink-muted shrink-0" />
                 <span>إيرادات</span>
               </div>
-              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-ink truncate">
                 {formatCurrency(summary.totalIncome)}
               </p>
             </div>
 
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
-                <AnimExpenseIcon size={15} className="text-[#FCA5A5] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-ink-muted">
+                <AnimExpenseIcon size={15} className="text-ink-muted shrink-0" />
                 <span>مصروفات</span>
               </div>
-              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-ink truncate">
                 {formatCurrency(summary.totalExpense)}
               </p>
             </div>
 
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
-                <AnimDebtIcon size={15} className="text-[#FCD34D] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-ink-muted">
+                <AnimDebtIcon size={15} className="text-ink-muted shrink-0" />
                 <span>ليك</span>
               </div>
-              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-ink truncate">
                 {formatCurrency(debtOverview.totalReceivable)}
               </p>
             </div>
 
             <div className="space-y-0.5 min-w-0">
-              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-[#FAF9F5]/75">
-                <AnimDebtIcon size={15} className="text-[#FDBA74] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium text-ink-muted">
+                <AnimDebtIcon size={15} className="text-ink-muted shrink-0" />
                 <span>عليك</span>
               </div>
-              <p className="text-base sm:text-xl font-extrabold ateqo-num text-[#FAF9F5] truncate">
+              <p className="text-base sm:text-xl font-extrabold ateqo-num text-ink truncate">
                 {formatCurrency(debtOverview.totalPayable)}
               </p>
             </div>

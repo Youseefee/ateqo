@@ -175,7 +175,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
             type="button"
             disabled={exportingType !== null}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 px-3 py-2.5 text-[12px] sm:text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 px-3.5 py-2.5 text-[12px] sm:text-[13px] font-bold text-brand-fg shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
           >
             {exportingType === "pdf" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -189,7 +189,7 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
             type="button"
             disabled={exportingType !== null}
             onClick={handleDownloadExcel}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#147A5E] hover:bg-[#0F614A] disabled:opacity-60 px-3 py-2.5 text-[12px] sm:text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-surface hover:bg-surface-muted border border-border-strong disabled:opacity-60 px-3.5 py-2.5 text-[12px] sm:text-[13px] font-bold text-ink shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
           >
             {exportingType === "excel" ? (
               <Loader2 className="h-4 w-4 animate-spin" />

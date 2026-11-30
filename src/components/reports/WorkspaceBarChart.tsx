@@ -47,24 +47,24 @@ export function WorkspaceBarChart({ data }: WorkspaceBarChartProps) {
       <div className="h-60 w-full" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E9E4DA" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" strokeOpacity={0.65} vertical={false} />
             <XAxis
               dataKey="name"
-              stroke="#E9E4DA"
+              stroke="var(--color-border)"
               tick={{
-                fill: "#5E5A52",
+                fill: "var(--color-ink-muted)",
                 fontSize: 13,
-                fontFamily: '"IBM Plex Sans Arabic", sans-serif',
+                fontFamily: '"Alexandria", sans-serif',
               }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              stroke="#E9E4DA"
+              stroke="var(--color-border)"
               tick={{
-                fill: "#5E5A52",
+                fill: "var(--color-ink-muted)",
                 fontSize: 13,
-                fontFamily: '"IBM Plex Sans Arabic", sans-serif',
+                fontFamily: '"Satoshi", "Alexandria", sans-serif',
               }}
               axisLine={false}
               tickLine={false}
@@ -74,17 +74,18 @@ export function WorkspaceBarChart({ data }: WorkspaceBarChartProps) {
               }
             />
             <Tooltip
-              cursor={{ fill: "rgba(22, 66, 60, 0.05)" }}
+              cursor={{ fill: "var(--color-surface-muted)", opacity: 0.45 }}
               contentStyle={{
-                backgroundColor: "#FFFFFF",
-                border: "1px solid #E6E1D6",
+                backgroundColor: "var(--color-surface)",
+                border: "1px solid var(--color-border)",
                 borderRadius: "14px",
-                color: "#1A1916",
-                boxShadow: "0 10px 28px rgba(26,25,22,0.10)",
+                color: "var(--color-ink)",
+                boxShadow: "0 12px 30px rgba(0,0,0,0.16)",
                 fontSize: "13px",
-                fontFamily: '"IBM Plex Sans Arabic", sans-serif',
+                fontFamily: '"Alexandria", sans-serif',
                 direction: "rtl",
               }}
+              itemStyle={{ color: "var(--color-ink)" }}
               formatter={(value: number | string, name: string) => [
                 formatCurrency(Number(value) || 0),
                 name === "income" ? "إيرادات" : "مصاريف",

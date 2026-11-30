@@ -917,45 +917,45 @@ export function AteqoChatDrawer({
       onClick={isInlineOrEmbedded ? undefined : (e) => e.stopPropagation()}
       className={
         inline
-          ? "w-full rounded-[24px] bg-surface border border-border-strong/70 shadow-[0_10px_30px_rgba(22,66,60,0.09)] flex flex-col overflow-hidden animate-ateqo-card"
+          ? "w-full rounded-[24px] bg-surface border border-border shadow-[0_12px_36px_rgba(10,10,10,0.06)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.48)] flex flex-col overflow-hidden animate-ateqo-card"
           : embedded
             ? "w-full flex-1 min-h-0 bg-canvas flex flex-col overflow-hidden"
             : "w-full sm:max-w-xl h-[calc(92dvh-var(--ateqo-safe-top))] sm:h-[85dvh] ateqo-sheet flex flex-col overflow-hidden"
       }
     >
-      {/* Branded Gradient Header (hidden in full-screen Bot tab) */}
+      {/* Crisp Monochrome Header (hidden in full-screen Bot tab) */}
       {!embedded && (
-        <div className="relative overflow-hidden px-4 py-3.5 bg-gradient-to-l from-[#16423C] via-[#14584B] to-[#1A6E5A] text-[#FAF9F5] shrink-0">
+        <div className="relative overflow-hidden px-4 py-3.5 bg-surface border-b border-border text-ink shrink-0">
           <svg
             aria-hidden="true"
             viewBox="0 0 360 90"
             fill="none"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
+            className="pointer-events-none absolute inset-0 h-full w-full text-ink opacity-[0.05] dark:opacity-[0.07]"
           >
-            <circle cx="36" cy="18" r="54" fill="#FFFFFF" />
-            <circle cx="320" cy="82" r="64" fill="#FFFFFF" fillOpacity="0.55" />
+            <circle cx="36" cy="18" r="54" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="320" cy="82" r="64" fill="currentColor" fillOpacity="0.45" />
           </svg>
 
           <div className="relative flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/16 text-[#FAF9F5] ring-1 ring-white/20">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-fg shadow-[0_4px_14px_rgba(0,0,0,0.14)]">
                 <AteqoEmblemIcon size={21} className="w-[21px] h-[21px]" />
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#34D399] ring-2 ring-[#16423C]"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-income ring-2 ring-surface"
                 />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="text-[16px] font-extrabold text-white leading-tight truncate">
+                  <h2 className="text-[16px] font-extrabold text-ink leading-tight truncate">
                     بوت عتيقو
                   </h2>
-                  <span className="rounded-full bg-white/16 px-2 py-0.5 text-[10px] font-bold text-[#86EFAC] shrink-0">
+                  <span className="rounded-full bg-black/[0.07] dark:bg-white/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-ink shrink-0">
                     ذكي
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-[12px] text-[#FAF9F5]/80 truncate mt-0.5">
+                <p className="text-[11px] sm:text-[12px] text-ink-muted truncate mt-0.5">
                   سجّل مصاريفك واسأل بالصوت والكتابة والفواتير
                 </p>
               </div>
@@ -968,7 +968,7 @@ export function AteqoChatDrawer({
                   onClick={onExpand}
                   title="توسيع المحادثة"
                   aria-label="توسيع المحادثة"
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition active:scale-95 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-muted hover:bg-border/70 text-ink ateqo-transition active:scale-95 cursor-pointer"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
@@ -979,7 +979,7 @@ export function AteqoChatDrawer({
                   onClick={handleClearHistory}
                   title="مسح المحادثة"
                   aria-label="مسح المحادثة"
-                  className="flex h-8 px-2.5 items-center gap-1 rounded-xl text-[12px] font-bold bg-white/15 hover:bg-expense/80 text-white ateqo-transition active:scale-95 cursor-pointer"
+                  className="flex h-8 px-2.5 items-center gap-1 rounded-xl text-[12px] font-bold bg-surface-muted hover:bg-expense-soft text-ink-muted hover:text-expense ateqo-transition active:scale-95 cursor-pointer"
                 >
                   <AnimTrashIcon size={14} />
                   <span className="hidden sm:inline">مسح</span>
@@ -990,7 +990,7 @@ export function AteqoChatDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="إغلاق"
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white ateqo-transition cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-muted hover:bg-border/70 text-ink ateqo-transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1043,7 +1043,7 @@ export function AteqoChatDrawer({
 
           {!inline && bubbles.length === 0 && (
             <div className="flex-1 flex flex-col items-center justify-center py-8 px-4 text-center space-y-4 animate-ateqo-fade-up">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shadow-[0_10px_26px_rgba(22,66,60,0.24)]">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-brand text-brand-fg flex items-center justify-center shadow-[0_12px_28px_rgba(0,0,0,0.18)]">
                 <AteqoEmblemIcon size={32} />
               </div>
               <div className="space-y-1.5">
@@ -1057,7 +1057,7 @@ export function AteqoChatDrawer({
               <button
                 type="button"
                 onClick={startVoiceRecording}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[14px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.24)] ateqo-transition active:scale-[0.98] cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[14px] font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-[0_8px_22px_rgba(0,0,0,0.18)] ateqo-transition active:scale-[0.98] cursor-pointer"
               >
                 <AnimMicIcon size={18} />
                 <span>سجّل بصوتك الآن</span>
@@ -1069,11 +1069,11 @@ export function AteqoChatDrawer({
             if (bubble.role === "user") {
               return (
                 <div key={bubble.id} className="flex justify-start animate-ateqo-fade-up">
-                  <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#16423C] to-[#147A5E] text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.18)] space-y-1">
+                  <div className="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-brand text-brand-fg shadow-[0_4px_14px_rgba(0,0,0,0.14)] space-y-1">
                     <p className="text-[14px] sm:text-[15px] font-medium leading-relaxed">
                       {bubble.text}
                     </p>
-                    <p className="text-[11px] text-[#FAF9F5]/70 tabular-nums">
+                    <p className="text-[11px] opacity-65 tabular-nums">
                       {formatTime(bubble.createdAt)}
                     </p>
                   </div>
@@ -1434,10 +1434,10 @@ export function AteqoChatDrawer({
                         <button
                           type="button"
                           onClick={() => handleConfirmOperation(bubble)}
-                          className={`flex-1 py-2 px-3 rounded-xl text-[13px] font-bold text-white ateqo-transition cursor-pointer ${
+                          className={`flex-1 py-2 px-3 rounded-xl text-[13px] font-bold ateqo-transition cursor-pointer ${
                             hasAnyDeleteOp
-                              ? "bg-expense hover:bg-[#A62E3A]"
-                              : "bg-brand hover:bg-brand-hover"
+                              ? "bg-expense hover:bg-[#A62E3A] text-white"
+                              : "bg-brand hover:bg-brand-hover text-brand-fg"
                           }`}
                         >
                           {hasAnyDeleteOp ? "تأكيد الحذف" : "تأكيد وتسجيل"}
@@ -1524,7 +1524,7 @@ export function AteqoChatDrawer({
               <button
                 type="button"
                 onClick={stopVoiceRecording}
-                className="flex-1 py-2.5 px-4 rounded-xl text-[13px] font-bold bg-gradient-to-l from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] shadow-[0_4px_14px_rgba(22,66,60,0.24)] flex items-center justify-center gap-2 ateqo-transition active:scale-[0.98] cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-[0_4px_14px_rgba(0,0,0,0.18)] flex items-center justify-center gap-2 ateqo-transition active:scale-[0.98] cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5 fill-current" />
                 <span>إرسال الصوت</span>
@@ -1554,7 +1554,7 @@ export function AteqoChatDrawer({
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer active:scale-[0.98] ateqo-transition"
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-brand hover:bg-brand-hover text-brand-fg cursor-pointer active:scale-[0.98] ateqo-transition"
                 >
                   <Camera className="w-4 h-4 shrink-0" />
                   <span>تصوير فاتورة</span>
@@ -1562,7 +1562,7 @@ export function AteqoChatDrawer({
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-surface hover:bg-brand-soft text-ink hover:text-brand border border-border cursor-pointer active:scale-[0.98] ateqo-transition"
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-[12px] font-bold bg-surface hover:bg-surface-muted text-ink border border-border cursor-pointer active:scale-[0.98] ateqo-transition"
                 >
                   <ImagePlus className="w-4 h-4 shrink-0" />
                   <span>من المعرض</span>
@@ -1572,7 +1572,7 @@ export function AteqoChatDrawer({
 
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-canvas border border-border-strong/70 focus-within:bg-surface focus-within:border-brand/70 shadow-[0_2px_10px_rgba(26,25,22,0.04)] ateqo-transition"
+              className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-canvas border border-border focus-within:bg-surface focus-within:border-brand/70 shadow-[0_2px_10px_rgba(0,0,0,0.03)] ateqo-transition"
             >
               <button
                 type="button"
@@ -1582,8 +1582,8 @@ export function AteqoChatDrawer({
                 title="مسح فاتورة"
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50 ${
                   receiptPickerOpen
-                    ? "bg-accent text-white shadow-xs"
-                    : "bg-accent-soft text-accent hover:bg-accent hover:text-white"
+                    ? "bg-brand text-brand-fg shadow-xs"
+                    : "bg-surface-muted text-ink-muted hover:bg-brand hover:text-brand-fg"
                 }`}
               >
                 <ScanLine className="w-[18px] h-[18px]" />
@@ -1603,7 +1603,7 @@ export function AteqoChatDrawer({
                   type="submit"
                   disabled={sending}
                   aria-label="إرسال"
-                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#16423C] to-[#147A5E] text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(22,66,60,0.22)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.16)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   <Send className="w-4 h-4 -scale-x-100" />
                 </button>
@@ -1614,7 +1614,7 @@ export function AteqoChatDrawer({
                   onClick={startVoiceRecording}
                   aria-label="تسجيل صوتي"
                   title="سجّل بصوتك"
-                  className="group w-10 h-10 rounded-xl bg-gradient-to-br from-[#16423C] to-[#147A5E] hover:opacity-95 text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(22,66,60,0.26)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="group w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(0,0,0,0.18)] ateqo-transition active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   <AnimMicIcon size={19} />
                 </button>

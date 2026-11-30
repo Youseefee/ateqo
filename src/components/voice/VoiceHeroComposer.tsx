@@ -358,13 +358,13 @@ export function VoiceHeroComposer({
           <ScanLine className="w-[19px] h-[19px]" />
         </button>
 
-        {/* Send or Deep Forest Mic CTA */}
+        {/* Send or Monochrome Mic CTA */}
         {hasText ? (
           <button
             type="submit"
             disabled={isParsing}
             aria-label="إرسال النص للفهم"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(22,66,60,0.22)] active:scale-95 ateqo-transition cursor-pointer disabled:opacity-50"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.16)] active:scale-95 ateqo-transition cursor-pointer disabled:opacity-50"
           >
             {isParsing ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -379,7 +379,7 @@ export function VoiceHeroComposer({
             onClick={handleStartRecording}
             aria-label="سجّل بصوتك"
             title="سجّل بصوتك"
-            className="group w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(22,66,60,0.24)] active:scale-95 ateqo-transition cursor-pointer disabled:opacity-50"
+            className="group w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(0,0,0,0.18)] active:scale-95 ateqo-transition cursor-pointer disabled:opacity-50"
           >
             {isParsing && parsingKind === "voice" ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -414,7 +414,7 @@ export function VoiceHeroComposer({
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] shadow-xs active:scale-[0.98] ateqo-transition cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-brand-fg shadow-xs active:scale-[0.98] ateqo-transition cursor-pointer"
             >
               <Camera className="w-4 h-4 shrink-0" />
               <span>الكاميرا</span>

@@ -111,7 +111,7 @@ export function CapitalProjectsStrip({
             setCapitalInput("");
             setAdding((v) => !v);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-[#FAF9F5] ateqo-transition active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-bold bg-brand-soft hover:bg-brand text-brand hover:text-brand-fg ateqo-transition active:scale-95 cursor-pointer shrink-0"
         >
           {adding ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
           <span>{adding ? "إغلاق" : "جديد"}</span>
@@ -164,7 +164,7 @@ export function CapitalProjectsStrip({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-[#FAF9F5] cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl text-[13px] font-bold bg-brand hover:bg-brand-hover text-brand-fg cursor-pointer disabled:opacity-50"
             >
               {saving ? "حفظ..." : "إضافة"}
             </button>
@@ -253,7 +253,7 @@ export function CapitalProjectsStrip({
                   />
                   <button
                     type="submit"
-                    className="shrink-0 rounded-lg bg-brand px-2.5 py-1 text-xs font-bold text-[#FAF9F5] cursor-pointer"
+                    className="shrink-0 rounded-lg bg-brand px-2.5 py-1 text-xs font-bold text-brand-fg cursor-pointer"
                   >
                     حفظ
                   </button>

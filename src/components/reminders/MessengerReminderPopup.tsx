@@ -237,9 +237,9 @@ export function MessengerReminderPopup({
         onClick={() => onToggleMinimize?.(false)}
         aria-label="فتح تذكير عتيقو المنبثق"
         style={{ top: "calc(var(--ateqo-safe-top) + 4.5rem)" }}
-        className="fixed left-3.5 z-[60] group flex items-center gap-2 rounded-full bg-brand text-[#FAF9F5] p-1.5 pl-3.5 shadow-[0_10px_24px_rgba(22,66,60,0.38)] ring-2 ring-surface cursor-pointer active:scale-95 ateqo-transition"
+        className="fixed left-3.5 z-[60] group flex items-center gap-2 rounded-full bg-brand text-brand-fg p-1.5 pl-3.5 shadow-[0_10px_24px_rgba(0,0,0,0.28)] ring-2 ring-surface cursor-pointer active:scale-95 ateqo-transition"
       >
-        <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white/15">
+        <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-black/10 dark:bg-black/15">
           <AteqoEmblemIcon size={22} className="w-5 h-5" />
           <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-expense px-1 text-[11px] font-extrabold text-white ring-2 ring-brand">
             1
@@ -255,7 +255,7 @@ export function MessengerReminderPopup({
     <div
       dir="rtl"
       onClick={triggerBackdropShake}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0D1110]/60 backdrop-blur-sm px-4 py-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 py-6"
     >
       {/* Hidden Camera & Gallery inputs */}
       <input
@@ -286,7 +286,7 @@ export function MessengerReminderPopup({
         <div aria-hidden="true" className="pointer-events-none relative mx-auto -mb-6 flex items-end justify-center">
           <span className="h-12 w-12 -ml-3 rounded-full bg-surface border border-border-strong/60 shadow-sm" />
           <span className="h-16 w-16 z-10 rounded-full bg-surface border border-border-strong/60 shadow-md flex items-center justify-center">
-            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-brand to-[#147A5E] text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.35)]">
+            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-fg shadow-[0_6px_18px_rgba(0,0,0,0.22)]">
               <AteqoEmblemIcon size={24} className="w-6 h-6" />
               <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-[#34D399] ring-2 ring-surface" />
             </span>
@@ -348,7 +348,7 @@ export function MessengerReminderPopup({
               <button
                 type="button"
                 onClick={() => setStep("record")}
-                className="w-full py-3 px-4 rounded-2xl bg-brand hover:bg-brand-hover text-[#FAF9F5] text-[15px] font-extrabold shadow-[0_6px_16px_rgba(22,66,60,0.22)] active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-4 rounded-2xl bg-brand hover:bg-brand-hover text-brand-fg text-[15px] font-extrabold shadow-[0_6px_16px_rgba(0,0,0,0.18)] active:scale-[0.98] ateqo-transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Check className="w-5 h-5" />
                 <span>آه، سجّل دلوقتي</span>
@@ -405,7 +405,7 @@ export function MessengerReminderPopup({
                     <button
                       type="button"
                       onClick={() => void stopRecording()}
-                      className="flex-1 py-2.5 px-4 rounded-xl text-[13px] font-extrabold bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-xl text-[13px] font-extrabold bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Square className="w-3.5 h-3.5 fill-current" />
                       <span>إيقاف وحفظ</span>
@@ -424,7 +424,7 @@ export function MessengerReminderPopup({
                     <button
                       type="button"
                       onClick={() => void startRecording()}
-                      className="py-3.5 px-3 rounded-2xl bg-brand hover:bg-brand-hover text-[#FAF9F5] font-bold text-[13px] shadow-sm flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] ateqo-transition cursor-pointer"
+                      className="py-3.5 px-3 rounded-2xl bg-brand hover:bg-brand-hover text-brand-fg font-bold text-[13px] shadow-sm flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] ateqo-transition cursor-pointer"
                     >
                       <Mic className="w-5 h-5" />
                       <span>سجّل بصوتك</span>
@@ -433,7 +433,7 @@ export function MessengerReminderPopup({
                     <button
                       type="button"
                       onClick={() => setShowReceiptSource((v) => !v)}
-                      className="py-3.5 px-3 rounded-2xl bg-accent-soft hover:bg-accent text-accent hover:text-white border border-accent/25 font-bold text-[13px] flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] ateqo-transition cursor-pointer"
+                      className="py-3.5 px-3 rounded-2xl bg-surface hover:bg-surface-muted text-ink border border-border font-bold text-[13px] flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] ateqo-transition cursor-pointer"
                     >
                       <ScanLine className="w-5 h-5" />
                       <span>امسح فاتورة</span>
@@ -445,7 +445,7 @@ export function MessengerReminderPopup({
                       <button
                         type="button"
                         onClick={() => cameraRef.current?.click()}
-                        className="py-2 px-2.5 rounded-lg bg-brand text-[#FAF9F5] text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="py-2 px-2.5 rounded-lg bg-brand text-brand-fg text-[12px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Camera className="w-3.5 h-3.5" />
                         <span>الكاميرا</span>
@@ -477,7 +477,7 @@ export function MessengerReminderPopup({
                       type="submit"
                       disabled={!text.trim()}
                       aria-label="إرسال"
-                      className="w-9 h-9 rounded-xl bg-brand hover:bg-brand-hover text-[#FAF9F5] flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+                      className="w-9 h-9 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
                     >
                       <Send className="w-4 h-4 -scale-x-100" />
                     </button>

@@ -198,7 +198,7 @@ export function BudgetFormSheet({
           <button
             type="submit"
             disabled={submitting}
-            className="ateqo-transition group flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-[15px] font-semibold text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.20)] hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
+            className="ateqo-transition group flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-[15px] font-semibold text-brand-fg shadow-[0_6px_18px_rgba(0,0,0,0.16)] hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             <AnimCheckIcon size={18} />
             <span>

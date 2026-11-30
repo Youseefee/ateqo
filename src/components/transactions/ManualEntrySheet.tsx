@@ -636,7 +636,7 @@ export function ManualEntrySheet({
                         onClick={() => setCategoryId(cat.id)}
                         className={`cursor-pointer rounded-xl px-3 py-1.5 text-[12px] font-semibold border ateqo-transition ${
                           active
-                            ? "border-brand bg-brand text-[#FAF9F5]"
+                            ? "border-brand bg-brand text-brand-fg"
                             : "border-border bg-surface text-ink-muted hover:border-brand/40 hover:text-ink"
                         }`}
                       >
@@ -692,7 +692,7 @@ export function ManualEntrySheet({
                             onClick={() => setWorkerName(w)}
                             className={`cursor-pointer rounded-lg px-2.5 py-1 text-[12px] font-semibold ateqo-transition ${
                               workerName === w
-                                ? "bg-brand text-[#FAF9F5]"
+                                ? "bg-brand text-brand-fg"
                                 : "bg-surface-muted text-ink-muted hover:text-ink"
                             }`}
                           >
@@ -1008,7 +1008,7 @@ export function ManualEntrySheet({
             type="submit"
             form="manual-entry-form"
             disabled={saving}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-[#FAF9F5] shadow-[0_6px_18px_rgba(22,66,60,0.22)] ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-[15px] font-bold text-brand-fg shadow-[0_6px_18px_rgba(0,0,0,0.16)] ateqo-transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
           >
             <AnimCheckIcon size={18} />
             <span>

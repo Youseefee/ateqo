@@ -324,7 +324,7 @@ export function App() {
         dir="rtl"
         className="min-h-dvh bg-canvas text-ink flex flex-col items-center justify-center gap-4 p-6"
       >
-        <div className="w-14 h-14 rounded-2xl bg-brand text-[#FAF9F5] flex items-center justify-center shadow-[0_12px_28px_rgba(22,66,60,0.2)]">
+        <div className="w-14 h-14 rounded-2xl bg-brand text-brand-fg flex items-center justify-center shadow-[0_12px_28px_rgba(0,0,0,0.16)]">
           <AteqoEmblemIcon size={30} animated className="w-7 h-7" />
         </div>
         <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted">

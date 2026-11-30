@@ -137,25 +137,26 @@ export const TransactionRow = memo(function TransactionRow({
   return (
     <div
       style={{
-        background: `linear-gradient(135deg, ${visuals.from} 0%, ${visuals.to} 100%)`,
+        background: `linear-gradient(140deg, ${visuals.from} 0%, ${visuals.to} 100%)`,
       }}
-      className="ateqo-list-item group relative overflow-hidden rounded-[22px] p-2.5 sm:p-3 shadow-[0_8px_20px_rgba(26,25,22,0.10)] hover:shadow-[0_12px_26px_rgba(26,25,22,0.16)] ateqo-transition animate-ateqo-card"
+      className="ateqo-list-item group relative overflow-hidden rounded-[22px] p-2.5 sm:p-3 ring-1 ring-inset ring-white/18 shadow-[0_8px_24px_rgba(10,10,10,0.10)] hover:shadow-[0_12px_30px_rgba(10,10,10,0.16)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.44)] ateqo-transition animate-ateqo-card"
     >
-      {/* Subtle geometric watermark */}
+      {/* Harmonized circular arc watermark matching Hero Card */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 260 100"
+        viewBox="0 0 320 110"
         fill="none"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.13]"
       >
-        <circle cx="38" cy="84" r="52" fill="#FFFFFF" />
-        <path d="M125 98L170 28L212 98H125Z" fill="#FFFFFF" fillOpacity="0.6" />
+        <circle cx="38" cy="18" r="72" stroke="#FFFFFF" strokeWidth="1.4" />
+        <circle cx="38" cy="18" r="112" stroke="#FFFFFF" strokeWidth="1" />
+        <circle cx="290" cy="96" r="54" fill="#FFFFFF" fillOpacity="0.4" />
       </svg>
 
       <div className="relative flex items-center gap-3">
         {/* Prominent Amount Pill Box */}
-        <div className="shrink-0 min-w-[116px] sm:min-w-[136px] rounded-[16px] bg-surface px-3 py-2.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.14)]">
+        <div className="shrink-0 min-w-[116px] sm:min-w-[136px] rounded-[16px] bg-surface border border-black/[0.05] dark:border-white/[0.08] px-3 py-2.5 text-center shadow-[0_6px_14px_rgba(0,0,0,0.14)]">
           <p className={`text-lg sm:text-xl font-extrabold ateqo-num leading-tight ${visuals.amountTextClass}`}>
             {meta.sign}
             {formatCurrency(transaction.amount)}
