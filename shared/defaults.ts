@@ -120,6 +120,8 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "cat-groceries", name: "طلبات البيت والسوبر ماركت", icon: "ShoppingCart", color: "#157A4B", kind: "expense", workspaceScope: "family", parentId: "cat-tree-home", isDefault: true },
   { id: "cat-bills", name: "فواتير وكهرباء ومياه", icon: "Zap", color: "#B45309", kind: "expense", workspaceScope: "all", parentId: "cat-tree-home", isDefault: true },
   { id: "cat-education", name: "تعليم ودروس", icon: "GraduationCap", color: "#1D648A", kind: "expense", workspaceScope: "family", parentId: "cat-tree-home", isDefault: true },
+  { id: "cat-kids", name: "مصاريف أولاد", icon: "Users", color: "#2E7D5B", kind: "expense", workspaceScope: "family", parentId: "cat-tree-home", isDefault: true },
+  { id: "cat-maintenance", name: "صيانة وإصلاح", icon: "Wrench", color: "#A85520", kind: "expense", workspaceScope: "all", parentId: "cat-tree-home", isDefault: true },
   { id: "cat-health", name: "صحة وأدوية", icon: "HeartPulse", color: "#C23B48", kind: "expense", workspaceScope: "all", parentId: "cat-tree-home", isDefault: true },
 
   // === المحل Branches ===

@@ -80,13 +80,13 @@ describe("fallbackParser — multi-transaction extraction", () => {
       needsClarification: false,
     });
 
-    // 2. Family groceries in cash
+    // 2. Family vegetables in cash
     expect(result.drafts[1]).toMatchObject({
       type: "expense",
       amount: 80,
       workspaceHint: "family",
       walletHint: "cash",
-      categoryName: "طلبات البيت والسوبر ماركت",
+      categoryName: "خضار",
     });
 
     // 3. Receivable credit goods for الحاج سعيد
@@ -96,6 +96,28 @@ describe("fallbackParser — multi-transaction extraction", () => {
       workspaceHint: "shop",
       counterpartyName: "الحاج سعيد",
       affectsWallet: false,
+    });
+  });
+
+  it("classifies shop plumbing, kids expenses, and installments accurately", () => {
+    const shopFix = parseEgyptianArabicFallback("دفعت 600 جنيه سباكة المحل", SAMPLE_CONTEXT);
+    expect(shopFix.drafts[0]).toMatchObject({
+      workspaceHint: "shop",
+      categoryName: "مصاريف تشغيل",
+      amount: 600,
+    });
+
+    const kids = parseEgyptianArabicFallback("دفعت 1000 مصاريف الأولاد", SAMPLE_CONTEXT);
+    expect(kids.drafts[0]).toMatchObject({
+      workspaceHint: "family",
+      categoryName: "مصاريف أولاد",
+      amount: 1000,
+    });
+
+    const installment = parseEgyptianArabicFallback("دفعت 2000 التزام شهري قسط", SAMPLE_CONTEXT);
+    expect(installment.drafts[0]).toMatchObject({
+      categoryName: "أقساط وجمعيات",
+      amount: 2000,
     });
   });
 

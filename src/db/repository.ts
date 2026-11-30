@@ -376,26 +376,126 @@ export class DexieAteqoRepository implements IAteqoRepository {
     return match?.id ?? fallbackId;
   }
 
+  private inferCategoryIdFromText(
+    text: string,
+    desiredKind: "income" | "expense",
+    workspaceHint?: string
+  ): string | undefined {
+    const raw = text.trim();
+    if (!raw) return undefined;
+
+    if (desiredKind === "income") {
+      if (/(?:مبيعات|بعت|المحل|الدرج|مكسب)/.test(raw)) return "cat-sales";
+      if (/(?:دين|ديون|راجع|سددلي)/.test(raw)) return "cat-inc-debt-return";
+      if (/(?:مرتب|راتب|قبض|معاش)/.test(raw)) return "cat-salary";
+      if (/(?:فريلانس|شغل\s*إضافي|عمول[ةه]|بونص)/.test(raw)) return "cat-freelance";
+      if (/(?:مشروع)/.test(raw)) return "cat-inc-project";
+      return undefined;
+    }
+
+    const isShop =
+      workspaceHint === "shop" ||
+      workspaceHint === "ws-shop" ||
+      /(?:المحل|للمحل|محل|الدرج)/.test(raw);
+
+    if (/(?:زكاه|زكاة)/.test(raw)) return "cat-tree-zakah";
+    if (/(?:صدق[ةه]|تبرع|لله)/.test(raw)) return "cat-tree-sadaqah";
+    if (/(?:كهربا|كهرباء|مي[ةه]|مياه|غاز|نت|انترنت|إنترنت|فاتور[ةه]|فواتير|تليفون|باق[ةه]|شحن)/.test(raw)) {
+      return "cat-bills";
+    }
+    if (/(?:إيجار|ايجار)/.test(raw)) return "cat-rent";
+    if (/(?:قسط|أقساط|اقساط|اشتراك|جمعي[ةه]|التزام)/.test(raw)) return "cat-installments";
+    if (/(?:بضاع[ةه]|توريد|مشتريات\s*المحل|جمل[ةه]|كرتون[ةه])/.test(raw)) return "cat-goods";
+    if (/(?:يومي[ةه]|رواتب|عمال[ةه]|صنايعي|عامل|موظف|قبض\s*عمال)/.test(raw)) {
+      return "cat-tree-shop-payroll";
+    }
+    if (/(?:سباك[ةه]|صيان[ةه]|تصليح|إصلاح|اصلاح|كهربائي|نجار|تكييف|نظاف[ةه]|توضيب|لمب[ةه]|دهان|مصاريف\s*تشغيل|مصاريف\s*(?:ال)?محل)/.test(raw)) {
+      return isShop ? "cat-tree-shop-ops" : "cat-maintenance";
+    }
+    if (/(?:درس|دروس|مدرس[ةه]|جامع[ةه]|حضان[ةه]|كتب|كورس|تعليم)/.test(raw)) {
+      return "cat-education";
+    }
+    if (/(?:الأولاد|الاولاد|أولاد|اولاد|العيال|عيال|ابني|بنتي|مصروف\s*العيال)/.test(raw)) {
+      return "cat-kids";
+    }
+    if (/(?:خضار|فاكه[ةه]|طماطم|بطاطس|بصل|خيار)/.test(raw)) return "cat-tree-home-veg";
+    if (/(?:سوبر\s*ماركت|بقال[ةه]|طلبات\s*البيت|لحم[ةه]|فراخ|عيش|لبن|جبن[ةه]|تموين)/.test(raw)) {
+      return "cat-groceries";
+    }
+    if (/(?:توصيل|دليفري|شحن\s*طلبات)/.test(raw)) return "cat-tree-home-delivery";
+    if (/(?:ترفيه|ملاهي|سينما|فسح[ةه])/.test(raw)) return "cat-tree-home-fun";
+    if (/(?:مواصلات|بنزين|أوبر|اوبر|كريم|تاكسي|ميكروباص|مترو|تذكر[ةه]|عربي[ةه])/.test(raw)) {
+      return "cat-transport";
+    }
+    if (/(?:دكتور|صيدلي[ةه]|دوا|أدوي[ةه]|ادوي[ةه]|كشف|تحاليل|علاج)/.test(raw)) return "cat-health";
+    if (/(?:قهو[ةه]|كافيه|خروج[ةه]|نسكافيه)/.test(raw)) return "cat-coffee";
+    if (/(?:أكل|اكل|غدا|عشا|فطار|ساندوتش|مطعم|كشري|فول|طعمي[ةه]|شاورما|شاي|بيبسي)/.test(raw)) {
+      return "cat-food";
+    }
+    if (isShop) return "cat-tree-shop-ops";
+    return undefined;
+  }
+
   private resolveCategory(
     nameHint: string | undefined,
     type: TransactionType,
-    categories: Category[]
+    categories: Category[],
+    note?: string,
+    workspaceHint?: string
   ): { id?: string; name: string } {
     const desiredKind = type === "income" ? "income" : "expense";
-    if (!nameHint) {
-      const fallback = categories.find((c) => c.id === (desiredKind === "income" ? "cat-other-inc" : "cat-other-exp"));
-      return { id: fallback?.id, name: fallback?.name ?? "أخرى" };
-    }
-    const norm = normalizeArabic(nameHint);
-    const exact = categories.find((c) => normalizeArabic(c.name) === norm || c.id === nameHint);
-    if (exact) return { id: exact.id, name: exact.name };
-
-    const partial = categories.find(
-      (c) => normalizeArabic(c.name).includes(norm) || norm.includes(normalizeArabic(c.name))
+    const kindCandidates = categories.filter(
+      (c) => c.kind === desiredKind || c.kind === "both"
     );
-    if (partial) return { id: partial.id, name: partial.name };
+    const pool = kindCandidates.length > 0 ? kindCandidates : categories;
+    const leafPool = pool.filter(
+      (c) => c.id !== "cat-tree-home" && c.id !== "cat-tree-shop"
+    );
+    const fallback = pool.find(
+      (c) => c.id === (desiredKind === "income" ? "cat-other-inc" : "cat-other-exp")
+    );
 
-    return { name: nameHint.trim() };
+    const GENERIC_HINTS = new Set([
+      normalizeArabic("مصاريف أخرى"),
+      normalizeArabic("مصاريف اخرى"),
+      normalizeArabic("إيرادات أخرى"),
+      normalizeArabic("ايرادات اخرى"),
+      normalizeArabic("أخرى"),
+      normalizeArabic("اخرى"),
+      normalizeArabic("البيت"),
+      normalizeArabic("المحل"),
+    ]);
+
+    const norm = nameHint ? normalizeArabic(nameHint) : "";
+    const isGenericHint = !norm || GENERIC_HINTS.has(norm);
+
+    // 1. If the model gave a specific (non-generic) category name, match exact leaf/category first
+    if (nameHint && !isGenericHint) {
+      const exact =
+        leafPool.find((c) => normalizeArabic(c.name) === norm || c.id === nameHint) ??
+        pool.find((c) => normalizeArabic(c.name) === norm || c.id === nameHint);
+      if (exact) return { id: exact.id, name: exact.name };
+
+      // Partial match on specific leaf categories only (avoid accidental matches on 4-char roots "البيت"/"المحل")
+      const partial = leafPool.find(
+        (c) => normalizeArabic(c.name).includes(norm) || norm.includes(normalizeArabic(c.name))
+      );
+      if (partial) return { id: partial.id, name: partial.name };
+    }
+
+    // 2. Smart Arabic keyword inference over hint + note (rescues lazy "مصاريف أخرى" & synonyms like "أقساط واشتراكات")
+    const inferredId = this.inferCategoryIdFromText(
+      `${nameHint ?? ""} ${note ?? ""}`,
+      desiredKind,
+      workspaceHint
+    );
+    if (inferredId) {
+      const inferredCat = pool.find((c) => c.id === inferredId);
+      if (inferredCat) return { id: inferredCat.id, name: inferredCat.name };
+    }
+
+    // 3. Fallback to canonical "مصاريف أخرى" / "إيرادات أخرى" instead of spawning phantom duplicate categories
+    return { id: fallback?.id, name: fallback?.name ?? (desiredKind === "income" ? "إيرادات أخرى" : "مصاريف أخرى") };
   }
 
   async addDraftTransactions(
@@ -466,7 +566,13 @@ export class DexieAteqoRepository implements IAteqoRepository {
         continue;
       }
 
-      const resolvedCat = this.resolveCategory(draft.categoryName, draft.type, categories);
+      const resolvedCat = this.resolveCategory(
+        draft.categoryName,
+        draft.type,
+        categories,
+        draft.note,
+        draft.workspaceHint
+      );
       const tx = await this.addTransaction({
         type: draft.type,
         amount,

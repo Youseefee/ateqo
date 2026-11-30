@@ -1,5 +1,14 @@
 import { useMemo, useState } from "react";
-import { Activity, ChevronLeft, FileDown, FileText, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  Activity,
+  ChevronLeft,
+  FileDown,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import type { DebtRecord } from "@shared/types";
 import { CounterpartyStatementSheet } from "@/components/debts/CounterpartyStatementSheet";
 import { SettleDebtSheet } from "@/components/debts/SettleDebtSheet";
@@ -14,7 +23,12 @@ import {
 } from "@/components/ui/AnimatedIcons";
 import { toLocalDateISO, type SummaryPeriod } from "@/db/calculations";
 import { useAteqoData } from "@/hooks/useAteqoData";
-import { exportFinancialReportToPdf } from "@/utils/exportPdf";
+import { downloadFinancialReportExcel } from "@/utils/exportFiles";
+import {
+  downloadFinancialReportPdf,
+  exportFinancialReportToPdf,
+  type PdfReportPayload,
+} from "@/utils/exportPdf";
 import { formatCurrency } from "@/utils/format";
 
 export interface ReportsPageProps {
@@ -30,6 +44,7 @@ const PERIODS: Array<{ value: SummaryPeriod; label: string }> = [
 
 export function ReportsPage({ onNotify }: ReportsPageProps) {
   const [period, setPeriod] = useState<SummaryPeriod>("month");
+  const [exportingType, setExportingType] = useState<"pdf" | "excel" | null>(null);
   const [statementCounterpartyId, setStatementCounterpartyId] = useState<string | null>(null);
   const [settleTarget, setSettleTarget] = useState<{
     debts: DebtRecord[];
@@ -88,26 +103,58 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
       : workspaces.find((w) => w.id === activeWorkspaceId)?.name ?? "الكل";
   const isTrendUp = summary.net >= 0;
 
-  const handleExportPdf = () => {
-    exportFinancialReportToPdf({
-      periodLabel: activePeriodLabel,
-      workspaceLabel: activeWorkspaceLabel,
-      summary,
-      totalWalletsBalance,
-      walletBalances,
-      workspaces,
-      charts,
-      debtOverview,
-      recurringStatuses,
-      transactions: periodScopedTransactions,
-      wallets,
-    });
-    onNotify("تم تجهيز تقرير PDF — اختر Save as PDF لحفظه على جهازك");
+  const buildReportPayload = (): PdfReportPayload => ({
+    periodLabel: activePeriodLabel,
+    workspaceLabel: activeWorkspaceLabel,
+    summary,
+    totalWalletsBalance,
+    walletBalances,
+    workspaces,
+    charts,
+    debtOverview,
+    recurringStatuses,
+    transactions: periodScopedTransactions,
+    wallets,
+  });
+
+  const handleDownloadPdf = async () => {
+    if (exportingType) return;
+    setExportingType("pdf");
+    try {
+      const outcome = await downloadFinancialReportPdf(buildReportPayload());
+      if (outcome === "downloaded") {
+        onNotify("تم تحميل ملف PDF على جهازك بنجاح.");
+      } else if (outcome === "shared") {
+        onNotify("تم تجهيز ملف PDF للحفظ أو المشاركة.");
+      }
+    } catch {
+      exportFinancialReportToPdf(buildReportPayload());
+      onNotify("تم فتح نافذة الطباعة لحفظ ملف PDF.");
+    } finally {
+      setExportingType(null);
+    }
+  };
+
+  const handleDownloadExcel = async () => {
+    if (exportingType) return;
+    setExportingType("excel");
+    try {
+      const outcome = await downloadFinancialReportExcel(buildReportPayload());
+      if (outcome === "downloaded") {
+        onNotify("تم تحميل شيت الإكسل (.xlsx) على جهازك بنجاح.");
+      } else if (outcome === "shared") {
+        onNotify("تم تجهيز شيت الإكسل (.xlsx) للحفظ أو المشاركة.");
+      }
+    } catch {
+      onNotify("تعذر تجهيز ملف الإكسل، جرب تاني.");
+    } finally {
+      setExportingType(null);
+    }
   };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-6">
-      {/* Header + Period Switcher + Export PDF */}
+      {/* Header + Period Switcher + Direct Download PDF & Excel */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">التقارير</h1>
@@ -126,11 +173,30 @@ export function ReportsPage({ onNotify }: ReportsPageProps) {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
-            onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover px-3.5 py-2.5 text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
+            disabled={exportingType !== null}
+            onClick={handleDownloadPdf}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 px-3 py-2.5 text-[12px] sm:text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
           >
-            <FileDown className="h-4 w-4" />
-            <span>تصدير PDF</span>
+            {exportingType === "pdf" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileDown className="h-4 w-4" />
+            )}
+            <span>تحميل PDF</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={exportingType !== null}
+            onClick={handleDownloadExcel}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#147A5E] hover:bg-[#0F614A] disabled:opacity-60 px-3 py-2.5 text-[12px] sm:text-[13px] font-bold text-[#FAF9F5] shadow-xs ateqo-transition active:scale-95 cursor-pointer shrink-0"
+          >
+            {exportingType === "excel" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="h-4 w-4" />
+            )}
+            <span>تحميل Excel</span>
           </button>
 
           <div

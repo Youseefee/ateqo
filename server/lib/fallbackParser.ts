@@ -437,7 +437,7 @@ function detectTypeAndDebt(
   return { type: "expense" };
 }
 
-function detectCategory(clause: string, type: TransactionType): string {
+function detectCategory(clause: string, type: TransactionType, workspaceHint?: string): string {
   if (type === "transfer") return "تحويل بين المحافظ";
   if (type === "debt_receivable" || type === "debt_payable") {
     return /(?:بضاع[ةه]|توريد)/.test(clause) ? "بضاعة ومشتريات المحل" : "ديون وآجل";
@@ -447,36 +447,53 @@ function detectCategory(clause: string, type: TransactionType): string {
   }
 
   if (type === "income") {
-    if (/(?:مبيعات|بعت|المحل|الدرج)/.test(clause)) return "مبيعات المحل";
+    if (/(?:مبيعات|بعت|المحل|الدرج|مكسب)/.test(clause)) return "مكسب ومبيعات المحل";
+    if (/(?:دين|ديون|راجع|سددلي)/.test(clause)) return "فلوس ديون راجعة";
     if (/(?:مرتب|راتب|قبض|معاش)/.test(clause)) return "مرتب ودخل ثابت";
     if (/(?:فريلانس|شغل\s*إضافي|عمول[ةه]|بونص)/.test(clause)) return "شغل إضافي";
     return "إيرادات أخرى";
   }
 
-  // Expense categories
-  if (/(?:كهربا|كهرباء|مي[ةه]|مياه|غاز|نت|انترنت|فاتور[ةه]|تليفون|باق[ةه]|شحن)/.test(clause)) {
+  const isShop =
+    workspaceHint === "shop" ||
+    /(?:المحل|للمحل|محل|الدرج)/.test(clause);
+
+  // Expense categories (ordered from most specific to general)
+  if (/(?:زكاه|زكاة)/.test(clause)) return "زكاة";
+  if (/(?:صدق[ةه]|تبرع|لله)/.test(clause)) return "صدقة";
+  if (/(?:كهربا|كهرباء|مي[ةه]|مياه|غاز|نت|انترنت|إنترنت|فاتور[ةه]|تليفون|باق[ةه]|شحن)/.test(clause)) {
     return "فواتير وكهرباء ومياه";
   }
-  if (/(?:خضار|فاكه[ةه]|سوبر\s*ماركت|بقال[ةه]|طلبات\s*البيت|لحم[ةه]|فراخ|عيش|لبن|جبن[ةه]|تموين)/.test(clause)) {
-    return "طلبات البيت والسوبر ماركت";
-  }
   if (/(?:إيجار|ايجار)/.test(clause)) return "إيجار";
-  if (/(?:قسط|أقساط|اقساط|اشتراك|جمعي[ةه])/.test(clause)) return "أقساط واشتراكات";
+  if (/(?:قسط|أقساط|اقساط|اشتراك|جمعي[ةه]|التزام)/.test(clause)) return "أقساط وجمعيات";
   if (/(?:بضاع[ةه]|توريد|مشتريات\s*المحل|جمل[ةه]|كرتون[ةه])/.test(clause)) {
     return "بضاعة ومشتريات المحل";
   }
-  if (/(?:يومي[ةه]|رواتب|عمال[ةه]|صنايعي|عامل|موظف)/.test(clause)) return "رواتب وعمالة";
+  if (/(?:يومي[ةه]|رواتب|عمال[ةه]|صنايعي|عامل|موظف|قبض\s*عمال)/.test(clause)) return "قبض عمالة";
+  if (/(?:سباك[ةه]|صيان[ةه]|تصليح|إصلاح|اصلاح|كهربائي|نجار|تكييف|نظاف[ةه]|توضيب|لمب[ةه]|دهان|مصاريف\s*تشغيل|مصاريف\s*(?:ال)?محل)/.test(clause)) {
+    return isShop ? "مصاريف تشغيل" : "صيانة وإصلاح";
+  }
+  if (/(?:درس|دروس|مدرس[ةه]|جامع[ةه]|حضان[ةه]|كتب|كورس|تعليم)/.test(clause)) return "تعليم ودروس";
+  if (/(?:الأولاد|الاولاد|أولاد|اولاد|العيال|عيال|ابني|بنتي|مصروف\s*العيال)/.test(clause)) {
+    return "مصاريف أولاد";
+  }
+  if (/(?:خضار|فاكه[ةه]|طماطم|بطاطس|بصل|خيار)/.test(clause)) return "خضار";
+  if (/(?:سوبر\s*ماركت|بقال[ةه]|طلبات\s*البيت|لحم[ةه]|فراخ|عيش|لبن|جبن[ةه]|تموين)/.test(clause)) {
+    return "طلبات البيت والسوبر ماركت";
+  }
+  if (/(?:توصيل|دليفري|شحن\s*طلبات)/.test(clause)) return "توصيل";
+  if (/(?:ترفيه|ملاهي|سينما|فسح[ةه])/.test(clause)) return "ترفيه";
   if (/(?:مواصلات|بنزين|أوبر|اوبر|كريم|تاكسي|ميكروباص|مترو|تذكر[ةه]|عربي[ةه])/.test(clause)) {
     return "مواصلات وبنزين";
   }
   if (/(?:دكتور|صيدلي[ةه]|دوا|أدوي[ةه]|ادوي[ةه]|كشف|تحاليل|علاج)/.test(clause)) {
     return "صحة وأدوية";
   }
-  if (/(?:درس|دروس|مدرس[ةه]|جامع[ةه]|كتب|كورس)/.test(clause)) return "تعليم ودروس";
-  if (/(?:قهو[ةه]|كافيه|خروج[ةه]|سينما|نسكافيه)/.test(clause)) return "قهوة وخروجات";
+  if (/(?:قهو[ةه]|كافيه|خروج[ةه]|نسكافيه)/.test(clause)) return "قهوة وخروجات";
   if (/(?:أكل|اكل|غدا|عشا|فطار|ساندوتش|مطعم|كشري|فول|طعمي[ةه]|شاورما|شاي|بيبسي)/.test(clause)) {
     return "أكل وشرب";
   }
+  if (isShop) return "مصاريف تشغيل";
 
   return "مصاريف أخرى";
 }
@@ -549,7 +566,7 @@ export function parseEgyptianArabicFallback(
     const { walletHint, toWalletHint } = detectWallet(clause, context);
     const { type, affectsWallet } = detectTypeAndDebt(clause, Boolean(toWalletHint));
     const workspaceHint = detectWorkspace(clause, context);
-    const categoryName = detectCategory(clause, type);
+    const categoryName = detectCategory(clause, type, workspaceHint);
     const counterpartyName = extractCounterparty(clause);
     const occurredAt = resolveRelativeDate(clause, clientNowISO);
 

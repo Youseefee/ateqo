@@ -7,6 +7,11 @@ import type {
   WorkspaceSummary,
 } from "@/db/calculations";
 import { formatCurrency, formatShortDate, getTransactionTypeMeta } from "@/utils/format";
+import {
+  buildSafeReportFilename,
+  saveBlobToDevice,
+  type SaveFileOutcome,
+} from "@/utils/exportFiles";
 
 export interface PdfReportPayload {
   periodLabel: string;
@@ -31,7 +36,7 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
+function buildFinancialReportHtml(payload: PdfReportPayload): string {
   const {
     periodLabel,
     workspaceLabel,
@@ -67,7 +72,7 @@ export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
@@ -351,6 +356,98 @@ export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
   </div>
 </body>
 </html>`;
+}
+
+/**
+ * Generates a real multi-page A4 PDF file (with full Arabic RTL layout) and downloads it directly to the device.
+ */
+export async function downloadFinancialReportPdf(
+  payload: PdfReportPayload
+): Promise<SaveFileOutcome> {
+  const html = buildFinancialReportHtml(payload);
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas"),
+    import("jspdf"),
+  ]);
+
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.left = "-99999px";
+  iframe.style.top = "0";
+  iframe.style.width = "794px";
+  iframe.style.height = "1123px";
+  iframe.style.border = "0";
+  iframe.style.opacity = "0";
+  iframe.style.pointerEvents = "none";
+  document.body.appendChild(iframe);
+
+  try {
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      throw new Error("تعذر تجهيز مستند PDF");
+    }
+
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    if (doc.fonts && typeof doc.fonts.ready?.then === "function") {
+      await doc.fonts.ready.catch(() => {});
+    }
+    await new Promise((r) => window.setTimeout(r, 180));
+
+    // Add comfortable padding for PDF capture since @page margins don't apply in html2canvas
+    doc.body.style.padding = "28px";
+    doc.body.style.width = "794px";
+    iframe.style.height = `${Math.max(doc.body.scrollHeight + 60, 1123)}px`;
+
+    const canvas = await html2canvas(doc.body, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#FFFFFF",
+      width: 794,
+      windowWidth: 794,
+      logging: false,
+    });
+
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
+
+    const pageWidthMm = pdf.internal.pageSize.getWidth();
+    const pageHeightMm = pdf.internal.pageSize.getHeight();
+    const imgWidthMm = pageWidthMm;
+    const imgHeightMm = (canvas.height * imgWidthMm) / canvas.width;
+    const imgData = canvas.toDataURL("image/jpeg", 0.92);
+
+    let heightLeft = imgHeightMm;
+    let positionY = 0;
+
+    pdf.addImage(imgData, "JPEG", 0, positionY, imgWidthMm, imgHeightMm);
+    heightLeft -= pageHeightMm;
+
+    while (heightLeft > 1) {
+      positionY -= pageHeightMm;
+      pdf.addPage();
+      pdf.addImage(imgData, "JPEG", 0, positionY, imgWidthMm, imgHeightMm);
+      heightLeft -= pageHeightMm;
+    }
+
+    const blob = pdf.output("blob");
+    const filename = buildSafeReportFilename(payload.periodLabel, "pdf");
+    return await saveBlobToDevice(blob, filename, "application/pdf");
+  } finally {
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe);
+    }
+  }
+}
+
+export function exportFinancialReportToPdf(payload: PdfReportPayload): void {
+  const html = buildFinancialReportHtml(payload);
 
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";

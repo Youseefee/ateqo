@@ -1,6 +1,6 @@
 {
   "name": "ateqo",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,10 +29,13 @@
     "dexie-react-hooks": "^1.1.7",
     "dotenv": "^16.5.0",
     "hono": "^4.7.10",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^2.15.3",
+    "xlsx": "^0.18.5",
     "zod": "^3.25.0"
   },
   "devDependencies": {

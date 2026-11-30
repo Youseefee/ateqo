@@ -115,6 +115,29 @@ export function stripAudioMimeCodec(rawMimeType: string): string {
   return "audio/webm";
 }
 
+const CATEGORY_CLASSIFICATION_RULES = `قواعد التصنيف الصارمة (مهم جداً):
+- انسخ اسم categoryName **بالحرف** من قائمة التصنيفات المتاحة فقط. ممنوع تماماً اختراع اسم تصنيف جديد غير موجود.
+- ممنوع وضع أي معاملة في "مصاريف أخرى" أو "البيت" أو "المحل" لو أي تصنيف محدد يناسبها.
+- دليل التصنيف بالعامية المصرية:
+  • سباكة / كهربائي / نجار / تصليح / صيانة / تكييف / نظافة / مصاريف محل (غير البضاعة) ← للمحل: "مصاريف تشغيل"، للبيت أو عام: "صيانة وإصلاح".
+  • بضاعة / توريد / جملة / مشتريات للمحل / كراتين ← "بضاعة ومشتريات المحل".
+  • قبض عامل / يومية / صنايعي / راتب موظف / سلفة عامل ← "قبض عمالة".
+  • إيجار (محل أو شقة) ← "إيجار".
+  • مصاريف الأولاد / العيال / مصروف أولاد / لبس أولاد ← "مصاريف أولاد".
+  • دروس / مدرسة / جامعة / حضانة / كتب / كورس ← "تعليم ودروس".
+  • خضار / فاكهة / طماطم / بطاطس ← "خضار".
+  • سوبر ماركت / بقالة / طلبات البيت / لحمة / فراخ / عيش / لبن / جبنة / تموين ← "طلبات البيت والسوبر ماركت".
+  • أكل / غدا / عشا / فطار / مطعم / ساندوتش / كشري / فول / شاورما ← "أكل وشرب".
+  • قهوة / كافيه / شاي بره / خروجة ← "قهوة وخروجات".
+  • ترفيه / ملاهي / سينما / فسحة عيلة ← "ترفيه".
+  • توصيل / دليفري / شحن ← "توصيل".
+  • كهرباء / مياه / غاز / نت / إنترنت / باقة / تليفون / فاتورة ← "فواتير وكهرباء ومياه".
+  • قسط / أقساط / جمعية / اشتراك / التزام شهري ← "أقساط وجمعيات".
+  • مواصلات / بنزين / أوبر / كريم / تاكسي / مترو / ميكروباص ← "مواصلات وبنزين".
+  • دكتور / صيدلية / دواء / علاج / كشف / تحاليل ← "صحة وأدوية".
+  • صدقة / تبرع ← "صدقة"، زكاة ← "زكاة".
+  • مبيعات أو مكسب المحل ← "مكسب ومبيعات المحل"، مرتب ← "مرتب ودخل ثابت"، شغل إضافي ← "شغل إضافي"، دين راجع ← "فلوس ديون راجعة".`;
+
 function buildSystemInstruction(context?: AIParseContextPayload): string {
   const clientNowISO = context?.clientNowISO || new Date().toISOString();
   const timezone = context?.timezone || "Africa/Cairo";
@@ -127,7 +150,11 @@ function buildSystemInstruction(context?: AIParseContextPayload): string {
     .map((w) => `${w.name}(${w.type})`)
     .join("، ");
 
-  const categoriesList = (context?.categories?.length ? context.categories : DEFAULT_CATEGORIES)
+  const rawCategories = context?.categories?.length ? context.categories : DEFAULT_CATEGORIES;
+  const leafCategories = rawCategories.filter(
+    (c) => c.id !== "cat-tree-home" && c.id !== "cat-tree-shop"
+  );
+  const categoriesList = (leafCategories.length > 0 ? leafCategories : rawCategories)
     .map((c) => c.name)
     .join("، ");
 
@@ -137,14 +164,15 @@ function buildSystemInstruction(context?: AIParseContextPayload): string {
       : "personal";
 
   return `أنت "عتيقو"، مساعد مالي بالعامية المصرية. استخرج كل المعاملات المالية وأرجع JSON فقط بهذا الشكل:
-{"transcript":"نص كلام المستخدم","assistantReply":"رد مصري قصير جداً","drafts":[{"type":"expense|income|transfer|debt_receivable|debt_payable|debt_settlement_in|debt_settlement_out","amount":150,"currency":"EGP","workspaceHint":"personal|family|shop","walletHint":"cash|drawer|vodafone_cash|instapay|bank","toWalletHint":"فقط للتحويل","categoryName":"اسم التصنيف","counterpartyName":"اسم الشخص لو ذُكر","affectsWallet":true,"note":"وصف مختصر","occurredAt":"ISO8601","confidence":0.95,"needsClarification":false}]}
+{"transcript":"نص كلام المستخدم","assistantReply":"رد مصري قصير جداً","drafts":[{"type":"expense|income|transfer|debt_receivable|debt_payable|debt_settlement_in|debt_settlement_out","amount":150,"currency":"EGP","workspaceHint":"personal|family|shop","walletHint":"cash|drawer|vodafone_cash|instapay|bank","toWalletHint":"فقط للتحويل","categoryName":"اسم التصنيف الدقيق من القائمة","counterpartyName":"اسم الشخص لو ذُكر","affectsWallet":true,"note":"وصف مختصر","occurredAt":"ISO8601","confidence":0.95,"needsClarification":false}]}
 الأرقام المصرية: مية=100، ميتين=200، تلاتمية=300، ربعمية=400، خمسمية=500، ستمية=600، سبعمية=700، تمنمية=800، تسعمية=900، ألف=1000، ألف ونص=1500، باكو=1000، نص باكو=500، أرنب=1000000.
 افصل كل معاملة في عنصر مستقل داخل drafts.
 الأنواع: expense (مصروف)، income (دخل/مبيعات)، transfer (تحويل: املأ walletHint و toWalletHint)، debt_receivable (ليّ عند شخص: affectsWallet=true للسلف كاش و false للبضاعة آجل)، debt_payable (عليّ لشخص: affectsWallet=true للاستلاف كاش و false للبضاعة آجل)، debt_settlement_in (سداد ليّ)، debt_settlement_out (سداد مني).
 استخرج counterpartyName للشخص/العميل/المورد لو ذُكر.
-المساحات: ${workspacesList} (محل/مبيعات/بضاعة/مورد/درج->shop، بيت/خضار/عيلة/مدارس->family، غير محدد->${defaultWs}).
+المساحات: ${workspacesList} (محل/مبيعات/بضاعة/مورد/درج/سباكة المحل/مصاريف محل->shop، بيت/خضار/عيلة/أولاد/مدارس->family، غير محدد->${defaultWs}).
 المحافظ: ${walletsList} (افتراضي: drawer للمحل أو cash).
-التصنيفات: ${categoriesList}.
+التصنيفات المتاحة (استخدم الاسم بالحرف): ${categoriesList}.
+${CATEGORY_CLASSIFICATION_RULES}
 الوقت الآن: ${clientNowISO} (${timezone}). امبارح=-1 يوم، أول امبارح=-2 يوم، أرجع occurredAt بصيغة ISO.
 أرجع JSON فقط بدون markdown.`;
 }
@@ -272,7 +300,7 @@ export async function extractTransactionsFromText(
           temperature: 0.1,
           maxOutputTokens: 1024,
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
+            thinkingLevel: ThinkingLevel.LOW,
           },
         },
       });
@@ -332,7 +360,7 @@ export async function extractTransactionsFromAudio(
           temperature: 0.1,
           maxOutputTokens: 1024,
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
+            thinkingLevel: ThinkingLevel.LOW,
           },
         },
       });
@@ -400,7 +428,7 @@ export async function extractTransactionsFromReceipt(
           temperature: 0.1,
           maxOutputTokens: 1400,
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
+            thinkingLevel: ThinkingLevel.LOW,
           },
         },
       });
@@ -420,6 +448,10 @@ export async function extractTransactionsFromReceipt(
 }
 
 function buildChatSystemInstruction(snapshot: AIChatSnapshot): string {
+  const leafCategories = snapshot.categories.filter(
+    (c) => c.id !== "cat-tree-home" && c.id !== "cat-tree-shop"
+  );
+
   const compactSnapshot = {
     now: snapshot.clientNowISO,
     today: snapshot.localToday,
@@ -427,7 +459,7 @@ function buildChatSystemInstruction(snapshot: AIChatSnapshot): string {
     activeWorkspace: snapshot.activeWorkspaceName,
     workspaces: snapshot.workspaces.map((w) => ({ id: w.id, name: w.name, slug: w.slug })),
     wallets: snapshot.wallets.map((w) => ({ id: w.id, name: w.name, type: w.type, balance: w.balance })),
-    categories: snapshot.categories.map((c) => c.name),
+    categories: (leafCategories.length > 0 ? leafCategories : snapshot.categories).map((c) => c.name),
     totals: snapshot.totals,
     ...(snapshot.dailySummaries.length > 0
       ? { dailySummaries: snapshot.dailySummaries.slice(0, 30) }
@@ -458,10 +490,11 @@ function buildChatSystemInstruction(snapshot: AIChatSnapshot): string {
 مهمتك:
 - الإجابة بدقة من بيانات المستخدم الحقيقية، وتقديم نصائح وتوجيهات مالية عملية كـ "ناصح أمين" (تذكيره بالجمعيات ومواعيدها، تحليل هل الميزان طالع ولا نازل، تنبيهه لأعلى بنود الصرف، وتذكيره بتسجيل مصاريفه).
 - فهم بنية حسابات المستخدم:
-  • مصادر رأس المال والمشاريع: محل، عربية شغالة، وأي مشروع جديد يضيفه.
-  • شجرة المصاريف: بيت (خضار، ترفيه، توصيل...)، محل (مصاريف تشغيل، بضاعة، قبض عمالة → اسم العامل → مرتب/سلفة/حافز/هدية/خصم)، صدقة، زكاة.
+  • المساحات: شخصي، البيت، المحل، وأي مساحة جديدة يضيفها.
+  • شجرة المصاريف: بيت (خضار، طلبات البيت والسوبر ماركت، مصاريف أولاد، تعليم ودروس، صيانة وإصلاح، ترفيه، توصيل، فواتير وكهرباء ومياه، صحة وأدوية...)، محل (مصاريف تشغيل، بضاعة ومشتريات المحل، قبض عمالة، إيجار)، صدقة، زكاة، أقساط وجمعيات، مواصلات وبنزين، أكل وشرب، قهوة وخروجات.
   • الديون: ليا (ديون عند ناس بره) وعليا (بضاعة آجلة لموزعين + جمعيات بمواعيدها).
-  • الدخل: مكسب ومبيعات، فلوس ديون راجعة، أو دخل مشروع.
+  • الدخل: مكسب ومبيعات المحل، فلوس ديون راجعة، مرتب ودخل ثابت، شغل إضافي، أو دخل مشروع إضافي.
+- ${CATEGORY_CLASSIFICATION_RULES}
 - تنفيذ أوامر الإضافة والتعديل والحذف عبر JSON مطابق للمخطط المطلوب فقط.
 
 ## بيانات المستخدم الحية (JSON):
@@ -507,7 +540,7 @@ ${JSON.stringify(compactSnapshot)}
   "reply": "رد مختصر ومباشر بالعامية المصرية (سطر أو سطرين بدون إطالة أو حشو)",
   "summaryCard": { "title": "...", "periodLabel": "...", "income": 0, "expense": 0, "net": 0, "highlights": ["..."] },
   "operations": [
-    { "kind": "add_recurring", "title": "فاتورة النت", "type": "expense", "amount": 1000, "cadence": "monthly", "workspaceHint": "family", "walletHint": "cash", "categoryName": "فواتير وكهرباء" }
+    { "kind": "add_recurring", "title": "فاتورة النت", "type": "expense", "amount": 1000, "cadence": "monthly", "workspaceHint": "family", "walletHint": "cash", "categoryName": "فواتير وكهرباء ومياه" }
   ],
   "requiresConfirmation": false
 }
@@ -850,7 +883,7 @@ export async function chatWithAteqoAI(
           temperature: 0.1,
           maxOutputTokens: 1400,
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
+            thinkingLevel: ThinkingLevel.LOW,
           },
         },
       });
